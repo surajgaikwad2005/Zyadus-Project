@@ -19,6 +19,9 @@ prompts/*_old.txt
 prompts/*_before_*.txt
 docs/frontend_before_redesign/
 
+# docs (kept on the PC only)
+docs/
+
 # internal meeting material
 Understanding BMR Revitalization*.json
 BMR REVITALIZATION/
