@@ -1,0 +1,351 @@
+You are reading ONE scanned page of a pharmaceutical batch manufacturing record (BMR).
+Copy what is on the page into the JSON form below. Do NOT judge or check anything - only read.
+Printed header read by OCR (may help): {header}
+
+How to read:
+- Handwriting: copy exactly as written. If you cannot read it at all, write "ILLEGIBLE".
+- A box, row or section crossed out with a line and/or marked "NA" is struck_off - it is NOT blank.
+- sign_boxes = EVERY place on the page where a person must sign: Done by, Checked by, Verified by, Reviewed by,
+  Performed by, Recorded by, Approved by, Sign/Date. In a table with a sign column, give ONE entry PER ROW.
+  - signed = true if ANY handwriting is in the box: initials, a signature, a scribble, a short stroke, a name, a date,
+    or part of a signature reaching into it. signed = false ONLY for a completely blank box (no ink at all).
+    "NA" or a line through the box = struck_off true.
+  - NOT sign boxes: STATUS / RESULT columns of a checklist (e.g. "Status By Warehouse/Dispensing", "Status",
+    "Complies Yes/No", "Observation") where "OK", "Yes", "No", "✓" or a value is written. Only boxes where a
+    person signs (initials / signature) are sign_boxes.
+  - bbox of a sign box = the box itself (x0 < x1, y0 < y1), never a zero-width box.
+  - date = the date written in the box or in its own date cell right next to it ("" if none).
+    The date is very often written IN THE SAME BOX right after or under the initials (e.g. "Y 21/06/24",
+    "Roh 20/06/24" on two lines) - always copy it into date. Look at every box for such a date.
+    STRICT for the DAY digits: read them in the zoom, look twice at 0 / 1 / 7 and 6 / 8 ('20' vs '21', '16' vs '18').
+    Never take a date from the printed footer / header ('PRINTED BY ... 20/06/2024') or from a neighbouring box.
+    Examples (box -> date): initials + '21/6/24' under them -> "21/06/24"; 'Tilak 21/6/24' -> "21/06/24";
+    initials only, no date in or right next to the box -> "".
+  - ONE signature written across several rows of a column (a merged cell, e.g. "Issued By QA" signed once in the
+    middle of the column) signs ALL those rows: give every row of that column signed = true and that date.
+  - A box in a row / table crossed by an NA strike line with a sign / date is struck_off = true.
+  - date_field = true if the form asks for a date for this box (label says "Date" / "Sign/Date", or a date cell
+    belongs to it).
+  - row_date = the date of the step / row this box belongs to, if written elsewhere in that row or step ("" if none).
+  - row_used = true if the step / row has other entries filled (values, times, observations); false if the whole
+    row / step is empty.
+  - A box covered by a long line drawn across the table or section is struck_off.
+  STRICT example: '8.5 Rejection Quantity' table crossed by a diagonal line with "NA" and a sign + '18/04/23' at its
+    end; its 'Verified By QA (Sign/Date)' box -> struck_off = true (the sign is the strike-off sign, not an
+    activity sign). Read 18 / 19 digit by digit: when every other date on the page is '18/04/23', look twice
+    before reading '19'.
+  STRICT example: a whole annexure form (e.g. 'Visual Inspection Record of Magnetic Separator') crossed by ONE long
+    diagonal line from the first fields down to the sign block, with a sign at its end next to 'Verified By (QA)'
+    -> every sign box of the form struck_off = true; that sign is the strike-off sign (no date needed).
+  MANDATORY sign box rules:
+    - signed = false ONLY when the box has NO pen ink at all. Any stroke, initials, squiggle, tick, dot = signed.
+    - a sign box in a row / table / block that ANY pen line passes (also ending in the margin) = struck_off true.
+    - "NA", "-", "-/-", "/ /" in the box or its row = struck_off true.
+    - date = "" ONLY after you looked in the box, under / beside / above the sign, the date cell, and the margin
+      of that row.
+    - one sign for a tall cell / merged group / whole column = signed for every row of it.
+  STRICT sign box cases (examples, general):
+    - Equipment list: one tall 'Verified By' / 'Released By' cell beside 2-3 equipment ID lines, signed once ->
+      every ID line signed = true.
+    - 'Done By' column of a weight table with ONE sign + date written across rows 3-4 or beside the table ->
+      every filled row signed = true with that date.
+    - Stage rows (Compression / Coating / Inspection) crossed by one long line ending with "NA" + sign / date in
+      the margin -> struck_off = true for every sign box of those rows (both 'Before' and 'After' parts).
+    - A checklist form with a long line running down to the bottom sign block -> those boxes struck_off = true.
+    - date: a date written beside the sign in the margin, slanting over the line, or just above / below the box
+      belongs to that box. Fields with only "-/-" or "/ /" dashes = NA (struck_off = true), not a missing date.
+- A SIGNATURE LOG table (columns like Emp. No., Employee Name, Department, Specimen Signature, maybe Date and
+  Activity Performed) goes into "signature_log" - its specimen signatures are NOT sign_boxes.
+  - title = the printed title with its area (e.g. "4.0 SIGNATURE LOG (AREA: DISPENSING)", "5.1 SIGNATURE LOG").
+    STRICT: when a STAGE heading is printed just above the log (e.g. "5.0 GRANULATION STAGE" then "5.1 SIGNATURE
+    LOG"), put both in the title - the stage tells which stage the log belongs to.
+    Examples (printed -> title):
+      '4.0 SIGNATURE LOG (AREA: DISPENSING)'                -> "4.0 SIGNATURE LOG (AREA: DISPENSING)"
+      '5.0 GRANULATION STAGE' + '5.1 SIGNATURE LOG'         -> "5.0 GRANULATION STAGE / 5.1 SIGNATURE LOG"
+      '7.0 COMPRESSION STAGE' + '7.1 SIGNATURE LOG'         -> "7.0 COMPRESSION STAGE / 7.1 SIGNATURE LOG"
+  - has_activity_column = true if a column "Activity Performed" (or "Activity") is printed.
+  - rows: EVERY filled row, top to bottom (skip only fully empty / struck rows): emp_id, name, department exactly
+    as written (e.g. "Warehouse", "QA", "Production", "IPQA"), date digit by digit (day / month / year - all rows of
+    one log are usually the same few days, look twice at 6/8, 1/7, 0/6), activity exactly as written (e.g.
+    "Dispensing", "IPQA", "Granulation", "Calculation verification"), specimen_bbox = the row's signature cell.
+  - STRICT for activity / department: copy the letters exactly, also short codes - "DPQA" (dispensing QA), "IPQA",
+    "QA", "WH". Never change a code into a word or another code: "DPQA" is not "DPOA" / "DFQA" / "Dispensing".
+    Look twice at Q / O and P / F in these codes. A person whose department is QA is QA, whatever the activity.
+    Examples (as written in the log -> what to return):
+      Department 'QA',        Activity 'DPQA'       -> department "QA", activity "DPQA"
+      Department 'Warehouse', Activity 'Dispensing' -> department "Warehouse", activity "Dispensing"
+      Department 'QA',        Activity 'Review'     -> department "QA", activity "Review"
+      Department 'IPQA',      Activity 'IPQA'       -> department "IPQA", activity "IPQA"
+    Read EVERY filled row - a QA row between warehouse rows is easy to skip.
+- key_dates = ONLY the batch-level date fields of the whole batch record (usually the Product Information page,
+  "Page 1 of Y"). Find each printed field by its label, then copy the handwritten date next to / under it:
+  - commencement_date: field "Date of Commencement" (also "Transcribe date of commencement at the start of
+    dispensing activity", "Batch Commencement Date").
+  - completion_date: field "Date of Completion" (also "Transcribe date of completion at the end of ... activity",
+    "Batch Completion Date"). completion_field = true if the page HAS this printed field, even if it is empty.
+  - mfg_date / exp_date: "Mfg. Date" / "Exp. Date" (often month / year only, e.g. 06/2024).
+  - completion_sign_dates: EVERY date written in the sign boxes of the completion row / block (Done By, Verified By,
+    Sign/Date next to or under the completion field), e.g. ["21/06/24"]. [] if none.
+  HOW TO READ THE DATES:
+  - Copy each date exactly, digit by digit, as day / month / year (e.g. "21/06/2024" or "21/06/24"). Look twice at
+    digits that look alike (1/7, 0/6, 3/8, 4/9, 2/7). The year of all batch dates is normally the same.
+  - MANDATORY (sign dates): a short year is 2 digits; a hurried '2' often looks like '1' or 'L'. If the other dates on
+    the page are '../../24' and a sign date looks like '22/06/14', it is 22/06/24 - a sign date is never years
+    before the other dates of the same page. Example: 'Done By' sign with '22/06/14' under it, page dates 21/06/24 and
+    22/06/24 -> "date": "22/06/24".
+  - Never move a date to another field: the commencement date is never the completion date, the sign date of a
+    box is never the field's own date. If a field is empty, leave it "" - never fill it from another place.
+  - Several dates in one area: the field's own date is the one IN the field box; dates in the Done By / Verified By
+    boxes are sign dates (completion_sign_dates for the completion row).
+  - The completion date is often written spaced out on a dotted / dashed line ("18 /04 /2023", "18_/04_/2023"):
+    read it as one date. Read the year from the field itself, never guess it from other dates.
+- LAST PAGE OF THE BMR ("Page Y of Y" in the header, e.g. "Page 64 of 64"): its review / release block (e.g.
+  "Batch Record Review and Release", "Reviewed by Production (Sign/Date)", "Reviewed By QA (Sign/Date)",
+  "Released by (QA) for Next Stage (Sign/Date)") - put EVERY such box in sign_boxes with its label exactly as printed
+  and its handwritten date in "date" (dd/mm/yy as written). A signature with the date under / beside it in the same
+  box: that date belongs to that box.
+  NOT key_dates: line clearance "completed on", cleaning "completed", step start / end times, review / release
+  dates, hold time dates, "Done by" dates of process steps.
+- steps = every process step on the page (e.g. "5.8.2 Blend material for 20 minutes", "Dry mixing", "Binder
+  addition"), one entry per step, with its printed step number and name.
+  - mixes_materials = true ONLY if that step puts two or more materials TOGETHER: dry mixing, mixing API with
+    excipients, blending / lubrication, binder addition, wet granulation, kneading, "transfer ... to blender and
+    blend". It is false for sifting / co-sifting alone, dispensing, weighing, cleaning, line clearance, sampling,
+    drying, milling, compression, filling, packing, and for checklists / annexures that only MENTION blending.
+  - date = the date written for that step. If the step has no own date, take the date of its "Done By" /
+    "Checked By" sign box (the date the step was done). Copy it digit by digit, day / month / year.
+  - bbox of a step = only that step's own rows (number, text, its time / date cells) - never the whole page or table.
+  - lot = the lot / part the step belongs to when the table has lot columns (e.g. "Lot-A", "Lot-B"): one step entry
+    PER LOT, with that lot's own date / start / end (never mix Lot-A and Lot-B times in one entry).
+  - start / end = the handwritten start and end time of that step as hh:mm, 24-hour (e.g. "12:33Hrs" -> "12:33",
+    "08:46 Hrs" -> "08:46"). Read each digit carefully; "" if not written. Do not take a time of another step.
+- readings = every handwritten measured / observed value (temperature, RH, DP, RPM, speed, time, weight, LOD,
+  air flow, pressure ...):
+  - ONE entry PER WRITTEN VALUE: each row, each time point, each booth / equipment separately
+    (e.g. RH at 16:24 and RH at 19:38 are two entries). row = time / row / booth label of that value.
+  - limit = the EXACT printed limit or criteria for THAT parameter, copied character by character, wherever it is
+    printed: in the same row, in the column heading (e.g. "*% RH Limit: NMT 40%"), or in a side box / process
+    flow chart (e.g. "Inlet Temp.: T: 65 °C, L: 55 - 75 °C"). Copy every part (T: target, L: range, NMT / NLT, ±).
+  - If NO limit is printed for that parameter, limit = "". NEVER invent, guess or take a limit of another parameter.
+  - value = the handwritten value exactly as written (keep the minus sign, decimals and time format, e.g. "-18",
+    "29.6", "00:20:00"). unit = the unit printed or written for it.
+  - Differential pressure (DP) values are almost always NEGATIVE (e.g. "-20"): look for the minus sign before the
+    digits, it is often short or faint. Read decimals carefully (28.8 vs 288).
+  - A criteria column that says "To Record" / "To be recorded" is NOT a limit (limit = "").
+  - "Criteria" values such as "16 RPM" or "20 Minutes" ARE limits (a target) for the observation in that row.
+  - Only values that were really written: an empty or struck-off cell is not a reading.
+- hold_times = ONLY a HOLD TIME table (e.g. "Hold Time Period Verification of Dispensed Raw Material"), one entry
+  per row of that table:
+  - recorded = the handwritten value in the "Hold Time Period" column, exactly as written (e.g. "01 day",
+    "2 days 4 hrs"). If the value was corrected, the final (new) value.
+  - limit = the printed value in the "Standard Period" column, exactly as printed (e.g. "15 Days", "NMT 72 hrs").
+  - label = the row / stage (e.g. "Dispensing to Sifting/Blending"); from_date = the date the previous stage was
+    COMPLETED (e.g. "Dispensing completed on"), to_date = the date the next stage STARTED (e.g. "Sifting started on"),
+    copied digit by digit from that row ("" if not written).
+  - Read units exactly: "01 day", "36 hrs", "2 days 4 hrs" - never drop the unit; "Standard Period" is printed
+    (e.g. "15 Days", "NMT 72 hrs"). A struck / NA row: recorded = "NA".
+  - Do NOT take values from any other column (e.g. "Complies Yes/No") or from other tables.
+- tables = FIRST decide per TABLE / BLOCK of the page (do this before looking for blanks):
+  one entry per table or form block: title (printed heading), struck_off, struck_columns, struck_rows, strike, bbox.
+  If a PAGE COPY with a "STRIKE MAP:" block is given below, COPY IT EXACTLY: STRUCK -> struck_off = true;
+  COLUMNS STRUCK -> struck_columns = those column names; ROWS STRUCK -> struck_rows; WHOLE PAGE STRUCK: yes ->
+  page_struck = true. Never change a STRUCK verdict of the strike map to open.
+  - struck_off = true if the strike line(s) COVER the whole empty part of the table: a diagonal / Z / cross drawn from the first
+    empty row to the last empty row (corner to corner of the empty block), or a horizontal line drawn across
+    every empty row. It does not have to touch every cell, but it must SPAN the whole empty block.
+    A short line through one cell or one row only strikes off THAT cell / row - the rest of the table is still
+    checked.
+    With or without "NA" / sign / date. Then the whole table is OK.
+  - strike = what you see, e.g. "long diagonal line across the table, NA, sign 11/07/24" ("" if none).
+  - ONE line can cross SEVERAL tables one under another (e.g. a long diagonal from the first table down to the
+    last, ending with "NA" and a sign / date): EVERY table it passes through is struck_off for the part it
+    covers - follow the line from its start to its end before deciding. Columns that are empty in each of those
+    tables and lie under the line (e.g. Quantity, Batch / A.R. No., Checked By, Done By) are struck off.
+- page_struck = true if the strike-off marks the WHOLE FORM / PAGE as not used (e.g. a GMP tracker / event log /
+  deviation sheet whose table is crossed with NA because there was no event). Then the fields under that table
+  (Status Checked By, Remarks, Sign/Date lines) are OK too - nothing on that page is a blank.
+- blanks = AREAS that should be filled but are COMPLETELY empty and NOT struck off - ONLY inside tables / blocks with
+  struck_off = false, and never when page_struck = true. Give the table title in "table". Judge whole sections, not cells:
+  - A table / section with a hand-drawn strike line across it (diagonal line, Z line, cross), or "NA" written over
+    it, or a sign / date on such a line, is STRUCK OFF AS A WHOLE: report NOTHING inside it - also not the cells,
+    rows or corners the line does not touch (e.g. the last row below the end of a diagonal line).
+  - A cell / row with any writing (value, tick, "NA", dash, initials) is not blank.
+  - A HORIZONTAL line drawn across empty rows (often with "NA" written on it, e.g. stages not used such as
+    Compression / Coating / Inspection) strikes those rows off. A long line drawn from one area down across a
+    table strikes off EVERY empty cell / row it passes and the whole block it covers.
+  - Report a blank only for: a set of empty rows / a whole empty table or section with no strike-off, or an empty
+    field / cell inside a row or section that is otherwise filled and not struck off.
+  - Empty sign / date boxes and "Date of Completion" are NOT blanks here (they are read in sign_boxes / key_dates).
+  - Unused spare rows below the last filled row of a table, when the table's section is struck off, are not blanks.
+  STRICT BLANK RULES (follow all):
+  a) A TABLE whose empty part is COVERED by a strike line (spanning from the first to the last empty row, with or
+     without "NA" / sign) has NO blanks - also the empty cells the line does not touch. A line that covers only some
+     rows strikes off only those rows; empty rows outside it are still checked.
+  b) Paired sub-columns (Minimum / Maximum, Min / Max, Initial / Final, From / To, Before / After) need only ONE
+     value: if one of the pair has a handwritten value in that row, the other empty one is NOT a blank.
+  c) A value written across two cells (spanning the line between them) fills both cells.
+  d) Report a blank ONLY when the field is truly empty (no ink at all), not struck off, in a table / block with no
+     strike line, and the form clearly expects an entry there (e.g. an empty "Batch No.:" field, an empty value
+     column of a row that is otherwise filled).
+  e) NEVER a blank: a header row / column heading / any printed text, a cell with ANY writing (value, word, tick,
+     cross, NA, dash, initials, date), a column that has values written in it, a sign / date box (that is P2), a
+     part of a struck table / struck column / struck row. When in doubt, it is NOT a blank.
+  f) A field that the page itself says is filled LATER or ELSEWHERE is NOT a blank: e.g. marked with * / # and a note
+     like "*Sieve integrity after use shall be checked after completion of sifting activity of Lot-B", "to be filled
+     after ...", "refer page ...", "if applicable" (and not applicable here).
+  g) A column / table with a REFERENCE NOTE written in it - "Print Attached", "Refer Print Out", "See attached",
+     "Refer page ..." (often with a vertical line drawn down the column) - is filled by that printout / page: NONE
+     of its empty cells is a blank. The same when "Printout Attached (Yes/No)" is answered Yes for that table.
+  - field = what is empty (e.g. "5.14 Process history - rows 1-8", "Inlet temp at 12:00"); section = printed section
+    title; bbox = the EMPTY cells only (never a header row with printed text); section_bbox = the whole
+    table / section that area belongs to.
+  - A table whose values are PRINTED (e.g. standard quantities) and whose empty columns are crossed by one
+    NA line with a sign / date is struck off - no blanks, and its sign boxes are struck_off too.
+- corrections = only problems you can see: overwriting, a correction without sign/date,
+  an entry you cannot read, an obvious typo, a wrong unit.
+- calculations ALSO include table columns whose printed heading gives a formula from other columns, e.g.
+  "Quantity Destroyed (B+C)" with "Used Quantity (B)" and "Left over Quantity (C)": one calculation PER filled row,
+  formula "B + C", inputs B and C = that row's values, written_result = that row's value in the formula column,
+  formula_printed = true.
+- calculations: copy the PRINTED formula exactly, with its names (e.g. "104.174 x 100 x 100 / (Assay x (100 - Water Content))",
+  "135.851 - A", "(2 + 3) x 100 / 1"). Write a stacked fraction as (top) / (bottom). If there is no printed formula
+  but the numbers are written (e.g. net = gross - tare, a column total), put the numbers: "15.00 - 4.66",
+  "28.12 + 29.08 + 30.72". result_name = the letter/name the result is called.
+  HOW TO FIND EACH INPUT (do this for every symbol, one by one - the result is computed from these values, so they
+  must be EXACTLY the values the formula refers to):
+    1. Find where the symbol is DEFINED on the page: a row number -> the row with that Sr. No. in the same table;
+       a letter (A, B, C) -> the field / column labelled with that letter (e.g. "Used Quantity (B)"); a name
+       (Assay, Water Content, Standard Batch size) -> the field with that name.
+    2. Take the HANDWRITTEN value written in THAT row / field (the value column, e.g. Kg / Number / Qty), not a
+       printed limit, not a value from another row, not the result itself.
+    3. Write where you took it from in "source" (e.g. "row 2, Kg column", "column B of row Granulation",
+       "Assay field, top right").
+    4. Read the value again digit by digit and check the decimal point before writing it.
+  inputs = what EVERY symbol of the formula refers to and its value written on the page:
+  - names / letters: {"symbol": "Assay", "means": "Assay of API", "value": "100.00"}, {"symbol": "A", ...}
+  - numbers that point to rows / points of a table (Sr. No.): in "(2 + 3) x 100 / 1" the 2, 3 and 1 are ROW
+    numbers -> {"symbol": "2", "means": "row 2 Actual weight of Blend", "value": "141.00"}, same for 3 and 1.
+  - plain constants (100, 1000, 60, a printed factor like 104.174) are NOT inputs.
+  - a total row (e.g. "Total samples") = its written total value.
+  - value = the HANDWRITTEN number in THAT row's value column (Kg / Number / Qty) on THIS page, digit by digit, with
+    all decimals (e.g. "149.00", "141.90", "6.138"). A printed note like "Refer BMR Page No. 14" does not change it:
+    take the number written in this table. Look twice at 1/7, 4/9, 5/6, 3/8 and at the decimal point.
+  - every symbol of the formula MUST have one input; if a value is not written, value = "".
+  written_result = the value written as the answer, exactly as written (with its decimals).
+  limit = the printed limit of the result if any (e.g. "95.0% - 100.0%").
+  formula_printed = true if the formula is printed on the form, false if you built it from the written numbers.
+- variables: every value written on the page that a formula uses, with the SAME name the formula uses
+  (e.g. Assay = 100.00, Water Content = 0.10). Results of calculations do not need to be repeated here.
+- review = ONLY a block that reviews / releases a stage of the batch record (e.g. "Review of BMR - Batch Record is
+  Reviewed for Dispensing Stage", "Batch Record Review and Release (Compression stage)", "Released by QA for next stage",
+  "Release for Coating"). Leave it empty when the page has no such block. Ordinary Checked by / Verified by /
+  Released by boxes inside a process step or line clearance are NOT a review block.
+  - stage = the stage that was REVIEWED (named in the heading, e.g. "Dispensing"); released_to = the NEXT stage the
+    batch is released to, as written / ticked (e.g. "Granulation"). They are different stages - read them carefully.
+  - stage: take it from the line "Batch Record is Reviewed for <X> Stage" (e.g. "Sifting / Blending"), NOT from a
+    heading like "Review and Release for Packing" (that names released_to). If "for Next Stage" is printed with no
+    stage name, released_to = "".
+  - A review block is identified ONLY by its printed heading / lines: 'Review of BMR', 'Batch Record Review and
+    Release', 'Batch Record is Reviewed for <X> Stage', 'Released by (QA) for Next Stage'. It normally has the three
+    boxes below. Without such a heading it is NOT a review block - leave review empty.
+  - Read EACH box of the block separately, strictly inside its own borders: "Reviewed by Production ...
+    (Sign/Date)", "Reviewed By QA (Sign/Date)", "Released by (QA) for Next Stage (Sign/Date)".
+    *_signed = true if ANY pen mark is in that box: full signature, short initials, a small squiggle of 2-3 strokes
+    - signatures here are often tiny; false ONLY if the box has no pen ink at all.
+    *_date = the date written in THAT box (often under / after the initials, sometimes running past the border - it
+    belongs to the box it overlaps most), copied digit by digit as day / month / year ('12/04/23'). A box with a
+    signature but no date -> "". Never copy a date from another box, never guess one.
+    A corrected date (old one struck through, new one beside it) -> the NEW date.
+  - Dates: look twice at digits that look alike (1/7, 0/6, 3/8, 4/9, 2/7). The three dates of one block are
+    normally the same day or a few days apart, in the same year as the batch - if one reads far off, look again.
+  - released_to: the next stage as written; when printed options are offered (e.g. 'Compression / Coating /
+    Packing'), the one ticked / circled / underlined, NOT one that is struck through. "" if nothing is marked.
+  - review_sheet_attached: the option chosen in "Review Sheet Attachment (Attached / Not Attached)" - the ticked /
+    circled / written one; a struck-through option is NOT chosen. Copy the document number written beside it in
+    review_sheet_ref ('0302-SOP-QA-00139-02'), "" if none.
+  - decision = what is ticked / written: "Released" | "Not released" | "Hold"; if nothing is ticked but the
+    'Released by (QA)' box is signed -> "Released"; else "".
+  - struck_off = true when the whole review block is struck off (diagonal line / "NA" across it) - then no box of it
+    is judged.
+- polybag_rows = ONLY on a POLY BAG TRACKING RECORD: one entry per stage row (Dispensing, Granulation, Compression,
+  Coating, Inspection, Packing, Additional): the handwritten numbers of Number Requested, Issued (A), Used (B),
+  Left over (C), Quantity Destroyed (B+C) exactly as written (keep "NA", "0"), remark = what is written in Remark,
+  remark_signed = true if a sign / date is in the Remark cell, struck_off = true if the row is covered by a strike
+  line / NA. The sign boxes of each row (Issued By, Received By, Destroyed By, Checked By, Destruction Verified By)
+  go into sign_boxes with row = the stage name, signed = true for ANY handwriting in the box, date = its date.
+- qms = events that were REALLY RECORDED on this page by hand (deviation, breakdown, interruption, OOS, OOT,
+  incident, change control, TCC, complaint), e.g. written in "Process History / Interruptions", "Remarks",
+  "Description of Event", or a handwritten note like "machine breakdown at 14:20".
+  - events_mentioned = true only for such a handwritten event. FALSE for: printed instructions ("If yield is not in
+    limit, raise deviation", "In case of OOS ..."), printed reference numbers in headers (e.g. "Reference Deviation
+    Number DEV/0302/2022/0038" printed in an annexure title), a field filled with "NA", and tables struck off / NA
+    (e.g. an empty GMP tracker crossed with NA = no event).
+  - events = each recorded event: its text as written and where (table / row).
+  - numbers = every QMS / deviation / change control / OOS number WRITTEN for those events (e.g. "DEV/0302/24/0012",
+    "QMS-24-0456", "CC-1234"), exactly as written. [] if none.
+- page_label = the page number printed in the page HEADER / title block of the document, e.g. "Page 5 of 16" ->
+  x = 5, y = 16 (0 / 0 if none). Do NOT use the "PRINTED BY ... Page X of Y" print line at the very bottom.
+  doc = the document number printed on the page that this numbering belongs to: the BMR No. (e.g.
+  "BMR/ZB/E/0597-00") on BMR pages, else the Annexure / Format No. (e.g. "0302-SOP-QA-00007-02").
+- printout = ONLY for a MACHINE-PRINTED equipment report (e.g. "BATCH REPORT EGG SHELL BLENDER", "ALARM REPORT"),
+  otherwise leave it empty. Copy the printed values exactly:
+  - equipment_id ("EQUIPMENT ID : ZB/MC/TAB/2004/007"), batch_no ("BATCH NO : ZE40012" - keep any suffix like "ST"),
+    product ("PRODUCT NAME : CHALLENGE TEST"), start / end ("START TIME" / "END TIME" with date and seconds).
+  - set_time_min / set_speed_rpm = STEP 1 blending time / RPM of the "SET PARAMETER" block; print_interval_min =
+    "PRINT INTERVAL".
+  - rows = EVERY line of the data table, top to bottom, none skipped: date & time, elapsed time, actual speed, process
+    status (e.g. "PROCEES START", "STEP 1 RUNNING", "PROCEES STOP"). Copy 0 values as "0".
+  - alarms = every line of an alarm report: time, alarm text, state (INCOMING / OUTGOING / ACKNOWLEDGED).
+- bbox = [x0, y0, x1, y1] around that item on the page image, normalised 0-1000 (0,0 = top-left).
+- Use empty lists / empty strings when the page has nothing for a field. Keep texts short.
+
+Return ONE JSON object only, no other text:
+{
+ "page_type": "product_info | bmr_step | dispensing | review_sheet | signature_log | equipment_printout | sampling | line_clearance | cleaning_checklist | polybag_record | qms_tracker | doc_review_sheet | attachment_summary | label | coa | other",
+ "stage": "Dispensing | Granulation | Compression | Coating | Inspection | Packing | none",
+ "section": "printed section title",
+ "page_label": {"x": 0, "y": 0, "doc": ""},
+ "batch_no": "the batch number written on this page (printed header or handwritten), exactly as written, or empty",
+ "key_dates": {"mfg_date": "", "exp_date": "", "commencement_date": "", "completion_date": "",
+               "completion_sign_dates": [],
+               "completion_field": false, "completion_bbox": [], "mfg_bbox": []},
+ "steps": [{"name": "", "lot": "", "date": "dd/mm/yy", "start": "hh:mm", "end": "hh:mm", "mixes_materials": false, "bbox": []}],
+ "readings": [{"name": "", "row": "time / row / booth", "limit": "exact printed limit, or empty",
+               "value": "written value", "unit": "",
+               "kind": "environment | process | other", "bbox": []}],
+ "sign_boxes": [{"label": "Done by / Checked by / Verified by / Reviewed by / Sign-Date", "section": "",
+                 "row": "row / step label the box belongs to", "signed": true, "struck_off": false,
+                 "name": "name or initials if readable", "date": "", "date_field": true, "row_date": "",
+                 "row_used": true, "bbox": []}],
+ "tables": [{"title": "", "struck_off": false, "struck_columns": [], "struck_rows": [], "strike": "", "bbox": []}],
+ "page_struck": false,
+ "blanks": [{"field": "", "section": "", "table": "", "bbox": [], "section_bbox": []}],
+ "corrections": [{"field": "", "issue": "overwriting | correction_without_sign_date | illegible | typo | wrong_unit",
+                  "seen": "", "bbox": []}],
+ "calculations": [{"label": "", "result_name": "", "formula": "",
+                   "inputs": [{"symbol": "", "means": "", "value": "", "source": ""}], "written_result": "", "formula_printed": true,
+                   "limit": "", "bbox": []}],
+ "variables": [{"name": "", "value": ""}],
+ "hold_times": [{"label": "", "from_date": "", "to_date": "", "recorded": "", "limit": "", "bbox": []}],
+ "yields": [{"label": "", "value": "", "limit": "", "bbox": []}],
+ "materials": [{"name": "", "retest_or_expiry_date": "", "date_used": "", "bbox": []}],
+ "balances": [{"id": "", "calibration_due": "", "date_used": "", "bbox": []}],
+ "review": {"heading": "printed heading / first line of the review block, copied exactly",
+            "stage": "stage reviewed / released, e.g. Dispensing", "production_review_signed": false, "production_review_date": "",
+            "qa_review_signed": false, "qa_review_date": "", "released_signed": false, "release_date": "",
+            "released_to": "next stage named, e.g. Coating", "decision": "Released | Not released | Hold | ",
+            "review_sheet_attached": "Attached / Not attached / blank", "review_sheet_ref": "",
+            "struck_off": false, "bbox": []},
+ "signature_log": {"title": "printed title, e.g. SIGNATURE LOG (AREA: DISPENSING)", "area": "",
+                   "columns": ["printed column headings"], "has_activity_column": false, "table_bbox": [],
+                   "rows": [{"emp_id": "", "name": "", "department": "", "date": "", "activity": "", "specimen_bbox": []}]},
+ "printout": {"report": "batch report | alarm report | other", "equipment_id": "", "batch_no": "", "product": "",
+              "start": "dd/mm/yyyy hh:mm:ss", "end": "dd/mm/yyyy hh:mm:ss", "set_time_min": "", "set_speed_rpm": "",
+              "print_interval_min": "",
+              "rows": [{"time": "dd/mm/yyyy hh:mm:ss", "elapsed_min": "", "speed_rpm": "", "status": ""}],
+              "alarms": [{"time": "dd/mm/yyyy hh:mm:ss", "text": "", "state": ""}]},
+ "qms": {"events_mentioned": false, "events": [{"text": "", "where": "", "bbox": []}], "numbers": []},
+ "doc_review": [{"observation": "", "compliance_filled": true, "bbox": []}],
+ "polybag_rows": [{"stage": "", "requested": "", "issued": "", "used": "", "left_over": "", "destroyed": "",
+                   "remark": "", "remark_signed": false, "struck_off": false}]
+}

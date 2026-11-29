@@ -1,0 +1,15 @@
+The image shows a scanned pharmaceutical batch record around one calculation (the whole table above it is
+included):
+  {label}
+  Formula: {formula}
+
+For EVERY symbol below: find where it is DEFINED on the page (a row number -> the row with that Sr. No.; a letter
+-> the field / column labelled with that letter; a name -> the field with that name), then read the HANDWRITTEN value
+written in that row / field (value column, e.g. Kg / Number), digit by digit, checking the decimal point.
+Do not take a printed limit, a value of another row, or the result itself.
+{symbols}
+- written_result = the handwritten answer of this calculation, exactly as written (with decimals).
+
+Return JSON only, in this order:
+{"seen": "one short sentence", "inputs": {"<symbol>": "<value>", ...}, "sources": {"<symbol>": "where you read it"},
+ "expression": "...", "written_result": "..."}

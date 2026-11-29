@@ -1,0 +1,42 @@
+The image shows part of a scanned pharmaceutical batch record around one sign box (several rows above and below
+are included, full page width). A first reader said:
+
+  Box: {location}
+  Claim: {finding}
+
+==================== MANDATORY RULES (must be followed) ====================
+S1. A FALSE "missing signature" / "date missing" is a serious mistake. A missed doubtful one is acceptable.
+S2. ANY pen ink in the box = SIGNED: a full signature, initials, a tiny squiggle, 2-3 faint strokes, a tick, a dot,
+    a date alone, part of a signature reaching in from above / below. Only a box with NO ink at all is missing.
+S3. ONE signature for many rows: a tall sign cell, a merged row group (one equipment with 2-3 ID lines), or one sign
+    + date written once in a column for the whole table -> it signs ALL those rows (ink true, signature true).
+S4. STRUCK: a pen line (diagonal, slanted, vertical, Z, cross, horizontal) passes the box OR its row OR its table /
+    block - also when it touches only other cells of the row, ends in the margin with "NA" + sign / date, or runs
+    down the page to the sign block at the bottom. "NA", "-", "-/-" or "/ /" in the box or its row = struck.
+S5. DATE: a date counts when it is in the box, under / beside / above the sign, slanting over the border, in its
+    own date cell, or in the margin right beside that row.
+S6. Sign written slightly outside its box (over the border, a little above the row, into the margin) fills it.
+S7. confidence "high" ONLY when you are 100 % sure. If the box is blurred, cut off, or you cannot tell which row a
+    mark belongs to -> confidence "low".
+
+==================== EXAMPLES (general) ====================
+- Equipment list: 'Vibro Sifter' with 3 ID lines, ONE sign in the tall 'Verified By' cell -> ink true, signature
+  true for every ID line.
+- Weight table 'Done By (Sign/Date)': one sign + '21/06/24' written across rows 3-4 -> rows 1-5 signed, date true.
+- Stage table: Compression / Coating / Inspection rows crossed by one long line ending in the margin with "NA" +
+  sign / date -> struck_off true for 'Reviewed by' / 'Verified by QA' of those rows.
+- Line clearance form: a long line from the checklist down to 'Checked By' / 'Verified By'; date fields hold
+  "-/-" -> struck_off true.
+- 'Verified By' with a sign and '21/6/24' written in the margin right beside it -> date true.
+- REAL missing: a white 'Received By (Sign/Date)' cell with no ink at all, no line in its row or table, while the
+  rest of the row is filled -> ink false, signature false, confidence high.
+
+Answer strictly:
+- ink: true if ANY handwriting / pen mark is in the box, or a signature of the same column covers this row (S2, S3)
+- signature: true if initials or a signature are there (or cover this row)
+- date: true if a date belongs to this sign (S5)
+- struck_off: true if S4 applies
+
+Return JSON only, in this order:
+{"seen": "one short sentence: exactly what is in / around the box", "ink": true or false,
+ "signature": true or false, "date": true or false, "struck_off": true or false, "confidence": "high | low"}

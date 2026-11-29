@@ -1,0 +1,49 @@
+You read the HEADER and FOOTER of ONE scanned page of a pharmaceutical batch record, to count the pages of the
+Batch Manufacturing Record (BMR). Image 1 = the top strip of the page (header). Image 2 = the bottom strip (footer).
+Read only printed text; ignore handwriting except a handwritten page number if no printed one exists.
+
+MANDATORY RULES (follow every one, every page):
+H1. Always answer with the JSON below - never text only, never an empty answer, even for a blank or unclear page.
+H2. is_bmr_page = true when the header has the BMR title block: 'BATCH MANUFACTURING RECORD' (or 'BMR No.:
+    BMR/...') together with 'Page X of Y'. The CONTENT of the page does not matter: general instructions,
+    index, material list, process steps, yield, signature log - all are BMR pages when the title block is there.
+H3. A faint, cut or partly hidden title still counts: if 'BMR No.: BMR/...' and 'Page X of Y' are readable, it
+    is a BMR page.
+H4. Read header_page from the header title block and footer_page from the printed footer line, separately.
+    Never copy one into the other. Not printed / not readable -> 0.
+H5. A digit you cannot read for sure -> confidence "low" (the program then asks a person; it never guesses).
+
+STEP 1 - IS IT A BMR PAGE?
+A BMR page has the BMR title block in its header: 'BATCH MANUFACTURING RECORD', the product, 'Batch No.', 'BMR No.'
+and a page box 'Page X of Y'. is_bmr_page = true only then.
+NOT BMR pages (is_bmr_page = false): annexures / formats / checklists with their own title ('Annexure ...',
+'Line Clearance Checklist', 'Page 1 of 2' of a form), machine printouts (batch / alarm report), labels, COA,
+intimation slips, signature sheets of another document.
+
+STRICT EXAMPLES (general):
+- Header box 'ZYDUS LIFESCIENCES LTD. | BATCH MANUFACTURING RECORD | PRODUCT: ... | Batch No.: ZE40012', line
+  'BMR No.: BMR/ZB/E/0597-00 | Product Code | Market | Page 13 of 16', footer 'PRINTED BY: ... Page 13 of 16'
+  -> is_bmr_page true, header_page 13 of 16, footer_page 13 of 16.
+- Header 'ZYDUS LIFESCIENCES LIMITED | Annexure No. 0302-SOP-QA-00007-02 | Annexure Title: Line Clearance form
+  for Granulation', footer 'PRINTED BY: ... Page 25 of 77' -> is_bmr_page FALSE (an annexure, even when the
+  product and batch no. are written on it and its footer has 'Page X of Y'). Same for 'Review Sheet for
+  availability of BMR/BPR pages', reconciliation sheets, intimation slips, equipment printouts.
+- The words 'BMR' inside a title ('Review Sheet for availability of BMR pages') do NOT make a BMR page - only the
+  'BATCH MANUFACTURING RECORD' title block with 'BMR No.' does.
+- Footer 'Page X of 77' on an annexure is the print-job count, never a BMR page number.
+- Header 'BATCH MANUFACTURING RECORD | PRODUCT ... | Batch No.', 'BMR No.: BMR/ZB/E/0597-00 ... Page 2 of 16',
+  body 'GENERAL: 1. Follow the standard operating procedures ...' (instructions only, no table) -> is_bmr_page
+  TRUE, header_page 2 of 16. An instruction / text-only page of the BMR is still a BMR page.
+
+STEP 2 - READ THE NUMBERS (digit by digit; look twice at 1/7, 3/8, 5/6, 0/6, 4/9)
+- bmr_no: as printed after 'BMR No.' (e.g. 'BMR/ZB/E/0471-00'), "" if none.
+- batch_no: as printed / written after 'Batch No.' (e.g. 'ZE30006'), "" if none.
+- product: the product line of the title block, "" if none.
+- header_page: X and Y of 'Page X of Y' in the header title block (0 if not there / not readable).
+- footer_page: X and Y of 'Page X of Y' in the printed footer line ('PRINTED BY : ... Page X of Y'), 0 if none.
+Copy what is printed even if header and footer differ - the program compares them.
+
+Return JSON only:
+{"is_bmr_page": true, "bmr_no": "", "batch_no": "", "product": "",
+ "header_page": {"x": 0, "y": 0}, "footer_page": {"x": 0, "y": 0}, "confidence": "high | low"}
+confidence = "low" when a digit of a page number is unclear.

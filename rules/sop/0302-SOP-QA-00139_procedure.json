@@ -1,0 +1,179 @@
+{
+  "source": {
+    "document": "0302-SOP-QA-00139",
+    "title": "Batch record review and intermediate manufacturing stage release procedure",
+    "type": "SOP",
+    "version": "5.0",
+    "parent_sop": "0302-SOP-QA-00139 v5.0",
+    "stage": "All stages",
+    "effective_date": "03/07/2024"
+  },
+  "notes": [
+    "check_by: python = pure code; llm = vision LLM judgement; python+llm = LLM reads handwritten values, Python decides pass/fail.",
+    "severity values are PROPOSED - the SOP does not define severity. QA to confirm."
+  ],
+  "rules": [
+    {
+      "id": "SOP-6.1",
+      "sop_point": "6.1",
+      "check": "Stage-wise review sheet attached for every executed stage",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python detects which stages are executed in the record and checks the matching review sheet (Annexure I-VI form numbers 0302-SOP-QA-00139-01..06) is attached for each.",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "Review Sheet for"
+        ]
+      },
+      "sop_text": "After completion of respective stage of manufacturing/packing/dispensing, production/warehouse person shall review the stage wise BMR/ BPR as per applicable Review Sheet"
+    },
+    {
+      "id": "SOP-6.3",
+      "sop_point": "6.3",
+      "check": "Formats reconciled in Annexure VII / VIII after each stage",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python checks Annexure VII (BMR) / VIII (BPR) format reconciliation sheet is attached and filled; detailed checks in the -07/-08 rule files.",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "Formats Reconciliation"
+        ]
+      },
+      "sop_text": "Production/Warehouse person shall reconcile all the formats, issued with BMR/BPR in Annexure- VII / Annexure VIII after execution of the respective manufacturing stage/ packing"
+    },
+    {
+      "id": "SOP-6.4",
+      "sop_point": "6.4",
+      "check": "Observations documented in Document Review Sheet and complied; supervisor signed",
+      "check_by": "python+llm",
+      "method": "attachment_presence + observation_compliance",
+      "how": "If any observation exists, a Document Review Sheet 0302-SOP-QA-00019-03 must be attached; LLM checks each observation has compliance and supervisor sign (6.5, 6.6).",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "00019-03",
+          "Document Review Sheet"
+        ]
+      },
+      "sop_text": "If any observation is found during review, Production/Warehouse person shall document the observation in “Document Review Sheet (0302-SOP-QA-00019-03)”, reference SOP No. 0302-SOP-QA-00019, titled “Good Documentation Practices”"
+    },
+    {
+      "id": "SOP-6.9",
+      "sop_point": "6.9",
+      "check": "Corrections justified; investigations handled through deviation",
+      "check_by": "llm",
+      "method": "gdp_review",
+      "how": "LLM checks each correction has justification/explanation per GDP SOP 0302-SOP-QA-00019; where investigation is needed, a deviation number (0302-SOP-QA-00067) is referenced.",
+      "severity": "Major",
+      "sop_text": "Relevant Production/Warehouse Person shall comply the observation mentioned in “Document Review Sheet (0302-SOP-QA-00019-03)” as per GDP’s SOP Number 0302-SOP-QA-00019 with appropriate justification and explanation, if corrections require any investigation; the same shall be handled through SOP Number 0302- SOP-QA-00067, titled “Handling of Deviations”"
+    },
+    {
+      "id": "SOP-6.13",
+      "sop_point": "6.13",
+      "check": "IPQA signed Document Review Sheet after verifying compliance",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "OpenCV: IPQA sign box on the Document Review Sheet must contain ink after compliance.",
+      "severity": "Major",
+      "params": {
+        "section_keywords": [
+          "Document Review Sheet"
+        ]
+      },
+      "sop_text": "IPQA Person shall check the compliance of corrections done for the observations given during review and if found satisfactory, IPQA person shall sign in “Document Review Sheet (0302-SOP-QA-00019-03)”"
+    },
+    {
+      "id": "SOP-6.15a",
+      "sop_point": "6.15a",
+      "check": "Stage-wise / batch yield within limit; if not, deviation raised",
+      "check_by": "python+llm",
+      "method": "yield_check + deviation_reference",
+      "how": "Uses stage yield rules; additionally if any yield is out of limit, Python checks a deviation number is referenced in the record.",
+      "severity": "Critical",
+      "sop_text": "During review of BMR / BPR, ensure the following points shall be verified but not limited to: Batch Manufacturing Record/ Batch Packing Record shall be reviewed for completeness, correctness and followed GDP as per SOP Number 0302-SOP- QA-00019. Check that stage wise yield / batch yield reconciliation is done and yield is within the prescribed limit. If yield is not within the prescribed limit, investigation shall be carried out through Deviation, SOP Number 0302-SOP- QA-00067. Check that respective product stage is within the established hold time period, as specified in respective product batch record. Check the QC results of Blend/Bulk before Compression/ Filling/ for compliance"
+    },
+    {
+      "id": "SOP-6.15b",
+      "sop_point": "6.15b",
+      "check": "Each product stage within established hold time specified in batch record",
+      "check_by": "python+llm",
+      "method": "hold_time_check",
+      "how": "LLM reads end date/time of the previous stage and start date/time of this stage; Python computes elapsed time and checks it is within the hold time printed in the batch record.",
+      "severity": "Critical",
+      "sop_text": "During review of BMR / BPR, ensure the following points shall be verified but not limited to: Batch Manufacturing Record/ Batch Packing Record shall be reviewed for completeness, correctness and followed GDP as per SOP Number 0302-SOP- QA-00019. Check that stage wise yield / batch yield reconciliation is done and yield is within the prescribed limit. If yield is not within the prescribed limit, investigation shall be carried out through Deviation, SOP Number 0302-SOP- QA-00067. Check that respective product stage is within the established hold time period, as specified in respective product batch record. Check the QC results of Blend/Bulk before Compression/ Filling/ for compliance"
+    },
+    {
+      "id": "SOP-6.15c",
+      "sop_point": "6.15c",
+      "check": "QC results of blend/bulk checked before compression / filling",
+      "check_by": "python+llm",
+      "method": "qc_release_check",
+      "how": "LLM reads blend/bulk QC result and release entries before compression/filling; Python checks they are present and compliant. Exempt only if BMR is a Scale-up/Engineering batch stating not to wait for QC results (6.16).",
+      "severity": "Critical",
+      "sop_text": "During review of BMR / BPR, ensure the following points shall be verified but not limited to: Batch Manufacturing Record/ Batch Packing Record shall be reviewed for completeness, correctness and followed GDP as per SOP Number 0302-SOP- QA-00019. Check that stage wise yield / batch yield reconciliation is done and yield is within the prescribed limit. If yield is not within the prescribed limit, investigation shall be carried out through Deviation, SOP Number 0302-SOP- QA-00067. Check that respective product stage is within the established hold time period, as specified in respective product batch record. Check the QC results of Blend/Bulk before Compression/ Filling/ for compliance"
+    },
+    {
+      "id": "SOP-6.16",
+      "sop_point": "6.16",
+      "check": "'Released' stamp in blue with sign and date on bunker / IPC bin label",
+      "check_by": "python+llm",
+      "method": "released_stamp",
+      "how": "Python detects blue ink (HSV colour mask) in the bin/bunker label region; LLM confirms the stamp reads 'Released' and has sign and date.",
+      "severity": "Major",
+      "sop_text": "In case batch is to be released for compression: Ensure Batch Record is completed up to previous stage of manufacturing and all the checkpoints in Review Sheet for Granulation/ Bulk preparation (0302- SOP-QA-00139-02) are complied. Ensure that blend/granules is released from quality control department and within the established hold time period. In case of Scale-up/Engineering batches, which are being taken for optimization purpose only or where batch record state; not to wait for QC results then QC release for blend/granules is not required. After verifying all the details IPQA person shall Put “Released” Stamp in “Blue Colour” followed by sign with date on the label of the Bunker/IPC Bin containing blend/granules"
+    },
+    {
+      "id": "SOP-6.17a",
+      "sop_point": "6.17a",
+      "check": "QA signed 'Release for packing' in BMR",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "Locate the 'Release for packing' column in the BMR by OCR; QA sign box must contain ink.",
+      "severity": "Critical",
+      "params": {
+        "section_keywords": [
+          "Release for packing"
+        ]
+      },
+      "sop_text": "In case batch to be released for packaging: After completion of the manufacturing and inspection activity: Ensure Batch Manufacturing Record is completed and all the checkpoints in stage wise Review Sheets are complied. Ensure that product is within the established hold time period from last manufacturing stage (i.e. Compression for Uncoated tablet product, Coating for coated tablet product, Blend for Oral suspension product). If product is Powder for Oral suspension, then ensure that blend is released from QC by verifying the COA. For products, in which blend is not the last stage of manufacturing like tablet; then QC release is not required before packing operations. After ensuring all the checkpoints batch can be released for packaging by putting signature at “Release for packing” column in BMR by QA. *Before final batch release, Blend COA is printed/ attached with Batch record and same shall be recorded in Annexure VI: Review Sheet for Packing (0302- SOP-QA-00139-06)"
+    },
+    {
+      "id": "SOP-6.17b",
+      "sop_point": "6.17b",
+      "check": "Powder for oral suspension: blend released by QC (COA verified) before packing",
+      "check_by": "python+llm",
+      "method": "conditional_attachment",
+      "how": "For Powder for Oral Suspension products: Python checks a blend COA page is attached and LLM reads its result as complying. For tablets, QC release before packing is not required.",
+      "severity": "Critical",
+      "params": {
+        "if_text_found": [
+          "Oral Suspension"
+        ],
+        "keywords": [
+          "Certificate of Analysis",
+          "COA"
+        ]
+      },
+      "sop_text": "In case batch to be released for packaging: After completion of the manufacturing and inspection activity: Ensure Batch Manufacturing Record is completed and all the checkpoints in stage wise Review Sheets are complied. Ensure that product is within the established hold time period from last manufacturing stage (i.e. Compression for Uncoated tablet product, Coating for coated tablet product, Blend for Oral suspension product). If product is Powder for Oral suspension, then ensure that blend is released from QC by verifying the COA. For products, in which blend is not the last stage of manufacturing like tablet; then QC release is not required before packing operations. After ensuring all the checkpoints batch can be released for packaging by putting signature at “Release for packing” column in BMR by QA. *Before final batch release, Blend COA is printed/ attached with Batch record and same shall be recorded in Annexure VI: Review Sheet for Packing (0302- SOP-QA-00139-06)"
+    },
+    {
+      "id": "SOP-6.18",
+      "sop_point": "6.18",
+      "check": "Annexure IX issued with each BMR and BPR",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python checks Annexure IX (0302-SOP-QA-00139-09) is present with each BMR and BPR; detailed checks in the -09 rule file.",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "availability of BMR",
+          "availability of BPR",
+          "00139-09"
+        ]
+      },
+      "sop_text": "QA Document cell person shall issue Annexure-IX “Review sheet for availability of BMR/BPR pages prior start of processing stage and completion of stage” (0302- SOP-QA-00139-09) along with each BMR and BPR"
+    }
+  ]
+}

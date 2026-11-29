@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMR Review Agent</title>
+<link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in" id="topbarIn">
+    <div class="brand">
+      <img src="/static/zydus_logo_crop.png" alt="Zydus" class="logo">
+      <div class="brand-sep" aria-hidden="true"></div>
+      <div>
+        <div class="brand-title">BMR Review Agent</div>
+        <div class="brand-sub">Batch Manufacturing Record review · SOP 0302-SOP-QA-00139</div>
+      </div>
+    </div>
+    <button class="ghost" id="newReview" hidden>+ New review</button>
+  </div>
+</header>
+
+<!-- 1. START -->
+<div id="startView">
+  <section class="hero">
+    <div class="hero-in">
+      <div>
+        <span class="eyebrow">SOP 0302-SOP-QA-00139</span>
+        <h1>BMR <em>Review</em></h1>
+        <p class="lead">Upload the scanned BMR. Every page is checked as per SOP 0302-SOP-QA-00139 and each finding
+          is marked on the highlighted page.</p>
+        <ul class="ticks">
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></span>Signatures &amp; dates</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></span>Calculations</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></span>Blanks &amp; strike-offs</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></span>Overwriting (GDP)</li>
+        </ul>
+        <!-- info cards (option A): fill the left side so it is as tall as the upload card -->
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div>
+            <div class="stat-big" id="statRules">15</div>
+            <div class="stat-txt">rules checked</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/></svg></div>
+            <div class="stat-big">Highlighted PDF</div>
+            <div class="stat-txt">every finding marked on its page</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg></div>
+            <div class="stat-big">Word + PDF</div>
+            <div class="stat-txt">report to download</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="upload card">
+        <h2>Start a review</h2>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a PDF">
+          <input type="file" id="file" accept="application/pdf" hidden>
+          <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>
+          </svg>
+          <div id="dropText"><b>Click to choose a PDF</b><br><span>or drag and drop it here</span></div>
+        </div>
+
+        <div class="fileinfo" id="fileInfo" hidden>
+          <span class="dl-icon pdf">PDF</span>
+          <div class="fi-text">
+            <div class="fi-name" id="fiName"></div>
+            <div class="fi-meta" id="fiMeta"></div>
+          </div>
+          <div class="fi-pages" id="fiPages"></div>
+        </div>
+
+        <div class="field">
+          <label for="pages">Pages <span class="opt">(optional)</span></label>
+          <input type="text" id="pages" placeholder="All pages — or e.g. 1-30, or 5,9,20-25">
+          <div class="hint" id="pagesHint">Rules P3, P4, P11 and P16 need the whole PDF.</div>
+        </div>
+
+        <button class="primary" id="go" disabled>Upload &amp; review</button>
+        <div class="secure" id="goHint">Choose a PDF to start</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card progress" id="status" hidden>
+      <div class="status-head">
+        <div id="state">Uploading ...</div>
+        <div class="badge" id="badge">running</div>
+      </div>
+      <ol class="steps-bar" id="steps">
+        <li data-step="1">Reading pages</li>
+        <li data-step="2">Checking rules</li>
+        <li data-step="3">Second look</li>
+        <li data-step="4">Writing report</li>
+      </ol>
+      <div class="bar" id="bar"><i></i></div>
+      <div id="msg" class="msg"></div>
+    </section>
+
+    <section class="section" id="recentSec" hidden>
+      <h3>Recent reviews</h3>
+      <p class="sub">Open a past result again.</p>
+      <div class="recent card" id="recent"></div>
+    </section>
+
+    <section class="section">
+      <h3>How it works</h3>
+      <p class="sub">Three steps from scan to review report.</p>
+      <div class="how">
+        <div class="how-step card"><div class="num">1</div><div><b>Upload the PDF</b><span>The scanned BMR, all pages or a page range.</span></div></div>
+        <div class="how-step card"><div class="num">2</div><div><b>Every page is checked</b><span>Signatures, values, calculations, strike-offs and page numbers, as per the SOP.</span></div></div>
+        <div class="how-step card"><div class="num">3</div><div><b>See the results</b><span>Findings list beside the highlighted PDF, plus Word and PDF reports.</span></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>What gets checked</h3>
+      <p class="sub">As per SOP 0302-SOP-QA-00139.</p>
+      <div class="rules" id="rules"></div>
+    </section>
+  </div>
+  <footer>Zydus Lifesciences · BMR Review Agent · for internal QA use</footer>
+</div>
+
+<!-- 2. RESULT: summary + findings list + PDF viewer -->
+<main id="resultView" class="result" hidden>
+  <section class="summary card">
+    <div class="sum-file">
+      <div class="label">File</div>
+      <div class="value" id="sumFile">-</div>
+      <div class="label small" id="sumMeta"></div>
+    </div>
+    <div class="sum-counts">
+      <div class="count err"><b id="cntErr">0</b><span>errors</span></div>
+    </div>
+    <div class="sum-actions">
+      <a id="dlPdf" href="#" class="dl"><span class="dl-icon pdf">PDF</span>Download PDF</a>
+      <a id="dlDoc" href="#" class="dl"><span class="dl-icon doc">DOC</span>Download Word</a>
+    </div>
+  </section>
+
+  <div class="panes">
+    <section class="card findings">
+      <div class="f-head">
+        <div class="f-title">Findings</div>
+        <div class="chips" id="chips" role="toolbar" aria-label="Filter findings"></div>
+      </div>
+      <div class="f-cols"><div>Page</div><div>Rule</div><div>Error / Reason</div></div>
+      <div class="f-list" id="fList"></div>
+      <div class="f-foot">Click a finding to open its page in the viewer</div>
+    </section>
+
+    <section class="card viewer">
+      <div class="v-head">
+        <div class="v-title">Highlighted PDF</div>
+        <div class="v-nav">
+          <button class="icon" id="prevPage" aria-label="Previous page">&#8249;</button>
+          <span>Page <input id="pageNo" type="number" min="1" value="1" aria-label="Page number"> <span id="pageOf"></span></span>
+          <button class="icon" id="nextPage" aria-label="Next page">&#8250;</button>
+        </div>
+      </div>
+      <iframe id="pdfFrame" title="Highlighted PDF" src="about:blank"></iframe>
+    </section>
+  </div>
+</main>
+
+<script src="/static/app.js?v=11"></script>
+</body>
+</html>

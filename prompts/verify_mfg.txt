@@ -1,0 +1,9 @@
+Two crops of a scanned pharmaceutical batch record:
+- IMAGE 1: the batch "Mfg. Date" (manufacturing date) field
+- IMAGE 2: the process step "{step}" - the first step where materials are mixed
+
+Read the dates exactly as written. Read each digit carefully.
+- mfg_date: the date in the Mfg. Date field of IMAGE 1 (often month/year like 06/2024, sometimes a full date)
+- mixing_date: the date written for the step "{step}" in IMAGE 2 (dd/mm/yy)
+
+Return JSON only: {"seen": "one short sentence", "mfg_date": "...", "mixing_date": "..."}

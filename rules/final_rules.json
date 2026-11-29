@@ -1,0 +1,175 @@
+{
+ "title": "BMR Review Rules",
+ "notes": [
+  "P = primary rules from the QA review notes (most important). S = rules from SOP 0302-SOP-QA-00139.",
+  "check = name of the Python function in rules_check.py. params = settings for that check.",
+  "severity is proposed - QA to confirm."
+ ],
+ "rules": [
+  {
+   "id": "P1",
+   "rule": "Batch number is correct and the same on every page.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 1",
+   "severity": "Critical",
+   "check": "batch_same"
+  },
+  {
+   "id": "P2",
+   "rule": "Every activity has \"Done by\" (and Checked by / Verified by) signed with date.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 4",
+   "severity": "Critical",
+   "check": "signatures"
+  },
+  {
+   "id": "P3",
+   "rule": "Date of completion is recorded and correct.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-05 point 15",
+   "severity": "Major",
+   "check": "completion_date",
+   "params": {
+    "max_batch_days": 180
+   }
+  },
+  {
+   "id": "P4",
+   "rule": "Mfg date matches the materials mixing date / time at granulation.",
+   "source": "QA review notes",
+   "severity": "Critical",
+   "check": "mfg_vs_mixing"
+  },
+  {
+   "id": "P5",
+   "rule": "Signature log: the person who signed is the right person for that activity and is in the signature log; the sign date is in line with the activity.",
+   "source": "QA review notes",
+   "severity": "Major",
+   "check": "signature_log",
+   "params": {
+    "qa_box": "\\bQA\\b|IPQA|Quality",
+    "ops_box": "production|warehouse|\\bWH\\b",
+    "qa_activity": "IPQA|DPQA|QA\\b|\\bQ\\.?A\\b|Quality",
+    "late_check_days": 1,
+    "box_activity": {
+     "calculat": "calculat"
+    },
+    "stage_activity": {
+     "Dispensing": "dispens",
+     "Granulation": "granul|sift|blend|mix|dry|lubric",
+     "Compression": "compress",
+     "Coating": "coat",
+     "Inspection": "inspect",
+     "Packing": "pack"
+    },
+    "min_confidence": 0.7
+   }
+  },
+  {
+   "id": "P6",
+   "rule": "Process parameters and environment readings (temperature, RH, DP) are within their limits; any value outside the limit is flagged for review.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 5, 10",
+   "severity": "Critical",
+   "check": "parameters_in_limit"
+  },
+  {
+   "id": "P7",
+   "rule": "Calculations have no error.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2e",
+   "severity": "Critical",
+   "check": "calculations",
+   "params": {
+    "clock_tolerance_min": 0,
+    "misread_min_digits": 3
+   }
+  },
+  {
+   "id": "P8",
+   "rule": "No blank column or field (including every field of a specific table); empty fields are struck off.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2d",
+   "severity": "Major",
+   "check": "no_blanks"
+  },
+  {
+   "id": "P9",
+   "rule": "BMR review (1st level Production, 2nd level QA): review date is in line with the activity dates and the review decision is correct.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139 clause 6.13, 6.14",
+   "severity": "Critical",
+   "check": "review",
+   "params": {
+    "stage_order": [
+     "Dispensing",
+     "Granulation",
+     "Blending",
+     "Compression",
+     "Filling",
+     "Coating",
+     "Inspection",
+     "Packing"
+    ],
+    "release_severity": [
+     "Critical",
+     "Major"
+    ],
+    "release_ignore_rules": []
+   }
+  },
+  {
+   "id": "P10",
+   "rule": "Hold time period does not exceed the standard period (e.g. 15 days) printed in the hold time table.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139 clause 6.15",
+   "severity": "Critical",
+   "check": "hold_time"
+  },
+  {
+   "id": "P11",
+   "rule": "Equipment printout (e.g. blender batch report attached to the BMR) matches the BMR entries (start / end time, speed, run time), runs at the set values with data at every print interval, and has no alarm during operation.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 11, 12",
+   "severity": "Critical",
+   "check": "printout_vs_bmr"
+  },
+  {
+   "id": "P12",
+   "enabled": false,
+   "note": "Switched off 2026-11-29 (user): QMS number check not to be implemented. Set enabled true to turn on.",
+   "rule": "QMS number is mentioned where an event is recorded (presence only, no cross-check for now).",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 20",
+   "severity": "Minor",
+   "check": "qms_number"
+  },
+  {
+   "id": "P13",
+   "rule": "Every polybag verification row (e.g. visual inspection of polybag) is signed with date by the person who verified it.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 21",
+   "severity": "Major",
+   "check": "polybag_signs"
+  },
+  {
+   "id": "P14",
+   "rule": "No typo / transcription errors; entries and corrections follow GDP (no overwriting).",
+   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2, 2b, 2f",
+   "severity": "Major",
+   "check": "gdp_corrections",
+   "params": {
+    "signed_correction_ok": true
+   }
+  },
+  {
+   "id": "P15",
+   "rule": "Entries and activities are in the correct sequence (dates and times in order).",
+   "source": "QA review notes",
+   "severity": "Major",
+   "check": "sequence",
+   "params": {
+    "same_day_tolerance_min": 60,
+    "step_overlap_min": 0,
+    "overnight_hours": 12,
+    "max_batch_days": 180
+   }
+  },
+  {
+   "id": "P16",
+   "rule": "All BMR pages are available (no missing page), including pages of the previous stage.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2c, 18",
+   "severity": "Critical",
+   "check": "all_pages"
+  }
+ ]
+}

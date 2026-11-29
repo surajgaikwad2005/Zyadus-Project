@@ -1,0 +1,9 @@
+IMAGE 1 is a strip of a page of a pharmaceutical batch record containing the sign box "{box}". Find its handwritten
+signature / initials (usually with a date at the right end). Ignore lines drawn through the row and the letters "NA".
+IMAGE 2 is the specimen signature of {person} from the batch record's signature log
+(it may show the whole log row: Emp. No., name, department, specimen signature, date).
+
+Compare only the handwriting of the signatures (letter shapes, strokes, initials) - ignore dates and other text.
+Was IMAGE 1 signed by the same person as the specimen signature in IMAGE 2?
+
+Return JSON only, in this order: {"seen": "one short sentence: what each signature looks like", "same_person": true or false}

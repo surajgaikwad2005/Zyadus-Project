@@ -1,0 +1,33 @@
+The image is a close-up crop of a scanned pharmaceutical batch record (the whole row is included).
+A first reader said this handwritten value was CHANGED (GDP correction problem):
+
+  Field: {location}
+  Claim: {finding}
+
+Look at that value DIGIT BY DIGIT (also decimal point, minus sign, every digit of a date / time). For each digit:
+does it have extra strokes of a DIFFERENT digit under or through it (1->4, 1->7, 0->6, 3->8, 5->6, 2->3 ...), a
+darker re-written part, a blot, or a second value on top? Decide what you SEE:
+- overwritten = strokes of a DIFFERENT old value visible UNDER / mixed with the new value (written on top) - you can
+  name the old digit
+- struck = the old value crossed out with ONE line (still readable) and the new value written SEPARATELY (beside,
+  above or below it)
+- scribbled = the old value blacked out / covered with a blot (not readable)
+- none = no change
+
+A STRUCK correction with initials / signature AND a date (often with a reason: "WE" writing error, "CE" calculation
+error, "OE" observation error) written next to it, above it (also just above the cell border), below it, in the next
+cell of the same row or in the margin of that row is a PROPER GDP correction -> justified = true.
+An asterisk "*" next to the value -> justified = true.
+
+It is NOT a change (method "none") if: the value is written normally (even messy, thick or slanted), it is the
+writer's usual style (a hooked "1" that looks like "7", an open "4"), a unit or note is next to it (Hrs, Hm, g, Kg),
+it is retraced with the SAME digits, it is a tick, or the area is struck off with NA.
+A date is a value: a day / month / year digit traced into a different digit IS a change.
+If you cannot clearly see two different values, answer changed = false.
+
+Return JSON only, in this order:
+{"seen": "one short sentence: exactly what is written there",
+ "old_value": "the old value you can see, 'unreadable' if covered, or '' if there is no old value",
+ "new_value": "the value written now", "method": "overwritten | struck | scribbled | none",
+ "initials_date_nearby": true or false, "justified": true or false,
+ "changed": true or false, "asterisk": true or false}

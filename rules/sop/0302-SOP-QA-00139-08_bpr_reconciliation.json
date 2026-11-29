@@ -1,0 +1,88 @@
+{
+  "source": {
+    "document": "0302-SOP-QA-00139-08",
+    "title": "Formats Reconciliation Sheet for Batch Packing Record",
+    "type": "Annexure",
+    "version": "3.0",
+    "parent_sop": "0302-SOP-QA-00139 v5.0",
+    "stage": "Packing",
+    "scope_keywords": [
+      "Formats Reconciliation Sheet for Batch Packing"
+    ],
+    "effective_date": "30/01/2023"
+  },
+  "notes": [
+    "check_by: python = pure code; llm = vision LLM judgement; python+llm = LLM reads handwritten values, Python decides pass/fail.",
+    "severity values are PROPOSED - the SOP does not define severity. QA to confirm."
+  ],
+  "rules": [
+    {
+      "id": "08-01",
+      "sop_point": "1",
+      "check": "Formats Reconciliation Sheet for Batch Packing Record present",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python detects the Formats Reconciliation Sheet (Batch Packing Record) by form number 0302-SOP-QA-00139-08.",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "Formats Reconciliation"
+        ]
+      }
+    },
+    {
+      "id": "08-02",
+      "sop_point": "2",
+      "check": "Product Name, Batch No., Pack Style filled and match the batch record",
+      "check_by": "python+llm",
+      "method": "header_consistency",
+      "how": "LLM reads Product Name, Batch No., Pack Style on the sheet; Python checks they match the batch record header.",
+      "severity": "Major"
+    },
+    {
+      "id": "08-03",
+      "sop_point": "3",
+      "check": "Every format row completed (title, format no., copies issued, copies available)",
+      "check_by": "python+llm",
+      "method": "row_completeness",
+      "how": "LLM reads each row (format title, format no., copies issued, copies available); Python checks no row has blanks in used columns.",
+      "severity": "Major"
+    },
+    {
+      "id": "08-04",
+      "sop_point": "4",
+      "check": "Copies available match copies issued for every format (else deviation)",
+      "check_by": "python+llm",
+      "method": "issued_equals_available",
+      "how": "Python checks 'No. of copies available' = 'No. of copies issued' on every row. Mismatch -> Critical finding; SOP requires investigation via Handling of Deviation (0302-SOP-QA-00067).",
+      "severity": "Critical"
+    },
+    {
+      "id": "08-05",
+      "sop_point": "5",
+      "check": "Issued by QA, checked by Production and verified by IPQA - signed and dated for every row",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "OpenCV: 'Issued by QA', 'Checked Production' and 'Verified IPQA' sign/date boxes on every used row must contain ink.",
+      "severity": "Critical"
+    },
+    {
+      "id": "08-06",
+      "sop_point": "6",
+      "check": "Formats physically attached in the record match the reconciliation sheet",
+      "check_by": "python",
+      "method": "format_count_crosscheck",
+      "how": "Python counts pages in the PDF carrying each listed format number and compares with 'No. of copies available'.",
+      "severity": "Major"
+    },
+    {
+      "id": "08-07",
+      "sop_point": "7",
+      "check": "Unused rows / blank fields struck off",
+      "check_by": "python",
+      "method": "blank_without_strike",
+      "how": "OpenCV: a fillable box with zero ink (no entry and no strike line) is flagged.",
+      "severity": "Minor"
+    }
+  ]
+}

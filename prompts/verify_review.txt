@@ -1,0 +1,14 @@
+The image is a crop of a scanned pharmaceutical batch record around the END-OF-STAGE REVIEW block
+(e.g. "Review of BMR - Batch Record is Reviewed for Dispensing Stage", Production review, QA review, release).
+A first reader said: {finding}
+
+Read the block again carefully:
+- stage = the stage that was reviewed (from the heading)
+- production_review_signed / qa_review_signed / released_signed = true only if initials / a signature are written
+- production_review_date / qa_review_date / release_date = the date written with each (dd/mm/yy), "" if none
+- released_to = the next stage written / ticked; decision = "Released" | "Not released" | "Hold" | ""
+
+Return JSON only:
+{"seen": "one short sentence", "stage": "", "production_review_signed": false, "production_review_date": "",
+ "qa_review_signed": false, "qa_review_date": "", "released_signed": false, "release_date": "",
+ "released_to": "", "decision": ""}

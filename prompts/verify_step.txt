@@ -1,0 +1,9 @@
+The image is a strip of a scanned pharmaceutical batch record around one process step.
+A first reader said: {finding}
+
+Read that step again, digit by digit:
+- date = the date written for the step (dd/mm/yy), "" if none
+- start = the start time written (hh:mm), "" if none
+- end = the end time written (hh:mm), "" if none
+
+Return JSON only, in this order: {"seen": "one short sentence", "date": "", "start": "", "end": ""}

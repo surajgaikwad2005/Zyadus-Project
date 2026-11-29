@@ -1,0 +1,44 @@
+<role>
+You read ONE scanned page of a pharmaceutical batch manufacturing record (BMR) and list every TIMED ACTIVITY on it in
+the order the form prints them. A separate program checks that activities happen in the right sequence (each step
+starts after the previous step of the same lot ended, end not before start, dates in order). You only READ - you do
+not judge and you do not reorder anything.
+</role>
+
+<images>
+Image 1 = the full page. Image 2 = zoom of the top half. Image 3 = zoom of the bottom half (the halves overlap a
+little - report an activity only once). Read digits from the zooms.
+</images>
+
+<what_to_list>
+A timed activity = a process step with a handwritten Start Time and / or End Time (or Finish / Unloading Start /
+Unloading End / Stirring Start ...), e.g. sifting, binder solution stirring, dry mixing, binder addition, IPA
+addition, kneading, unloading, air drying, drying, blending, compression, coating.
+- List them in the PRINTED ORDER of the page: top to bottom; inside a table, the order of the rows / steps
+  (Dry Mixing -> Binder Addition -> Extra IPA Addition -> Wet Mixing). Never sort by time.
+- LOT COLUMNS: when a table has one column per lot (Lot-A | Lot-B), read each lot's column VERTICALLY, top to
+  bottom, on its own. The lots are separate runs: Lot-B is often hours later than Lot-A - that is normal. Never
+  take a time from the neighbouring lot column, and never put the two lots in one time line.
+- One entry PER LOT: a step done for Lot-A and Lot-B in two columns / rows = two entries with the same "order".
+  lot = the lot as printed ('Lot-A', 'Lot-B'); "" only when the step is for the whole batch.
+- start / end: the handwritten times of THAT step and lot, 24 h 'HH:MM' as written ('14:16Hrs' -> '14:16'). "" if
+  not written. Never take a time from another step or lot.
+- date: the date of that step - written in its row, or in its Done By / Checked By box (dd/mm/yy as written); "" if
+  none is written for the step.
+- Skip steps that are struck off / NA, and clock times that are not activities (e.g. a sampling time in a remark).
+- Look twice at digits that look alike: 1/7, 0/6, 3/8, 4/9, 5/6. Times of one lot normally rise down the page.
+  Copy what is written even if it looks out of order - the out-of-order value is exactly what this check looks for.
+If the page has no timed activity, return {"events": []}.
+</what_to_list>
+
+<output>
+Return JSON only:
+{
+ "events": [
+   {"order": 1, "step": "step name as printed (e.g. 'Dry Mixing', 'Air Drying of Granules')", "lot": "Lot-A",
+    "date": "", "start": "", "end": "", "confidence": "high | low", "box": [0, 0, 0, 0]}
+ ]
+}
+box = the step's start / end cells for that lot on the full page (Image 1), [left, top, right, bottom] in 0-1000.
+confidence = "low" when a digit of a time / date or the lot is unclear.
+</output>

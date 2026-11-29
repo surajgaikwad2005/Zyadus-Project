@@ -1,0 +1,48 @@
+<role>
+You review ONE scanned page of a pharmaceutical batch manufacturing record (BMR) for the HOLD TIME check. You READ
+the hold time table. You do not judge: a separate program checks that the hold time period is less than or equal to
+the standard period.
+</role>
+
+<images>
+Image 1 = the full page. Image 2 = zoom of the top half. Image 3 = zoom of the bottom half (the halves overlap a
+little - report a row only once). Read digits from the zooms.
+</images>
+
+<step_1_find_the_table>
+A hold time table is a table whose title or columns are about a HOLD TIME between two stages, e.g.
+'Hold Time Period Verification of Dispensed Raw Material', 'Hold Time Period Verification of Blend', with columns
+like 'Previous Stage i.e. ... Completed On', 'Next Stage i.e. ... Started On', 'Hold Time Period', 'Standard Period',
+'Hold Time Period Complies (Yes/No)'. Report every row of every such table on the page.
+NOT hold time tables: line clearance, cleaning records, environment tables, 'Hold' used as a verb in an instruction.
+If the page has no hold time table, return {"hold_times": []}.
+</step_1_find_the_table>
+
+<step_2_read_each_row>
+For each row:
+- from_date: the date in the 'Previous Stage ... Completed On' column, as written (dd/mm/yy).
+- to_date: the date in the 'Next Stage ... Started On' column, as written (dd/mm/yy).
+- recorded: the handwritten value in 'Hold Time Period', with its unit as written ('04 day', '05 days', '36 Hrs').
+  A corrected value (old value struck / overwritten, new value beside or over it, often with initials / 'WE' /
+  date) -> the NEW value; put the old one in "struck_value".
+- limit: the 'Standard Period' exactly as printed, with its unit ('15 Days', '30 Days', '72 Hours').
+- complies: what is written in 'Complies (Yes/No)' ('Yes' / 'No' / "").
+- Skip a row that is NA / struck off / completely empty.
+Dates: day first. Look twice at digits that look alike (1/7, 0/6, 3/8, 4/9). Both dates of a row are normally in the
+same month or close together - if they look far apart, look again.
+</step_2_read_each_row>
+
+<output>
+Return JSON only:
+{
+ "hold_times": [
+   {"label": "table title / row label (e.g. 'Hold Time Period Verification of Dispensed Raw Material')",
+    "from_date": "", "to_date": "", "recorded": "", "struck_value": "", "limit": "", "complies": "",
+    "confidence": "high | low",
+    "value_box": [0, 0, 0, 0]}
+ ]
+}
+value_box = the 'Hold Time Period' cell of the row on the full page (Image 1), [left, top, right, bottom] in 0-1000
+of the page width / height, on the handwritten value itself.
+confidence = "low" when a digit, a date or the unit is unclear.
+</output>

@@ -1,0 +1,303 @@
+{
+  "source": {
+    "document": "0302-SOP-QA-00139-01",
+    "title": "Review Sheet for Dispensing",
+    "type": "Annexure",
+    "version": "4.0",
+    "parent_sop": "0302-SOP-QA-00139 v5.0",
+    "stage": "Dispensing",
+    "effective_date": "30/01/2023"
+  },
+  "notes": [
+    "check_by: python = pure code; llm = vision LLM judgement; python+llm = LLM reads handwritten values, Python decides pass/fail.",
+    "severity values are PROPOSED - the SOP does not define severity. QA to confirm.",
+    "Per SOP 6.14 note: Warehouse person reviews the dispensing stage."
+  ],
+  "rules": [
+    {
+      "id": "01-01a",
+      "sop_point": "1a",
+      "check": "Documents legible / permanent",
+      "check_by": "llm",
+      "method": "gdp_review",
+      "how": "LLM flags illegible handwriting, pencil entries, faded or non-permanent ink.",
+      "severity": "Minor",
+      "sop_text": "GDP followed and corrections explained with justification - Documents Legible / Permanent"
+    },
+    {
+      "id": "01-01b",
+      "sop_point": "1b",
+      "check": "No transcription error",
+      "check_by": "python+llm",
+      "method": "cross_page_value_match",
+      "how": "LLM reads values copied between pages (e.g. quantities carried from a previous step/stage); Python checks the copied value equals the source value.",
+      "severity": "Major",
+      "sop_text": "GDP followed and corrections explained with justification - Transcription error"
+    },
+    {
+      "id": "01-01c",
+      "sop_point": "1c",
+      "check": "No missing entry / missing signature / missing page",
+      "check_by": "python",
+      "method": "ink_presence + page_sequence",
+      "how": "OpenCV: every Observation / Done by / Checked by / Verified by box must contain ink. OCR 'Page X of Y': no gaps or duplicates in X for 1..Y.",
+      "severity": "Critical",
+      "sop_text": "GDP followed and corrections explained with justification - Missing entry / Missing Signature / Missing page"
+    },
+    {
+      "id": "01-01d",
+      "sop_point": "1d",
+      "check": "Blank fields struck off",
+      "check_by": "python",
+      "method": "blank_without_strike",
+      "how": "OpenCV: a fillable box with zero ink (no entry and no strike line) is flagged.",
+      "severity": "Minor",
+      "sop_text": "GDP followed and corrections explained with justification - Blank Fields strike off"
+    },
+    {
+      "id": "01-01e",
+      "sop_point": "1e",
+      "check": "No calculation error",
+      "check_by": "python+llm",
+      "method": "recalculate",
+      "how": "LLM reads the inputs and the written result of each calculation; Python recomputes and compares within rounding tolerance.",
+      "severity": "Critical",
+      "sop_text": "GDP followed and corrections explained with justification - Calculation error"
+    },
+    {
+      "id": "01-01f",
+      "sop_point": "1f",
+      "check": "No wrong entry",
+      "check_by": "python+llm",
+      "method": "value_vs_spec",
+      "how": "LLM reads each recorded value; Python compares it with the criteria printed in the same row (e.g. 'T: 250 RPM', 'Yes', 'NMT 5%').",
+      "severity": "Major",
+      "sop_text": "GDP followed and corrections explained with justification - Wrong entry"
+    },
+    {
+      "id": "01-02",
+      "sop_point": "2",
+      "check": "Appropriate significant figures and correct Unit of Measure in calculations",
+      "check_by": "python+llm",
+      "method": "sig_figs_and_uom",
+      "how": "Python compares decimal places and unit of each recorded value with the printed spec/criteria format (e.g. spec '24.300 kg' -> entry in kg with 3 decimals).",
+      "severity": "Minor",
+      "sop_text": "During calculation, accurate uses of appropriate significant figures and correct Unit of Measure"
+    },
+    {
+      "id": "01-03",
+      "sop_point": "3",
+      "check": "All batch entries completed and signed",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "OpenCV box detection: every entry and sign/date box on this stage's pages must contain ink.",
+      "severity": "Critical",
+      "sop_text": "All batch entry completed and signed"
+    },
+    {
+      "id": "01-04",
+      "sop_point": "4",
+      "check": "Product details (Product Name, Batch Number)",
+      "check_by": "python",
+      "method": "header_consistency",
+      "how": "OCR the page header on every Dispensing page; Product name and Batch No. must be identical on all pages and match page 1.",
+      "severity": "Critical",
+      "sop_text": "Product details (Product Name, Batch Number)"
+    },
+    {
+      "id": "01-05",
+      "sop_point": "5",
+      "check": "Environment condition and Differential Pressure meet specification and verified",
+      "check_by": "python+llm",
+      "method": "value_in_range",
+      "how": "OCR the printed limits (temperature, RH, DP); LLM reads recorded values; Python checks each value is within limits and the verified-by box has ink.",
+      "severity": "Major",
+      "sop_text": "Environment condition and Differential Pressure meet specification and verified"
+    },
+    {
+      "id": "01-06",
+      "sop_point": "6",
+      "check": "Sign & date of QA / Production for Area / Equipment certification",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "Locate the area/equipment clearance section by OCR keywords; Production and QA sign/date boxes must contain ink.",
+      "severity": "Major",
+      "params": {
+        "section_keywords": [
+          "clearance",
+          "certification",
+          "certified"
+        ]
+      },
+      "sop_text": "Sign & date of QA/Production for Area/ Equipment certification"
+    },
+    {
+      "id": "01-07",
+      "sop_point": "7",
+      "check": "Dispensing sheet with correct AR No. / Batch Number and quantities",
+      "check_by": "python+llm",
+      "method": "dispensing_sheet_match",
+      "how": "LLM reads AR No., material batch no. and dispensed quantity from the dispensing sheet; Python checks each material in the Bill of Materials appears once, AR/batch fields are filled, and quantity matches BOM quantity (or the assay-adjusted quantity from point 9).",
+      "severity": "Critical",
+      "sop_text": "Dispensing sheet with correct AR No. /Batch Number and quantities"
+    },
+    {
+      "id": "01-08",
+      "sop_point": "8",
+      "check": "Balance calibration / verification status documented and satisfactory",
+      "check_by": "python+llm",
+      "method": "calibration_status",
+      "how": "LLM reads balance ID and calibration/verification due date; Python checks fields are filled and due date >= date of use.",
+      "severity": "Major",
+      "sop_text": "Balance calibration/verification status documented and satisfactory"
+    },
+    {
+      "id": "01-09",
+      "sop_point": "9",
+      "check": "Active ingredient quantity calculated on assay and moisture/LOD, signed done by & checked by",
+      "check_by": "python+llm",
+      "method": "recalculate_assay_adjustment",
+      "how": "LLM reads assay %, water/LOD %, standard quantity and calculated quantity of the active; Python recomputes the adjusted quantity using the formula printed in the BMR and checks done-by / checked-by boxes have ink.",
+      "severity": "Critical",
+      "sop_text": "Calculation of active ingredient quantity based on assay and moisture content/LOD and duly signed for done by, checked by"
+    },
+    {
+      "id": "01-10",
+      "sop_point": "10",
+      "check": "Balance ID No. used for dispensing is available",
+      "check_by": "python+llm",
+      "method": "field_presence",
+      "how": "LLM reads the Balance ID next to each weighing; Python checks it is filled for every dispensed material.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "balance id",
+          "balance no"
+        ]
+      },
+      "sop_text": "Balance ID No. used for dispensing is available"
+    },
+    {
+      "id": "01-11",
+      "sop_point": "11",
+      "check": "Dispensing labels for all dispensed materials with complete details and duly signed",
+      "check_by": "python+llm",
+      "method": "attachment_presence + completeness",
+      "how": "Python detects dispensing label pages and checks one exists per dispensed material; LLM checks each label has all fields filled; Python checks signature boxes have ink.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "dispensing label",
+          "dispensed label"
+        ]
+      },
+      "sop_text": "Dispensing labels for all dispensed materials with complete details and duly signed"
+    },
+    {
+      "id": "01-12",
+      "sop_point": "12",
+      "check": "Equipment cleaning checklist and cleaned status labels",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python classifies pages and checks a cleaning checklist / cleaned status label page exists for each equipment ID used in this stage.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "cleaning checklist",
+          "equipment cleaning",
+          "cleaned label"
+        ]
+      },
+      "sop_text": "Equipment cleaning checklist and cleaned status labels"
+    },
+    {
+      "id": "01-13",
+      "sop_point": "13",
+      "check": "All BMR pages of dispensing stage are available",
+      "check_by": "python",
+      "method": "page_sequence",
+      "how": "OCR 'Page X of Y' on Dispensing-stage pages; all page numbers present, none duplicated.",
+      "severity": "Critical",
+      "sop_text": "All BMR pages of dispensing stage are available"
+    },
+    {
+      "id": "01-14",
+      "sop_point": "14",
+      "check": "Date of commencement of batch recorded",
+      "check_by": "python+llm",
+      "method": "date_check",
+      "how": "LLM reads the date; Python checks it is filled, a valid date, and consistent with the earliest/latest dates recorded in the batch record.",
+      "severity": "Major",
+      "sop_text": "Date of commencement of batch"
+    },
+    {
+      "id": "01-15",
+      "sop_point": "15",
+      "check": "Document Review Sheet 0302-SOP-QA-00019-03 complied (if any observation)",
+      "check_by": "python+llm",
+      "method": "attachment_presence + observation_compliance",
+      "how": "Python detects pages with form number 0302-SOP-QA-00019-03; LLM checks every observation row has a compliance entry and sign.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "00019-03",
+          "Document Review Sheet"
+        ]
+      },
+      "sop_text": "Compliance of Document review sheet 0302-SOP-QA- 00019-03 (In case of any observation)"
+    },
+    {
+      "id": "01-16",
+      "sop_point": "16",
+      "check": "GMP Tracker Sheet 0302-SOP-QA-00012-15 updated if any Deviation/TCC/OOS/OOT",
+      "check_by": "python",
+      "method": "conditional_attachment",
+      "how": "If OCR finds any Deviation/TCC/OOS/OOT reference in the record, a page with form number 0302-SOP-QA-00012-15 must be present and filled.",
+      "severity": "Major",
+      "params": {
+        "if_text_found": [
+          "Deviation",
+          "TCC",
+          "OOS",
+          "OOT"
+        ],
+        "keywords": [
+          "00012-15",
+          "GMP Tracker"
+        ]
+      },
+      "sop_text": "GMP Tracker Sheet 0302-SOP-QA-00012-15 is updated in case if any description of event i.e. Deviation/TCC/OOS/OOT (if any)"
+    },
+    {
+      "id": "01-17",
+      "sop_point": "17",
+      "check": "Poly bag Issuance/Destruction recorded in Poly Bag Tracking Record 0302-SOP-MFG-00184-01",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python detects a page with form number 0302-SOP-MFG-00184-01 and checks it has entries and signatures.",
+      "severity": "Minor",
+      "params": {
+        "keywords": [
+          "00184-01",
+          "Poly Bag Tracking"
+        ]
+      },
+      "sop_text": "Issuance/Destruction record of poly bags in Ploy Bag Tracking Record 0302-Sop-MFG-00184-01"
+    },
+    {
+      "id": "01-SIGN",
+      "sop_point": "SIGN",
+      "check": "Review sheet signed by Production/Warehouse and QA (Sign/Date)",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "Locate this review sheet in the batch record by its form number; 'Reviewed by Production' and 'QA' sign/date boxes must contain ink.",
+      "severity": "Critical",
+      "params": {
+        "section_keywords": [
+          "Review Sheet for"
+        ],
+        "label_regex": "reviewed\\s*by|sign"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+The image is {what} of a scanned pharmaceutical batch record page.
+A reviewer made this claim about it:
+
+  Claim: {finding}
+  Evidence given: {evidence}
+  Where: {location}
+
+First describe exactly what you see at that place, then decide if the claim is correct.
+- A signature can be just initials, with or without a date. Any handwriting in a signature box means it is signed.
+- A box crossed out with a line or marked "NA" is not blank. A long (often diagonal) line drawn across a
+  table or section strikes off EVERY empty box it passes through or covers - those boxes are not blank.
+- If the claim says something is blank/missing and you see nothing written there, the claim is correct.
+- If the claim quotes a number, read that number yourself and compare.
+
+Return JSON only, in this order: {"seen": "one short sentence: what is actually written there", "correct": true or false}

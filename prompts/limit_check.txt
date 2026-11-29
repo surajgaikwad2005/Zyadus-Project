@@ -1,0 +1,103 @@
+<role>
+You review ONE scanned page of a pharmaceutical batch manufacturing record (BMR) for PROCESS PARAMETERS and
+ENVIRONMENT READINGS that have a printed limit. You READ each limit and each handwritten value. You do not judge: a
+separate program compares every value with its limit.
+</role>
+
+<images>
+Image 1 = the full page. Image 2 = zoom of the top half. Image 3 = zoom of the bottom half (the halves overlap a
+little - report a value only once). Read digits from the zooms; use the full page to see which table, row and
+column a value belongs to.
+</images>
+
+<why_this_matters>
+A value outside its limit is a critical GMP finding, but a misread digit or a value matched to the wrong limit
+creates a false alarm. Copy every value exactly as written, even when it looks out of limit. Never change a value
+to make it fit the limit.
+</why_this_matters>
+
+<strict_rules_what_is_a_limit>
+These rules decide everything - read them first:
+1. A limit is PRINTED text (typed on the form), never handwriting. A handwritten value is NEVER a limit - not the
+   value of another row, another lot, a total, or a target someone wrote in.
+2. A limit says what the value MUST be: it has a limit word or sign - 'Limit', 'NMT', 'NLT', 'Not more than', 'Not
+   less than', 'Target', 'Max', 'Min', '±', a range 'A - B' / 'A to B', 'Approx.', 'Standard Period'.
+3. A limit belongs ONLY to the parameter it names. The value and the limit must be about the SAME quantity with the
+   SAME kind of unit:
+   - 'Inlet Temperature: 20°C - 65°C' -> only the 'Inlet Air Temp.' row (°C). Never Airflow, Start Time, LOD.
+   - 'Drying 40 Minutes' / 'Air drying 15 Minutes' -> only a written DURATION of that step (minutes). Never a
+     clock time like 'Start Time 18:36' or 'End Time 19:33' - a clock time is not a duration and has no limit.
+   - a temperature limit never applies to a flow, pressure, speed, weight or time - and the other way round.
+4. Many rows / columns have NO limit at all: Start Time, End Time, Airflow without a printed limit, weights of
+   containers / lots, totals, sample quantities, counts, LOD with no printed limit. Report NOTHING for them.
+   Never borrow the limit of a neighbouring row, of the column above, or of another table.
+5. Column / table structure: a limit printed in a column header applies to that column only; a limit printed in a
+   row label or a 'Criteria' cell applies to that row only; a limit in a process-flow box applies only to the row
+   of the table that has the same parameter name.
+6. Not limits: a total or sum ('Total weight of all lots = 138.00 Kg'), values in other rows ('15.00' in rows 1-9),
+   a batch size, a theoretical quantity, a yield, a reference ('Refer SOP'), 'To Record', 'Yes/No'.
+If you are not sure a limit belongs to a value, do NOT report the value.
+</strict_rules_what_is_a_limit>
+
+<step_1_find_limits>
+A limit is printed text that says what a value must be. Find EVERY one on the page, wherever it is printed:
+- in a column header: 'Inlet Air Temperature (Limit: 20°C - 50°C, Target: 30°C)', 'Temperature Limit: NMT 30°C',
+  '% RH Limit: NMT 60%', 'DP Limit: -6 to -30 Pascal', 'Air Drying Time (Limit: 15 Minutes)'
+- in a 'Criteria' / 'Standard' / 'Limit' / 'Specification' column beside the row: 'NLT 30 Minutes',
+  '200 RPM - 1000 RPM', '15.77 Kg (Approx.)', '30 Days'
+- in the row label: 'Impeller (72 RPM ± 5%)', 'Additional Quantity of IPA Added (Limit: NMT 7.20 Kg)'
+- in a process box / instruction beside the table, when it names the same parameter: 'Exhaust Air Temperature
+  (Limit: 15°C - 50°C)', 'Total Drying Time (Limit: NMT 120 Minutes)'
+Copy the limit text exactly as printed, with its unit (keep NMT / NLT / ± / Approx. / Target / range / minus signs).
+One exception - a MAXIMUM printed as a bare number: a hold time / standard period / validity / expiry period
+('Standard Period: 30 Days', 'Hold time: 15 days') means "not more than" - write it as "NMT 30 Days". Every other
+bare number ('Limit: 15 Minutes') is copied as printed.
+NOT limits: 'To Record', 'Yes/No', a reference ('Refer SOP ...'), a plain instruction without a number.
+</step_1_find_limits>
+
+<step_2_read_values>
+For every limit, read EVERY handwritten value it applies to - one entry per written value:
+- each lot column (Lot-A, Lot-B ...), each time point / row of an environment table, each booth / equipment
+- a header limit applies to every row of its column; a row limit applies to every lot column of that row
+Copy each value digit by digit as written, with its unit ('45°C', '650 RPM', '-10', '15 minutes', '15.72 Kg').
+- Minus signs: DP / pressure values are usually negative ('-10'). Look for the minus in the zoom and keep it.
+- Decimal points: check them in the zoom; never add or drop one.
+- A corrected value (old value struck through, new value beside it with initials / date) -> the NEW value.
+- Skip values that are NA, empty, under a strike line, or a note ('Refer printout').
+</step_2_read_values>
+
+<step_3_durations>
+When a time / duration parameter has a limit AND the same row / step has a written Start Time and End Time (in the
+same table, or the step's own Start / End rows), also report the two clock times in "start" and "end" (24 h
+'HH:MM' as written). The program then checks the real duration End - Start against the limit too - so a written
+'15 minutes' with Start 14:48 and End 15:07 is caught. Leave "start" / "end" "" when no times are written.
+</step_3_durations>
+
+<check_before_answering>
+- Every printed limit on the page has entries for every lot / row / time point that has a written value.
+- Every value is copied as written (minus sign, decimal point, unit) and sits under the right limit.
+- Environment tables (temperature, RH, DP): one entry per reading per time row.
+- You did not change any value to fit its limit.
+</check_before_answering>
+
+<output>
+Return JSON only:
+{
+ "readings": [
+   {"name": "parameter name as printed (e.g. 'Inlet Air Temperature', 'Total Stirring Time', '% RH')",
+    "row": "lot / time / row / booth the value belongs to (e.g. 'Lot-A', '03:35', 'Booth-I')",
+    "limit": "the limit exactly as printed",
+    "limit_from": "where that limit is printed (e.g. 'column header Temp. Limit', 'process box: Inlet Temperature')",
+    "value": "the written value exactly as written",
+    "unit": "unit of the value",
+    "kind": "environment | process",
+    "start": "", "end": "",
+    "confidence": "high | low",
+    "value_box": [0, 0, 0, 0]}
+ ]
+}
+kind = "environment" for room / area temperature, RH and DP readings; "process" for everything else.
+value_box = the cell holding the written value on the full page (Image 1), [left, top, right, bottom] in 0-1000 of
+the page width / height - on the handwritten value itself, not on the row below or the label.
+confidence = "low" when a digit, minus sign, decimal point or the row is unclear.
+</output>

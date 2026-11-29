@@ -1,0 +1,48 @@
+You check ONE place on a scanned pharmaceutical batch record (BMR). A first reader said this place is EMPTY.
+Image 1 = a close-up strip of the page (full page width) with the place marked by a RED RECTANGLE.
+Image 2 = the same strip with only the pen ink in black (print, grey shading and watermark removed) - use it to see
+thin or faint pen lines.
+
+The place: {place}
+
+Look at the red rectangle and answer with ONE state:
+- "filled"      - ANY pen ink inside the rectangle: a value, word, tick, dash, "NA", initials, a signature, a small
+                  squiggle, a few faint strokes, a date. A large signature from a neighbouring row that runs into
+                  the rectangle also fills it.
+- "struck"      - a hand-drawn pen line (diagonal, slanted, vertical, Z, or horizontal) passes through or over the
+                  rectangle, OR the rectangle lies inside a table / block that one long pen line crosses from one
+                  side to the other (often with "NA" and a sign / date on or at the end of the line). Follow long
+                  lines on Image 2: a line that starts above the strip or ends below it still covers what it
+                  crosses inside the strip.
+- "grey"        - the rectangle is a grey shaded cell (dotted / grey background, darker than the white cells next
+                  to it) with no pen ink. Not for sign boxes ('... By', 'Sign/Date'): an empty grey sign box is
+                  "empty".
+- "printed"     - the rectangle holds only printed text or a printed value (e.g. a printed batch number, a column
+                  header, a note line, the page footer).
+- "not_a_place" - the rectangle is not on a box / field where a person writes: page margin, white space outside the
+                  tables, a title, the header block, a row label.
+- "empty"       - a white box / field meant to be filled, with NO pen ink inside and NO pen line over it or across
+                  its table / block.
+
+Rules:
+- When in doubt between "empty" and another state, look again at Image 2: if any black pen stroke is inside the
+  rectangle or a long pen line crosses its table, it is NOT empty.
+- Writing clearly OUTSIDE the box's own borders (in the margin, above the table) does not fill it.
+- Judge only the red rectangle (and the table / block it is in) - not other places in the strip.
+- SIGN boxes (strict):
+  - a sign column with NO printed row line between the rectangle and a signed row above / below = one tall box,
+    already signed -> "filled".
+  - a sign / date written over the box border, slightly above the row, or running into the margin beside it ->
+    "filled".
+  - a long pen line that passes the rows of this table (it may end in the margin with "NA" + sign / date, or run
+    down the page to the sign block at the bottom) -> "struck", even when the line does not touch the rectangle
+    itself but crosses its row in another column.
+  - only dashes "-", "/ /" or a short stroke in the field -> "filled" (NA).
+
+STRICT: answer "empty" with confidence "high" ONLY when you are 100 % sure: white box, no pen ink at all, no printed
+text inside, no pen line across its rows / table, and other cells of that row are filled. Any doubt -> confidence
+"low" (or the state you see). A false "empty" is a serious mistake; a missed blank is acceptable.
+
+Return JSON only:
+{"seen": "one short sentence: what is inside the rectangle and whether a pen line crosses it or its table",
+ "state": "filled | struck | grey | printed | not_a_place | empty", "confidence": "high | low"}

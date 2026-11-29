@@ -1,0 +1,246 @@
+{
+  "source": {
+    "document": "0302-SOP-QA-00139-05",
+    "title": "Review Sheet for Visual Inspection",
+    "type": "Annexure",
+    "version": "4.0",
+    "parent_sop": "0302-SOP-QA-00139 v5.0",
+    "stage": "Visual Inspection",
+    "effective_date": "30/01/2023"
+  },
+  "notes": [
+    "check_by: python = pure code; llm = vision LLM judgement; python+llm = LLM reads handwritten values, Python decides pass/fail.",
+    "severity values are PROPOSED - the SOP does not define severity. QA to confirm.",
+    "This annexure has no GDP sub-points (2a-2f) in the SOP; GDP is still covered by SOP 6.15 rules in 0302-SOP-QA-00139_procedure.json."
+  ],
+  "rules": [
+    {
+      "id": "05-01",
+      "sop_point": "1",
+      "check": "Product details (Batch No., Mfg. date, Exp. date) present and correct",
+      "check_by": "python",
+      "method": "header_consistency",
+      "how": "OCR the page header on every page of this stage; Batch No., product name and BMR/BPR No. must be identical on all pages and match page 1; Mfg/Exp date fields must not be blank.",
+      "severity": "Critical",
+      "sop_text": "Product details (Batch Number, Mfg date, Exp. Date)"
+    },
+    {
+      "id": "05-02",
+      "sop_point": "2",
+      "check": "Environment condition and Differential Pressure documented and meet specification",
+      "check_by": "python+llm",
+      "method": "value_in_range",
+      "how": "OCR the printed limits (temperature, RH, DP); LLM reads recorded values; Python checks each value is within limits and the verified-by box has ink.",
+      "severity": "Major",
+      "sop_text": "Environment condition and Differential Pressure documented and meets specification"
+    },
+    {
+      "id": "05-03",
+      "sop_point": "3",
+      "check": "Sign & date of QA / Production for Area / Equipment certification",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "Locate the area/equipment clearance section by OCR keywords; Production and QA sign/date boxes must contain ink.",
+      "severity": "Major",
+      "params": {
+        "section_keywords": [
+          "clearance",
+          "certification",
+          "certified"
+        ]
+      },
+      "sop_text": "Sign & date of QA/ Production for Area/equipment certification"
+    },
+    {
+      "id": "05-04",
+      "sop_point": "4",
+      "check": "Balance calibration / verification status documented and satisfactory",
+      "check_by": "python+llm",
+      "method": "calibration_status",
+      "how": "LLM reads balance ID and calibration/verification due date; Python checks fields are filled and due date >= date of use.",
+      "severity": "Major",
+      "sop_text": "Balance calibration/verification status documented and satisfactory"
+    },
+    {
+      "id": "05-05",
+      "sop_point": "5",
+      "check": "Processing equipment printouts available (if applicable) and parameters within specification",
+      "check_by": "python+llm",
+      "method": "printout_presence + value_vs_spec",
+      "how": "Python classifies printout pages (layout/OCR keywords) and checks one exists for each equipment step that requires it; LLM reads printout parameters; Python compares with spec.",
+      "severity": "Major",
+      "sop_text": "Availability of Processing equipment printouts (if applicable). If applicable, then operational parameters verified and meet specification"
+    },
+    {
+      "id": "05-06",
+      "sop_point": "6",
+      "check": "Printouts of all machines legible and in line with in-process time",
+      "check_by": "python+llm",
+      "method": "printout_time_match",
+      "how": "OCR/LLM reads printout timestamps; Python checks they fall within the Start-End time recorded in the BMR for that step. LLM flags unreadable printouts.",
+      "severity": "Major",
+      "sop_text": "Printout of all machine are legible and in line with in- process time"
+    },
+    {
+      "id": "05-07",
+      "sop_point": "7",
+      "check": "In-process checks documented, meet specification and verified",
+      "check_by": "python+llm",
+      "method": "value_in_range + ink_presence",
+      "how": "LLM reads in-process check results; Python checks against printed limits and that done-by / verified-by boxes contain ink.",
+      "severity": "Major",
+      "sop_text": "In process checks documented, meet specification and verified"
+    },
+    {
+      "id": "05-08",
+      "sop_point": "8",
+      "check": "Equipment cleaning checklist and cleaned status labels",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python classifies pages and checks a cleaning checklist / cleaned status label page exists for each equipment ID used in this stage.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "cleaning checklist",
+          "equipment cleaning",
+          "cleaned label"
+        ]
+      },
+      "sop_text": "Equipment cleaning checklist and cleaned status labels"
+    },
+    {
+      "id": "05-09",
+      "sop_point": "9",
+      "check": "Yield reconciliation calculation documented, verified and meets specification",
+      "check_by": "python+llm",
+      "method": "yield_check",
+      "how": "LLM reads input qty, output qty, samples, rejects and stated yield %; Python recomputes yield and checks it is within the printed yield limit. Out of limit -> flag for deviation (SOP 0302-SOP-QA-00067).",
+      "severity": "Critical",
+      "sop_text": "Yield Reconciliation calculation documented, verified and meet specification"
+    },
+    {
+      "id": "05-10",
+      "sop_point": "10",
+      "check": "Rejected tablets / capsules weighed and reconciled; destruction of rejects verified",
+      "check_by": "python+llm",
+      "method": "reject_reconciliation",
+      "how": "LLM reads weighed reject quantities and total; Python checks the sum, and that destruction entry is filled and signed (ink presence).",
+      "severity": "Major",
+      "sop_text": "Weighing and reconciliation documented for rejected tablets / capsules. Total reject qty. reconciled and destruction of rejects verified"
+    },
+    {
+      "id": "05-11",
+      "sop_point": "11",
+      "check": "Data audit trail review status recorded",
+      "check_by": "python",
+      "method": "field_presence",
+      "how": "Locate audit trail review entry by OCR keyword; check it is filled and signed. The audit trail itself is not in the PDF.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "audit trail"
+        ]
+      },
+      "sop_text": "Data Audit Trail review status"
+    },
+    {
+      "id": "05-12",
+      "sop_point": "12",
+      "check": "All alarm events during operation reviewed",
+      "check_by": "python+llm",
+      "method": "alarm_review",
+      "how": "Python finds alarm sections on printouts and the alarm review entry; LLM checks every alarm shown on a printout has a review comment/sign.",
+      "severity": "Major",
+      "sop_text": "All the alarm event during operation reviewed"
+    },
+    {
+      "id": "05-13",
+      "sop_point": "13",
+      "check": "All BMR pages of previously executed stage (Coating/Imprinting) are available",
+      "check_by": "python",
+      "method": "page_sequence",
+      "how": "OCR 'Page X of Y' on the previous stage's pages; all page numbers present, none duplicated.",
+      "severity": "Critical",
+      "sop_text": "All BMR pages of previously executed stage i.e. Coating/Imprinting are available"
+    },
+    {
+      "id": "05-14",
+      "sop_point": "14",
+      "check": "Document Review Sheet 0302-SOP-QA-00019-03 complied (if any observation)",
+      "check_by": "python+llm",
+      "method": "attachment_presence + observation_compliance",
+      "how": "Python detects pages with form number 0302-SOP-QA-00019-03; LLM checks every observation row has a compliance entry and sign.",
+      "severity": "Major",
+      "params": {
+        "keywords": [
+          "00019-03",
+          "Document Review Sheet"
+        ]
+      },
+      "sop_text": "Compliance of Document review sheet 0302-SOP-QA- 00019-03 (In case of any observation)"
+    },
+    {
+      "id": "05-15",
+      "sop_point": "15",
+      "check": "Date of completion of batch recorded",
+      "check_by": "python+llm",
+      "method": "date_check",
+      "how": "LLM reads the date; Python checks it is filled, a valid date, and consistent with the earliest/latest dates recorded in the batch record.",
+      "severity": "Major",
+      "sop_text": "Date of completion of batch"
+    },
+    {
+      "id": "05-16",
+      "sop_point": "16",
+      "check": "GMP Tracker Sheet 0302-SOP-QA-00012-15 updated if any Deviation/TCC/OOS/OOT",
+      "check_by": "python",
+      "method": "conditional_attachment",
+      "how": "If OCR finds any Deviation/TCC/OOS/OOT reference in the record, a page with form number 0302-SOP-QA-00012-15 must be present and filled.",
+      "severity": "Major",
+      "params": {
+        "if_text_found": [
+          "Deviation",
+          "TCC",
+          "OOS",
+          "OOT"
+        ],
+        "keywords": [
+          "00012-15",
+          "GMP Tracker"
+        ]
+      },
+      "sop_text": "GMP Tracker Sheet 0302-SOP-QA-00012-15 is updated in case if any description of event i.e., Deviation/TCC/OOS/OOT (if any)"
+    },
+    {
+      "id": "05-17",
+      "sop_point": "17",
+      "check": "Poly bag Issuance/Destruction recorded in Poly Bag Tracking Record 0302-SOP-MFG-00184-01",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python detects a page with form number 0302-SOP-MFG-00184-01 and checks it has entries and signatures.",
+      "severity": "Minor",
+      "params": {
+        "keywords": [
+          "00184-01",
+          "Poly Bag Tracking"
+        ]
+      },
+      "sop_text": "Issuance/Destruction record of poly bags in Ploy Bag Tracking Record 0302-Sop-MFG-00184-01"
+    },
+    {
+      "id": "05-SIGN",
+      "sop_point": "SIGN",
+      "check": "Review sheet signed by Production and QA (Sign/Date)",
+      "check_by": "python",
+      "method": "ink_presence",
+      "how": "Locate this review sheet in the batch record by its form number; 'Reviewed by Production' and 'QA' sign/date boxes must contain ink.",
+      "severity": "Critical",
+      "params": {
+        "section_keywords": [
+          "Review Sheet for"
+        ],
+        "label_regex": "reviewed\\s*by|sign"
+      }
+    }
+  ]
+}

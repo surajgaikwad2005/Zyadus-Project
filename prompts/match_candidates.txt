@@ -1,0 +1,24 @@
+You are checking signatures in a pharmaceutical batch manufacturing record against its signature log.
+
+The first images are rows of the SIGNATURE LOG, one person per image (Emp. No., name, department, SPECIMEN SIGNATURE,
+date, activity), in this order:
+{persons}
+
+The next images are strips of a batch record page, each containing one sign box, in this order:
+{boxes}
+
+For each strip, find the handwritten signature / initials of that sign box (usually short, with a date at the right).
+IGNORE lines drawn through the row and the letters "NA" - they are strike-offs, not signatures.
+
+Decide which person (P1, P2, ...) signed it by comparing:
+1. any readable name / initials in the signature with the person's name (e.g. "Roh" = Rohit, "RK" = R... K...)
+2. the handwriting of the signature with each SPECIMEN SIGNATURE: letter shapes, first letter, loops, strokes
+Ignore the dates when comparing handwriting.
+
+Rules:
+- Answer "none" if the signature clearly belongs to NONE of these persons.
+- confidence: 0.9+ = clearly the same (name readable or specimen almost identical); 0.7 = very likely;
+  0.5 or less = unsure. Never give a high confidence for a guess.
+
+Return JSON only:
+[{"signature": "S1", "person": "P2" or "none", "confidence": 0.0-1.0, "reason": "short: what matched"}]

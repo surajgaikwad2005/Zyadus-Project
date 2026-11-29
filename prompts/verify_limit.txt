@@ -1,0 +1,13 @@
+The image is a strip of a scanned pharmaceutical batch record (full page width around one reading).
+A first reader said this value is outside its limit:
+
+  Parameter: {name}   Row / time: {row}
+  Value read: {value}
+  Limit read: {limit}
+
+Look at that parameter in that row and read again, character by character:
+- value: the handwritten value exactly as written (keep minus sign, decimals, time format)
+- limit: the printed limit for THIS parameter (row, column heading or side box), exactly as printed,
+  "" if you cannot see it in the image
+
+Return JSON only, in this order: {"seen": "one short sentence", "value": "...", "limit": "..."}

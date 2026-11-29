@@ -1,0 +1,15 @@
+The image is a strip of a scanned pharmaceutical batch record with a HOLD TIME table.
+A first reader said the hold time is more than the standard period:
+
+  Row: {label}
+  Hold Time Period read: {recorded}
+  Standard Period read: {limit}
+
+Read again, only from that table row, digit by digit:
+- recorded = the handwritten value in the "Hold Time Period" column with its unit (the final value if corrected)
+- limit = the printed value in the "Standard Period" column
+- from_date = the date the previous stage was completed in that row ("" if none)
+- to_date = the date the next stage started in that row ("" if none)
+
+Return JSON only, in this order:
+{"seen": "one short sentence", "recorded": "...", "limit": "...", "from_date": "dd/mm/yy", "to_date": "dd/mm/yy"}

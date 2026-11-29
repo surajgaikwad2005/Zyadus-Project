@@ -1,0 +1,18 @@
+The image shows a table / section of a scanned pharmaceutical batch record (full page width).
+A first reader said this part is BLANK (not filled and not struck off):
+
+  Empty part: {location}
+  Section:    {section}
+
+Look at the WHOLE section, not only the empty part, and answer strictly:
+- written: true if anything is handwritten in the empty part itself (value, tick, initials, "NA", a dash)
+- struck_off: true if the section is struck off: a hand-drawn line (diagonal, Z line, cross) drawn across the
+  table / section - even if the line does not touch the empty part itself - or "NA" written over the section,
+  or a sign / date on such a line. Also true if a line passes through the empty part.
+- printed: true if the empty part only contains printed text (nothing to fill)
+Strike lines can be thin: a HORIZONTAL line with "NA" across empty rows, or one long diagonal line
+drawn across the whole block, strikes off every empty cell it passes or covers.
+
+Return JSON only, in this order:
+{"seen": "one short sentence: what is in the empty part and whether a strike line / NA covers the section",
+ "written": true or false, "struck_off": true or false, "printed": true or false}

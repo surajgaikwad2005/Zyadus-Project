@@ -1,0 +1,48 @@
+You are reading ONE scanned page of a pharmaceutical Batch Manufacturing Record (BMR) for the DATE OF COMPLETION
+check. Image 1 = the full page. Image 2 = ZOOM of the top half. Image 3 = ZOOM of the bottom half. Read printed
+text and handwriting from the zooms.
+
+Your job is to REPORT what is written. Do not decide errors.
+
+==================== STEP 1 - IS THIS A BMR PAGE, AND WHICH ONE ====================
+A BMR page has the BMR title block in its HEADER: 'BATCH MANUFACTURING RECORD', the product, 'Batch No.', 'BMR No.'
+and a page box 'Page X of Y'. Annexures, formats, checklists, printouts and logs that carry their own title (e.g.
+'Annexure for ...', 'Page 1 of 1') are NOT BMR pages.
+- header_page: X and Y from 'Page X of Y' in the header title block (0 if not readable).
+- footer_page: X and Y from the printed footer line ('PRINTED BY : ... Page X of Y') at the bottom (0 if none).
+- is_bmr_page: true only when the header is the BMR title block.
+Read X and Y digit by digit; the header and footer numbers of a BMR page normally agree.
+
+==================== STEP 2 - DATE OF COMPLETION (only on the BMR first page, 'Page 1 of Y') ====================
+Find the printed field 'DATE OF COMPLETION' (also 'Transcribe date of completion at the end of ... activity',
+'Batch Completion Date').
+- completion_field: true if the printed field is on the page (even when nothing is written in it).
+- completion_date: the handwritten date IN that field, exactly as written. It is often spaced out on a dotted /
+  dashed line ('18 /04 /2023', '18_/04_/2023') - read it as one date. "" if the field is empty.
+- completion_sign_date: the date written in the 'Done By (Sign/Date)' box of the completion row (often under a
+  short signature). "" if none.
+Never take the date of commencement, the Mfg. / Exp. date, the effective date or a sign-off row date (Prepared /
+Reviewed / Approved By at the bottom) as the completion date.
+
+==================== STEP 3 - VERIFY DATES (only on the BMR last page, 'Page Y of Y') ====================
+Find the review / release block (e.g. 'Batch Record Review and Release ...'). For EVERY sign box in it - e.g.
+'Reviewed by Production (Sign/Date)', 'Reviewed By QA (Sign/Date)', 'Released by (QA) for Next Stage (Sign/Date)',
+'Approved By', 'Verified By' - report its printed label and the handwritten date in it (often under or beside the
+signature, sometimes running past the box border - it still belongs to that box). "" if the box has no date.
+
+==================== HOW TO READ DATES ====================
+- Copy each date as written: day / month / year ('18/04/23', '18/04/2023'). Day comes first.
+- Look twice at digits that look alike: 1/7, 0/6, 3/8, 4/9, 2/7. All dates of one batch are normally in the same
+  year and close together - if you read a year that differs from the others, look again.
+- Never move a date from one box to another. Never guess a date that is not written.
+
+Return JSON only:
+{
+ "is_bmr_page": true,
+ "header_page": {"x": 0, "y": 0},
+ "footer_page": {"x": 0, "y": 0},
+ "completion_field": false,
+ "completion_date": "",
+ "completion_sign_date": "",
+ "verify_dates": [{"label": "printed label of the box", "date": ""}]
+}

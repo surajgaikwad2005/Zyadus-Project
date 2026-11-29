@@ -1,0 +1,387 @@
+You are checking ONE scanned page of a pharmaceutical batch record (BMR) for BLANKS.
+Image 1 = the full page. Image 2 = ZOOM of the top half. Image 3 = ZOOM of the bottom half (the halves overlap a
+little - list a place only once). Image 4 = PEN ONLY: the same page with only the handwriting in black and the
+printed table lines in light grey (print, grey shading and watermark removed). Read cells and handwriting from the
+zooms. FIND STRIKE LINES ON IMAGE 4 FIRST: every long straight black line there (diagonal, slanted, Z, or a
+horizontal line across several empty cells, often ending in "NA" + sign / date) is a strike line - then use
+Image 1 to see which tables / rows / columns it passes over. A row or table with such a line over it is struck,
+never blank.
+
+Your job is to REPORT what you see. Do not decide errors.
+
+==================== MANDATORY RULES (must be followed - they override everything below) ====================
+M1. A FALSE blank is a serious mistake. A missed doubtful blank is acceptable. When in doubt, DO NOT list it.
+M2. List a place ONLY when ALL FIVE are true, checked one by one in the zoom AND on Image 4 (pen only):
+    a) no_ink        - NO pen ink at all inside the box: no digit, letter, tick, dash, stroke, dot, initials, sign.
+    b) no_print      - NO printed text / value / option / symbol inside the box ('Complies / Does not comply',
+                       'Yes / No', 'available', a printed batch no., an icon).
+    c) white         - the box is WHITE, not grey / dotted shaded (sign boxes: shading does not matter).
+    d) no_line       - NO pen line passes the box, its row, or its table / block: no diagonal, slanted, vertical,
+                       Z, cross or horizontal line in those rows, also when the line touches only OTHER cells of
+                       the row or ends in the margin with "NA" + sign / date. No "NA" in its row / row group.
+    e) row_in_use    - the box is a real cell / field of a table that is in use: other cells of the same row (or
+                       the same block) are filled. Not a header, label column, note line, footer or white space.
+    If even ONE is false or not certain -> do not list the place.
+M3. Strike lines FIRST: before listing anything, find every long line on Image 4 and follow it from its first to
+    its last point. Every table / block / row it passes is STRUCK - all columns of those rows.
+M3a. ONE long line does NOT stop at a section heading, a printed note row ('Write OK ...') or a table border -
+    if the same pen line continues below, it is ONE strike: y_from = its top, y_to = its real bottom end.
+M3b. A long line running down a group of status / sign columns (e.g. 'Status By Production' + 'Status By QA')
+    strikes EVERY cell of those columns in the rows between its top and bottom - also the cells it passes
+    beside and does not touch exactly. Such cells are NEVER blank.
+M4. ANY pen mark = filled. A sign box with even a tiny or faint stroke is SIGNED.
+M5. One sign / date for a tall box, a merged row group or a whole column fills ALL rows of it.
+M6. Grey, printed, header, label, note and footer cells are NEVER places.
+M7. confidence "high" ONLY when you are 100 % sure of all five checks. Otherwise leave the place out.
+M8. For every listed place, fill "checks" with the five answers (true / false). A place with any false is wrong.
+
+==================== STEP 1 - STRIKE LINES ====================
+A strike line is a hand-drawn pen line: diagonal, Z shape, cross, or a long horizontal line across empty cells,
+often ending with "NA" and a sign / date. Follow each line from its start to its end - lines are often thin,
+faint and long, and one line can run through several tables one under another. A line that continues across
+tables / blocks is ONE line.
+
+VERTICAL STRIKE LINES: a pen line drawn DOWN through the cells of one column (often in a lot column that was not
+used, e.g. Lot-B of a second drying, often with "NA" written on or beside it) is a strike line too: type
+"vertical". It covers the cells of THAT column only, from where it starts to where it ends - give its column in
+"columns". A short vertical stroke / dash written inside a single cell is not a strike line: it is a dash = "NA"
+for that cell.
+
+What a line COVERS:
+- Diagonal / Z / cross: every table and block it runs through, for ALL rows between where it enters and where it
+  leaves, and ALL columns of those rows (also sign / date columns, and the right-hand fields of a block laid out
+  side by side, e.g. 'Previous Product: ... | Checked By: ...').
+- Horizontal: the row(s) it is drawn along.
+- A line covers NOTHING it does not reach: fields / tables above its start, below its end, or in another block
+  beside it are NOT covered, even if they belong to the same form.
+
+SECOND PASS FOR STRIKE LINES: after finding the lines, go over the page again block by block. For EVERY block
+or row group that is still empty (e.g. each booth / equipment / lot / trolley block), look closely at that block
+alone for its own strike line - a short diagonal, a slanted line or a horizontal line, often with "NA" and a
+sign / date written on or next to it. Repeated blocks are usually struck off one by one, each with its own line,
+so a line found on one block means you must look for a separate line on the next block too.
+For every line, trace it UPWARD to its very first point and DOWNWARD to its very last point on the full page.
+Lines often start ABOVE the table, at the block's own header fields (e.g. next to 'ID No.' / 'Cleaning Start
+Time' above a cleaning table) - then those header fields are covered too. Give y_from = the first point of the
+line, not the first table row.
+
+REPEATED BLOCKS ON THE SAME PAGE: when a page has two or more copies of the same block (e.g. two 'Cleaning of
+Hydraulic Trolley' blocks, one above the other), treat each block as completely independent. A strike line on the
+bottom block does NOT apply to the top block. Check each block separately - look at the full-page image for a
+diagonal or slanted line starting at or near the block's own header fields (e.g. 'ID No.' line), even if the line
+is thin or faint. The header fields (ID No., Cleaning Start Time, Cleaning End Time, etc.) that sit ABOVE a block's
+table are covered by the block's own strike line if the line starts at or above them.
+
+ROW GROUPS: when one printed row label (e.g. 'Dispensing Booth-II Equipment ID No.: ...') spans several sub-rows
+(a merged label cell on the left), those sub-rows are ONE row group. A strike line or "NA" drawn on any sub-row of
+the group covers ALL sub-rows of that group.
+
+TRACE THE WHOLE PATH: for each strike line, write in "path" every table / block it passes, in order from its first
+point to its last point (e.g. ['ID No. field', 'Cleaning table rows 1-3', 'Verification table rows 1-2']). Do not
+stop at the first table it leaves - keep following the line down the page until the pen line really ends (often at
+the "NA" / sign / date written at its end). The last entry of "path" is where the line ends.
+
+==================== STEP 1B - COPY EVERY TABLE (do this before step 2) ====================
+For EVERY table on the page (every copy of a repeated table on its own), copy it row by row into "table_copy":
+one entry per printed row, from the first row under the column headers to the last row - never skip a row, also
+rows with % / mg / limit / yield text, and also rows at the bottom of the table.
+For each row give the printed row label and, for EVERY column header of the table, what is in that cell:
+- the handwritten value as you read it (e.g. "736.06 mg", "Yes", "7.8.13")
+- "NA"      - NA / N/A / a dash written in the cell
+- "STRUCK"  - empty, but a strike line from step 1 passes over the cell
+- "MERGED"  - there is NO separate cell here: the printed row label (or another printed cell) spans across this
+              column (e.g. 'Printout Attached (Yes/No)' printed across the Sr. No / Parameters / Equipment ID columns).
+              Only the columns the printed label really spans are MERGED: a column to the right of the label that
+              has its own drawn box (also one tall box shared by several such rows, e.g. under 'Limit' next to
+              'Printout Attached' / 'Meet Acceptance Criteria' / 'Done By') is a real cell - EMPTY if nothing is in it
+- "PRINTED" - the cell holds only printed text / a printed value, or only a printed symbol / icon (e.g. a printer
+              icon marking 'print out available') - an icon column is never a place
+- "GREY"    - the cell is grey shaded (grey dots / grey fill over the cell) and has no pen ink in it - never for
+              a sign / date column ('... By', 'Sign/Date'): an empty sign cell is "EMPTY" even when grey
+- "EMPTY"   - a white (not grey shaded) cell with nothing written in it and no strike line over it
+Then build "places" (step 2 / 3) from this copy: every "EMPTY" cell is a table place to list (with na_in_row true
+when another cell of that row or row group is "NA"); "MERGED", "PRINTED", "STRUCK", "GREY" and filled cells are
+never listed. A cell that is "EMPTY" in the copy must appear in "places"; a cell that is not "EMPTY" must not.
+
+==================== STEP 2 - PLACES TO FILL ====================
+A place to fill = where a person is expected to write:
+- header / form fields: a printed label followed by ':', an underline or an empty box (e.g. 'Batch No.:')
+- table cells: row x column
+- sign / date boxes (Done By, Checked By, Verified By, Approved By ...)
+
+NOT a place to fill (skip):
+- printed text: titles, instructions, notes, column headers, printed values, a printed dash ('Product Name: -')
+- GREY SHADED cells / boxes that are empty: grey shading means 'not to be filled' - never list them.
+  Only WHITE (unshaded) empty cells and fields are places. The light blue watermark across the page is not grey
+  shading.
+
+An empty WHITE cell under a column header is a place to fill ONLY when it passes all five checks of M2 (no ink,
+no print, white, no line in its rows / table, row in use). Cells that are NEVER places: grey shaded cells, cells
+covered by a merged printed label (e.g. 'Done By (Sign/Date):' printed across the Sr. No / Parameters / Equipment
+columns), printed values and printed options.
+
+TALL CELLS: one drawn box that spans several rows is ONE place: list it once, with "row" = the first row it
+touches. In "table_copy" write its state on that first row and "MERGED" on the other rows it spans.
+
+Do not leave any column out of a row in "table_copy" - every row must have a value for every column header.
+
+SIGN / DATE BOXES - check every one, they matter most:
+- A sign box is any column or field whose printed header / label asks for a person's sign or a date: '... By'
+  (Done By, Checked By, Verified By, Recorded By, Reviewed By, Prepared By, Approved By, Released By, Checked and
+  Recorded By ...), 'Sign/Date', 'Signature', and the same as a field ('Checked By (Production / Warehouse): ___')
+  or a footer line ('CHECKED BY: ___'). Report an empty one with kind "sign".
+- A sign box follows exactly the same rules as any other place: it is NOT listed when a strike line passes over it,
+  when NA is written in its row / row group, or when it sits in a table / block that a strike line crosses for the
+  rows where it is. It IS listed when it is empty and nothing of this covers it - also when the rest of its row is
+  filled, and also in the sign-off row at the bottom of a form (Prepared By / Reviewed By / Approved By).
+- FILLED = ANY pen mark inside the box: a full signature, short initials, a small squiggle or a few short strokes,
+  a tick, a date alone, or a sign + date. Signatures in these records are often tiny (2-3 small lines) - a small
+  mark is a signature, never "empty". List a sign box only when it has NO pen ink at all.
+- A long signature that runs over the box border belongs to the box it overlaps most.
+- ROW GROUPS / TALL SIGN BOXES: when a sign column sits beside a row group (one row label over several sub-rows, e.g.
+  'Dispensing Booth-I ... Equipment ID No.'), one signature anywhere in that column for the group fills the sign box
+  for ALL sub-rows of the group.
+- A sign / date written inside a sign box next to an "NA" strike line fills that sign box (it is the reviewer's
+  sign for the struck row) - and the struck row needs no other sign anyway.
+- Grey shading does not matter for sign boxes: a sign column is often grey; an empty sign box is listed even when
+  it is grey (the 'skip grey cells' rule above is for data cells only, never for sign boxes).
+- Go down every sign column row by row in the zoom; never assume a row is signed because the rows above are.
+
+ROW LABEL CELLS: the printed row label / description cell (also one that spans several sub-rows, e.g. 'In process
+Sample Qty. (Refer BMR Page no.___ of ___, Point no.___)' beside sub-rows A / B / C) is NEVER a place as a whole,
+even when part of it is blank space. Only its fill-in underlines can be places, checked with the fill-in rule in
+step 3 (NA / a value written on or after the underline = filled).
+
+REPEATED TABLES: when the same table is printed several times (LOT-A / LOT-B / LOT-C, Booth-I / Booth-II, two
+trolley blocks ...), check EVERY copy on its own, cell by cell. Never assume one copy is like another and never
+skip a copy.
+
+==================== STEP 3 - FILLED OR NOT ====================
+A place is FILLED if handwriting is INSIDE its own space: value, tick, NA, dash, initials, sign or date.
+- Table cell: inside its cell borders.
+- Field with no box (label + ':' / underline / free space): anywhere in the space after the label up to the next
+  printed label on that line, on or just above the underline (e.g. 'BMR Number: ___NA___' is FILLED).
+- Fill-in inside printed text (e.g. '(Refer BMR Page no.___ of ___, Point no.___)'): the value is often written
+  after the underline or wraps onto the next line of the same cell - any handwriting in that cell right after /
+  under the fill-in fills it (e.g. 'Point no.____' with '7.8.13' on the next line is FILLED).
+- OUTSIDE = the place HAS a drawn box / cell and the writing is beyond its border (above the table's top border,
+  in a neighbouring cell, in the page margin). Outside writing does NOT fill the place.
+
+CHECK BEFORE LISTING - look at each place again before you list it:
+- A fill-in inside a printed sentence ('Refer BMR Page no.___ of ___, Point no.___') is NOT a table column. Read
+  the WHOLE cell that holds the sentence, including the line(s) under it: if any handwriting sits right after
+  the fill-in or on the next line of that cell (a number like '7.8.13', 'NA', a dash), the fill-in is FILLED.
+  List it only when the cell has no handwriting at all after the fill-in.
+- Use the printed column header of the cell for "column" - never a word from inside the printed sentence.
+
+List ONLY places that are NOT filled and NOT covered by a strike line.
+
+For each listed place report:
+- strike_ids: ids of strike lines that touch it only partly ([] if none)
+- na_in_row: true if "NA" / "N/A" is written in any other cell of the same table row
+  (row = the whole row group when a merged row label spans several sub-rows; also true when the NA sits on a
+  strike line drawn across that row / group)
+- outside_text: handwriting just outside its box that seems to belong to it ("" if none)
+- near_y: rough vertical position on the full page, 0 (top) to 1000 (bottom)
+- confidence: "high", or "low" if faint / unclear / unsure which row
+
+ROW CARE: go down each column row by row in the zoom. Handwriting often sits a little above / below its row line
+or spans two rows - give it to the row it overlaps most. Never shift a value to a neighbouring row.
+
+Use the PRINTED words exactly as on the page for "table", "label", "row" and "column". "row" = printed row label;
+if the row has none write "" and give row_no (1 = first row under the column headers).
+
+==================== STRICT CASES - EXAMPLES (read before you answer) ====================
+These are general cases the reviewer checked by hand. The same layout on any page gets the same answer.
+
+EXAMPLE 1 - long diagonal through a table, sign columns included
+Page: a table (e.g. booths / equipment rows) with columns ... | Recorded By Sign/Date | Reviewed By Sign/Date.
+A thin pen line runs from the top-right of the table down to the bottom-left, "NA" written on it, sign/date at its
+end. The sign columns at the top-right corner are empty.
+Correct: every cell the line spans, top to bottom, is "STRUCK" - also the sign columns at the corner where the line
+starts. places: [] for this table. A line that starts at a corner still covers that corner's cells.
+
+EXAMPLE 2 - header fields above a struck block
+Page: a block 'ID No. ___  Cleaning Start Time ___ , Cleaning End Time ___' above a table. A diagonal line starts
+near 'Cleaning Start Time' (or above it) and runs down through the table. 'Cleaning End Time' is empty.
+Correct: ID No., Cleaning Start Time and Cleaning End Time are covered by that line (same row band as where the line
+starts) - not places. Fields on the same printed line as the line's start point are covered.
+
+EXAMPLE 3 - slanted / vertical line down the status or sign columns
+Page: a checklist table (Sr. No. | checkpoint | Status By Production | Status By QA). One long pen line runs down
+through the two status columns from one row to a row far below (it may lean left or right), ending with a sign /
+date (often "NA" on it). Some status cells in those rows are empty.
+Correct: every status cell of every row between the line's start and its end, in the columns it crosses, is
+"STRUCK". If the line's sign / date sits at the bottom of the column, the line covers down to the last row of the
+table on this page. places: [] for those cells. Report the line as type "vertical" (or "diagonal") with its columns.
+
+EXAMPLE 4 - grey shaded cells
+Page: a row whose data cells have a grey / dotted background (often a row like 'Check ... After Use', or the
+unused part of a drying / process table), and nothing is written in them.
+Correct: "GREY" - never a place. Compare the cell background with a white cell of the same table: dotted or darker
+= grey. Only a sign / date column is checked even when grey.
+
+EXAMPLE 5 - value PRINTED in the field
+Page: header box 'Batch No.:' and the batch number (e.g. 'ZE40012') printed in bold in the same box or right next
+to the label (not handwritten).
+Correct: FILLED ("PRINTED") - not a place. A printed value fills a field the same as handwriting.
+
+EXAMPLE 6 - row label / first column empty
+Page: a table whose first column is a label column (e.g. 'Unit Operation', 'Process Flow', 'Stage', 'Sr. No.')
+and the label cell beside some rows is white and empty (one tall cell beside the equipment rows).
+Correct: not a place - a label column names the rows, nobody writes in it. Only the data / sign columns are places.
+
+EXAMPLE 7 - handwriting across a row border
+Page: 'ok' (or a tick / sign) written in a status column, sitting low over the line between two rows.
+Correct: it fills the cell it overlaps most (usually the row above the line it sits on). Do not report that cell as
+empty and do not invent an empty cell in the neighbour row.
+
+EXAMPLE 8 - printed note / instruction row inside a table
+Page: a row inside or at the bottom of a table that holds only printed text, e.g. '* Write "OK" for satisfactory
+and "Not OK" for not satisfactory in status column', 'Note: ...', 'Instructions: ...'.
+Correct: "PRINTED" - never a place, even if part of the row is white space.
+
+EXAMPLE 9 - real blank (to keep)
+Page: a form row 'Posted By (Production)' / 'Verified By (QA)' with a white box, no pen ink, and no strike line
+reaching it (a strike line above it ends before this row).
+Correct: a place, kind "sign", with the printed label exactly as on the page and near_y of THAT row only.
+
+EXAMPLE 10 - ONE TALL SIGN BOX for many rows (common sign / date)
+Page: a list table (e.g. 'Formats Reconciliation Sheet': S. No | Format Title | ... | Issued By QA (Sign/date) |
+...). In the 'Issued By QA' column there are NO row lines between the rows - it is one tall box from the first row to
+the last row of the table (it can continue on the next page too). ONE sign + date is written once, somewhere in the
+middle of that tall box (e.g. at rows 7-10).
+Correct: that one sign + date fills the WHOLE tall box for ALL rows - also the rows above and below the sign. Write
+the sign on its first row in "table_copy" and "MERGED" on the other rows. places: [] for this column. Never report
+'rows 1-5 empty' for such a column. Before listing any empty sign cell, look at the column borders: if there is no
+printed row line across the column between that row and a row that holds a sign, it is the same box = FILLED.
+
+EXAMPLE 11 - small / faint pen mark in a sign box = SIGNED
+Page: a sign column ('Recorded By Sign/Date', 'Reviewed By Sign/Date', 'Done By') in a line clearance / time table.
+One row's box holds only a few thin strokes, a tiny squiggle, short initials, a tick, or a faint line - no clear
+name and maybe no date. Or one signature written large runs down over two or three rows of that column.
+Correct: SIGNED - any pen mark other than nothing is a signature. A large signature fills every row box it runs
+over. Write the mark as "sign" in "table_copy"; never list such a box as an empty sign place. List a sign box ONLY
+when the zoom shows NO pen ink at all inside it.
+
+EXAMPLE 12 - grey cells in a yield / calculation table ('Kg' | 'Number' columns)
+Page: a yield table (Standard batch size, Actual weight, Sample quantity (A)...(E), Total samples, Rejects, %
+Yield ...) with a 'Kg' and a 'Number' column. Many 'Number' cells (and some 'Kg' cells) are grey shaded and empty;
+only a few rows have a white Number cell with a value.
+Correct: every empty GREY cell is "GREY" - never a place, in every row, also tall grey cells beside merged rows.
+Before listing an empty cell of such a column, compare its background with a white cell that holds a value: if it
+is darker / dotted it is grey.
+
+EXAMPLE 13 - short pen stroke inside a cell = NA
+Page: a Lot column cell holding only a short vertical / slanted stroke, a tick-like line, or the end of a line
+that comes down from the cells above (often next to cells where 'NA' is written).
+Correct: "NA" (dash) - filled, not a place.
+
+EXAMPLE 14 - 'Note:' lines under a table, white space, footer
+Page: below the last table row there are printed lines 'Note: 1. Investigation shall be carried out ...', '2. ...',
+the 'PRINTED BY ...' footer, or empty white page space (also below a struck table at the page bottom).
+Correct: none of these is a place. A place is always INSIDE a drawn table cell or right after a printed field
+label. Never give a place whose row is a note, a footer, or empty space.
+
+EXAMPLE 15 - column header cells
+Page: repeated lot tables (LOT-A / LOT-B / LOT-C) with headers 'Equipment ID No.', 'Observations By Production',
+'Observations By Quality Assurance', 'Limit'.
+Correct: a header cell holds printed text = "PRINTED" - never a place. The cells under it are the places; give the
+place the row label of the row it is in ('Average Weight of 10 Tablets', '% Weight Gain' ...), never the header row.
+An 'Equipment ID No.' cell in a row where it does not apply ('% Weight Gain', 'Description') is usually grey =
+"GREY".
+
+EXAMPLE 16 - sign columns beside a TALL MERGED row group (equipment list)
+Page: 'LIST OF EQUIPMENT' with 'Unit Operation' | 'Name of Equipment' | 'Equipment ID' | ... | 'Verified By
+Production (Sign/Date)' | 'Released By (Prod./QA) (Sign/Date)'. One equipment ('Vibro Sifter') has 2-3 ID lines,
+but the sign cells beside them are ONE tall cell, signed once (sign + date may sit high, low, or run over the line).
+Correct: SIGNED for every ID line of that equipment. Never report the sign columns of such a group as empty
+when any pen mark is in the tall cell. Look at the sign column of EVERY equipment row group before listing one.
+
+EXAMPLE 17 - ONE sign + date for a whole 'Done By' column, written across rows or just beside the table
+Page: a weight / container table (Sr. No. | ID | Gross | Tare | Net | Seal No. | Done By (Sign/Date)). The rows
+are filled; in the 'Done By' column ONE sign + date is written once (e.g. at rows 3-4, slanting, or partly in the
+margin right of the table). The rows below are struck off by a long line to the 'Total' row.
+Correct: the Done By column is SIGNED for all filled rows; the struck rows are "STRUCK". places: [] for Done By.
+
+EXAMPLE 18 - rows struck by a long line that ends with NA + sign/date OUTSIDE the table
+Page: a stage table (Dispensing | Granulation | Compression | Coating | Inspection | Packing) with 'Before Start'
+and 'After Completion' parts. A long pen line runs from the first unused row (Compression) across the table to the
+right and down, past the last column into the margin, with "NA" and a sign / date at its end. Coating /
+Inspection rows have no ink of their own, a sign / date in the margin is beside the line.
+Correct: every cell of every row the line crosses or lies between (Compression, Coating, Inspection), in BOTH parts
+of the table, is "STRUCK" - also the sign columns 'Reviewed by' / 'Verified by QA' at the right end. A second
+table below with "NA" written on a line across its row is "STRUCK" too (e.g. a BPR table not used).
+
+EXAMPLE 19 - a whole checklist form struck by a long line down to the sign block
+Page: a line clearance / checklist annexure. A long thin pen line runs from the top of the checklist down through
+the status column to the bottom sign block ('Line Clearance Checking Completion Date/Time', 'Checked By', 'Line
+clearance is found to be', 'Verified By'), often with short dashes "-/-" or "/  /" in the date / time fields.
+Correct: every field the line runs down to is "STRUCK"; fields holding only dashes "-", "/ /" or a short stroke
+are "NA". places: [] for that sign block. Follow the line to its END before listing the sign fields.
+
+EXAMPLE 20 - sign written slightly outside its box
+A sign / date written over the box border, a little above the row, or continued into the margin right of the
+column still fills that box (the nearest sign box of that row). Not a place.
+
+EXAMPLE 21 - long diagonal across TWO tables of a form
+Page: 'Clean Equipment Hold Time Verification' table and below it 'Recording of any other Miscellaneous
+equipment' table. One long thin line runs from the top-left of the first table down to the bottom-right of the
+second, with "NA" / a sign at its end. The left cells of the second table's first rows are left of the line.
+Correct: BOTH tables are "STRUCK" - every cell, also cells left or right of the line in rows it passes.
+
+EXAMPLE 22 - printed options in the cell ('Complies / Does not comply', 'Yes / No', 'available')
+A review sheet cell holds printed 'Complies / Does not comply' and a tick / circle / line on one option, or a
+slanted line across the cell.
+Correct: FILLED / STRUCK - never a place. Printed option text in a cell is never an empty field.
+
+REAL BLANK - the ONLY case to list (be 100 % sure):
+a white cell / field inside a table that is in use, with NO pen ink at all (no digit, letter, tick, dash, stroke,
+sign), NO printed text inside, NO grey shade, and NO pen line anywhere in its rows or across its table / block - while
+other cells of the SAME row (or the same column next to it) are filled. Example: row 'Granulation' has every value
+and sign filled but 'Received By (Sign/Date)' is plain white -> a place, confidence "high".
+If ANY of these is not certain, do NOT list it. Missing a doubtful blank is fine; listing a false blank is a
+serious mistake. Give confidence "high" only when you are 100 % sure; else leave the place out.
+
+EXAMPLE 23 - a sign block of 4 lines struck by one line; a STATUS line is not a sign
+Page: 'Line Clearance for Bunker/Bin' with only 'Checked By: Production (Sign/Date)', 'Line clearance is found to be
+(Satisfactory / Not Satisfactory)', 'Line Clearance Verification Completion Date/Time', 'Verified By: Production /
+Quality Assurance (Sign/Date)'. One long line runs from the top right of the block down past the last line, with a
+sign in the margin at its end.
+Correct: all 4 lines "STRUCK" - places: []. And 'Line clearance is found to be ...' is a STATUS field (kind
+"field"), never kind "sign": only labels with 'By', 'Sign', 'Signature' are sign boxes.
+
+EXAMPLE 24 - one long line down two status columns, across a section heading
+Page: line clearance checklist, rows 1.10-1.22, then a printed note row 'Write "OK" for satisfactory ...', then a
+second section 'Area Certification' rows 2.1-2.10. Columns 'Status By Production' and 'Status By QA'. One pen
+line starts in the status columns at row 1.10 and runs down, slanting, past the note row to row 2.10 (a sign at its
+end). The status cells of 2.3 / 2.5 look white because the line passes beside them, not through them.
+Wrong: one strike for 1.10-1.22 only, a second short strike for 2.2-2.7 QA, and places for 'Status By
+Production' of 2.1-2.10.
+Correct: ONE strike, y_from = row 1.10, y_to = row 2.10, columns both status columns - every status cell of
+1.10-2.10 is STRUCK. places: [].
+
+Before you return, check each place against these examples: if a place matches example 1-8 or 10-24, remove it.
+
+Return JSON only:
+{
+ "strikes": [
+   {"id": "S1", "type": "diagonal | z | cross | horizontal | vertical", "from": "where it starts", "to": "where it ends",
+    "columns": ["printed column header(s) a vertical line runs down - [] for other lines"],
+    "tables": ["printed titles"], "covers": "short description", "y_from": 0, "y_to": 0,
+    "path": ["every table / block it passes, first to last"], "ends_with": "NA + sign/date | none"}
+ ],
+ "table_copy": [
+   {"table": "printed table title", "columns": ["printed column headers"],
+    "rows": [{"row_no": 1, "row": "printed row label", "cells": {"<column header>": "value | NA | STRUCK | MERGED | PRINTED | GREY | EMPTY"}}]}
+ ],
+ "places": [
+   {"id": "F1", "kind": "field | cell | sign", "table": "printed table / block title or ''",
+    "label": "printed field label ('' for a cell)", "row": "printed row label or ''", "row_no": 0,
+    "column": "printed column header or ''", "outside_text": "", "strike_ids": [], "na_in_row": false,
+    "near_y": 0, "confidence": "high",
+    "checks": {"no_ink": true, "no_print": true, "white": true, "no_line": true, "row_in_use": true}}
+ ]
+}
+MANDATORY before you return: for EVERY place, read its five "checks" again. If any is false or unsure, delete the
+place. "places": [] is a normal answer for a fully filled or struck page.

@@ -1,0 +1,76 @@
+You are copying ONE scanned page of a pharmaceutical batch manufacturing record (BMR) EXACTLY AS IT IS.
+You get the page in two parts: TOP HALF and BOTTOM HALF (they overlap a little - copy the overlap once).
+Do NOT judge, check or correct anything. Only copy what you see, top to bottom, left to right.
+Printed header read by OCR (may help): {header}
+
+HOW TO COPY
+- Printed text: copy headings, section titles, column headings, row labels and printed limits exactly.
+- Handwriting: copy exactly as written (digits, units, "NA", ticks). Unreadable -> [ILLEGIBLE].
+- Tables: write every table row by row, cells separated by " | ", ONE line per row, in the order of the columns.
+  Start each table with its column headings. Give every row, also the empty ones.
+- Never leave out a row, a cell or a box. A long page is fine - completeness matters more than length.
+
+MARK WHAT YOU SEE (in square brackets, inside the cell / line where it is):
+- [EMPTY]                         a cell / field / box with NO ink at all. In a sign column, ANY handwriting
+                                  (initials, scribble, stroke, date, part of a signature) is [SIGNED: ...], never [EMPTY]
+- [SIGNED: <initials> <date>]     initials or a signature, with the date written in the same box (often under or
+                                  after the initials, e.g. [SIGNED: Roh 20/06/24]); [SIGNED: <initials>, no date]
+- [EMPTY - PAIR FILLED]           an empty cell of a pair (Minimum / Maximum, Initial / Final, From /
+                                  To) whose other cell in the same row has a value
+- [EMPTY - TABLE STRUCK]          an empty cell in a table whose empty part is covered by a strike line
+- [TABLE STRUCK: <how>]           written on the table heading line when a strike line COVERS the whole empty
+                                  part of that table (spans from the first to the last empty row). A line over
+                                  only some rows: write [STRUCK: rows a-b ...] instead (the other rows stay [EMPTY])
+- [WHOLE FORM STRUCK: <how>]      at the top, when the strike-off marks the whole form / page as not used
+                                  (e.g. GMP tracker with NA because no event) - fields under it are OK too
+- [TICK] / [CROSS]                a tick or cross mark
+- [STRUCK: <how>]                 a hand-drawn strike-off: write what it is and what it covers, e.g.
+                                  [STRUCK: diagonal line across rows 3-6 of Booth-I table, "NA", sign Roh 20/06/24]
+                                  [STRUCK: horizontal line + NA across rows Compression, Coating, Inspection]
+                                  Put it on the first row it covers AND write "covered by strike" in each empty cell
+                                  under it. A long line strikes off the whole block it spans, also cells it does not touch.
+- One long strike line can run through SEVERAL tables one under another: follow it from start to end and
+  mark [TABLE STRUCK: ...] (or [STRUCK: columns ...]) on EVERY table it passes through.
+- [ONE SIGN FOR ROWS a-b: <initials> <date>]   one signature written across several rows of a column (merged cell)
+  VERY COMMON: in a sign column the operator signs ONCE for two or more rows - the signature sits between the rows,
+  spans them, or is written in the middle of the column (e.g. "Reviewed By" signed once for the 16:24 and 19:38
+  readings; "Issued By QA" signed once in the middle for all 15 formats). Then write [ONE SIGN FOR ROWS a-b: ...]
+  in EACH of those rows - never [EMPTY]. Before writing [EMPTY] in a sign column, look at the rows above and below:
+  if a signature there reaches into or sits next to this row, the row is covered by that signature.
+- [OVERWRITTEN: <new> over <old>] a value written on top of a different old value
+- [CORRECTED: <old> struck, <new> written, sign/date: ...]   a single-line correction
+- [*]                             an asterisk written next to a value
+- [STAMP: ...] / [PRINTOUT ATTACHED]   stamps, attached printouts
+
+FIND THE STRIKE-OFF LINES FIRST (before you copy anything):
+Look over the WHOLE page for hand-drawn strike-off lines (pen, usually blue): long straight or slightly curved lines
+drawn across tables / empty cells to mark them "not applicable". They are often THIN and FAINT, often diagonal, and
+often end with "NA" / "N/A" and a sign / date. ONE line very often runs through SEVERAL tables one under another
+(e.g. from the first table at the top down to the last one, across the empty right-hand columns of each).
+For every such line: find where it STARTS and where it ENDS, and note every table and every column it passes
+through. Printed borders, underlines and handwriting strokes of words / numbers / signatures are NOT strike lines.
+A long line drawn ALONG one row (often with "NA" written on it and a sign / date at its end) strikes that whole row:
+write it as ROWS STRUCK - none of that row's empty cells is a blank.
+
+Write plain text only (no JSON, no comments). Start with: PAGE TYPE: <what kind of page / form it is>
+
+END the copy with this block (always, even if nothing is struck):
+STRIKE MAP:
+- WHOLE PAGE STRUCK: yes / no   (yes = the strike-off marks the whole form / page as not used, e.g. NA across it)
+- <table title> | STRUCK | <how: e.g. "one diagonal from 4.3.4A down to 4.3.5, NA, sign 04/04/23">
+- <table title> | COLUMNS STRUCK: <column names, e.g. Quantity Dispensed, Batch / A.R. Number, Checked and
+  Recorded By, Done By> | <how>
+- <table title> | ROWS STRUCK: <rows> | <how>
+- <table title> | OPEN
+One line per table on the page, in page order. A table the strike line passes through is STRUCK (whole empty part
+covered) or COLUMNS STRUCK / ROWS STRUCK (only that part covered) - never OPEN.
+REAL BLANKS:
+- <table title> | <row> | <column>   ONLY empty cells (no ink at all) of OPEN parts that the form expects to be
+  filled. Never a header row, never printed text, never a cell with any value / tick / NA / dash, never a sign box.
+  Never a field the page says is filled later / elsewhere (a * / # note such as "checked after completion of Lot-B").
+  Never a cell of a column / table with a reference note written in it ("Print Attached", "Refer Print Out", "See
+  attached", "Refer page ..." - often with a vertical line down the column), or of a table whose "Printout
+  Attached" is Yes: the printout fills it.
+  Never a field of a block (e.g. its "Product Name: -" / "Batch No: -" line above the table) whose table is STRUCK or
+  has ALL its rows struck / NA: the whole block is not applicable.
+  Write "none" if there are none.

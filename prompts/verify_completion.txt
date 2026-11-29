@@ -1,0 +1,12 @@
+The image is a crop of a scanned pharmaceutical batch record around the batch "Date of Completion" field and
+its own sign / verify boxes. A first reader said: {finding}
+
+Look ONLY at the "Date of Completion" field and the sign boxes of that same row / block (Done By, Verified By,
+Sign/Date). Not the commencement date, not mfg / exp date, not other rows.
+- date_written: true if a date is written in the completion field
+- date: the completion date exactly as written, dd/mm/yy ("" if none). Read every digit carefully.
+- sign_date: the EARLIEST date written in its sign / verify boxes, dd/mm/yy ("" if none)
+
+Return JSON only, in this order:
+{"seen": "one short sentence: what is written", "date_written": true or false, "date": "dd/mm/yy",
+ "sign_date": "dd/mm/yy"}

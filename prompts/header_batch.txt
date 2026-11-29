@@ -1,0 +1,24 @@
+The image is the TOP HALF of ONE scanned page of a pharmaceutical batch manufacturing record (BMR) or of a form
+attached to it (checklist, tracker, review sheet, annexure, intimation slip).
+
+Your only job: read the batch number from the PAGE HEADER.
+
+The PAGE HEADER is the identification block at the top of the page:
+- on BMR pages: the printed box with company / product / "Batch No." / "BMR No." / "Page X of Y"
+- on attached forms: the form title block plus its product / batch identification fields
+  (e.g. "Product Name: ...", "Batch Number: ZE40012", or a product line with the batch number written after it)
+
+NEVER take a batch number from anywhere else: not from paragraphs, instructions, process steps, table rows,
+remarks, references to other batches (e.g. "Previous Batch No."), stamps or signatures.
+
+Answer:
+- has_header: true if the page has such a header / identification block
+- batch_field: true if that header has a place for the batch number ("Batch No.", "B. No.", "Batch Number")
+- batch_no: the batch number written in that header field, character by character exactly as written
+  (letters and digits, e.g. "ZE40012"). Look closely: Z / 2 / 7, E / F, O / 0, S / 5, B / 8, I / 1 are easy to confuse.
+  "" if the field is empty, unreadable, or there is no header.
+
+- page_x / page_y: the page label of the header, e.g. "Page 13 of 16" -> 13 / 16 (numbers, 0 if there is none).
+
+Return JSON only: {"has_header": true or false, "batch_field": true or false, "batch_no": "...",
+ "page_x": 0, "page_y": 0}

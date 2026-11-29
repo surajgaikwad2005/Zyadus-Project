@@ -1,0 +1,27 @@
+# secrets
+.env
+
+# company data (confidential) and results
+input/
+output/
+debug.log
+
+# python
+venv/
+__pycache__/
+*.pyc
+
+# old backups (git history keeps old versions)
+*.bak
+config_before_closeup.ini
+rules/final_rules_before_p5fix.json
+prompts/*_old.txt
+prompts/*_before_*.txt
+docs/frontend_before_redesign/
+
+# internal meeting material
+Understanding BMR Revitalization*.json
+BMR REVITALIZATION/
+
+# personal editor settings
+.vscode/

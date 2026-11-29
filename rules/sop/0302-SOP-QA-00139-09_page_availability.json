@@ -1,0 +1,100 @@
+{
+  "source": {
+    "document": "0302-SOP-QA-00139-09",
+    "title": "Review Sheet for availability of BMR/BPR pages prior start of stage and completion of stage",
+    "type": "Annexure",
+    "version": "3.0",
+    "parent_sop": "0302-SOP-QA-00139 v5.0",
+    "stage": "All stages",
+    "scope_keywords": [
+      "availability of BMR",
+      "availability of BPR"
+    ],
+    "effective_date": "03/07/2024"
+  },
+  "notes": [
+    "check_by: python = pure code; llm = vision LLM judgement; python+llm = LLM reads handwritten values, Python decides pass/fail.",
+    "severity values are PROPOSED - the SOP does not define severity. QA to confirm."
+  ],
+  "rules": [
+    {
+      "id": "09-01",
+      "sop_point": "1",
+      "check": "Annexure IX issued with the BMR and the BPR",
+      "check_by": "python",
+      "method": "attachment_presence",
+      "how": "Python detects the Annexure IX sheet (form number 0302-SOP-QA-00139-09) for the BMR and for the BPR (SOP 6.18).",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "availability of BMR",
+          "availability of BPR",
+          "00139-09"
+        ]
+      }
+    },
+    {
+      "id": "09-02",
+      "sop_point": "2",
+      "check": "Total pages issued (record and attachment) recorded, checked by Warehouse and verified by QA",
+      "check_by": "python+llm",
+      "method": "field_presence + ink_presence",
+      "how": "LLM reads 'Total No. of pages issued (BMR/BPR)' and '(attachment)'; Python checks both are filled and the Warehouse / QA boxes have ink.",
+      "severity": "Critical",
+      "params": {
+        "keywords": [
+          "pages issued"
+        ],
+        "section_keywords": [
+          "availability of BMR",
+          "availability of BPR"
+        ]
+      }
+    },
+    {
+      "id": "09-03",
+      "sop_point": "3",
+      "check": "Before start of each stage: all pages available and reviewed",
+      "check_by": "python+llm",
+      "method": "stage_row_check",
+      "how": "For each stage row (Dispensing, Granulation, Compression, Coating, Inspection / Packing): LLM reads before-start values; Python checks pages available = total pages, Yes/No is 'Yes', and reviewed-by box has ink.",
+      "severity": "Critical"
+    },
+    {
+      "id": "09-04",
+      "sop_point": "4",
+      "check": "After completion of each stage: all pages (incl. additional issued) available, reviewed and QA verified",
+      "check_by": "python+llm",
+      "method": "stage_row_check",
+      "how": "For each stage row: LLM reads after-completion values; Python checks available pages = total pages + additional pages issued, Yes/No is 'Yes', reviewed-by and QA verified-by boxes have ink.",
+      "severity": "Critical"
+    },
+    {
+      "id": "09-05",
+      "sop_point": "5",
+      "check": "Any 'No' recorded -> batch held and investigated",
+      "check_by": "python+llm",
+      "method": "no_means_hold",
+      "how": "If any Yes/No cell reads 'No', Python raises a Critical finding: batch should have been held and investigated; check for a deviation reference.",
+      "severity": "Critical"
+    },
+    {
+      "id": "09-06",
+      "sop_point": "6",
+      "check": "Final verification: total pages (record + additional + attachment) match the pages actually present",
+      "check_by": "python+llm",
+      "method": "page_count_crosscheck",
+      "how": "LLM reads final 'Total pages of BMR/BPR + additional issued' and 'Total pages of attachment'; Python compares with the actual page counts found in the PDF (OCR 'Page X of Y' and attachment pages).",
+      "severity": "Critical"
+    },
+    {
+      "id": "09-07",
+      "sop_point": "7",
+      "check": "Page counts consistent with stage review sheets",
+      "check_by": "python+llm",
+      "method": "cross_annexure_consistency",
+      "how": "Python checks that stage row totals agree with the stage page counts used by the 'previous stage pages available' rules (01-13, 02-18, 03-20, 04-18, 05-13, 06-21/22).",
+      "severity": "Major"
+    }
+  ]
+}

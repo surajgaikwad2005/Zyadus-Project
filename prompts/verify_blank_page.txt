@@ -1,0 +1,40 @@
+The image is ONE full scanned page of a pharmaceutical batch record.
+A first reader said these parts of the page are BLANK (not filled and not struck off):
+{blanks}
+
+WHOLE TABLE FIRST: look at the table / form block these parts belong to. If a hand-drawn strike line COVERS
+the whole empty part of that table (a diagonal / Z / cross spanning from its first to its last empty row, or a
+horizontal line across every empty row - with or without NA / sign), or the strike-off marks the whole form as not
+used, then EVERY listed part of it is struck_off = true - also the block's own fields above / under the table
+(e.g. its 'Product Name: -' / 'Batch No: -' line). The same when every row of that table is struck / NA (a table
+with one row that is marked NA is a not-applicable block). A short line over only
+one cell / some rows covers only those; a listed part outside the line is NOT struck off.
+
+ROW CHECK (use the ZOOM image): the first reader may have SHIFTED rows (put a value one row too high / too low and
+so called the right cell empty). For each listed part, go down ITS column in the zoom row by row - printed row label
+-> what is handwritten in that column - and find the value that really sits on the listed row. Handwriting is often
+written a little above / below its row line, or across two rows, or in a merged cell spanning columns: if any
+handwriting sits on (even partly) or spans the listed row, written = true. Write the rows you checked in "seen".
+
+NA ROW: if "NA" / "N/A" is written anywhere in the listed part's ROW (or a long line is drawn along / across that
+row, often ending with NA and a sign / date) and the row's other cells are empty, the WHOLE ROW is marked not
+applicable: struck_off = true for every listed part of that row.
+
+For EACH listed part, look at the whole page around it and answer strictly:
+- struck_off: true if the part is struck off in ANY way:
+  * a hand-drawn line (diagonal, Z line, cross, long slanted line) drawn across the table / section / block the part
+    belongs to - even if the line does not touch the part itself (one long line strikes off the whole block it spans)
+  * a horizontal line drawn across the empty rows / cells (often with "NA" written on it)
+  * "NA" / "N/A" written in or over the part, or a sign / date on a strike line next to it
+- written: true if anything is handwritten in the part itself (value, tick, "NA", dash, initials, a date)
+- printed: true if the part only holds printed text (nothing to fill)
+Also answer struck_off = true when the part lies inside the block a strike line covers (see above), and written = true when the part is one cell of a pair (Minimum / Maximum, Initial /
+Final, From / To) and the other cell of that row has a value.
+A part is a real blank ONLY if all three are false. Look carefully: strike lines are often thin and long.
+
+Return JSON only:
+{"blanks": [{"id": "B1", "seen": "one short sentence", "struck_off": true or false, "written": true or false,
+             "printed": true or false}, ...]}
+
+Note: one long strike line often runs through several tables one under another (ending with NA and a
+sign / date). Follow it from start to end - every table / column part it passes through is struck off.
