@@ -1,0 +1,19 @@
+# Severity of each rule: Critical | Major | Minor
+# Edit and save this file: the web page shows the new severity at its next refresh (open reviews too),
+# and the next review writes it into the reports. Rules not listed here keep the severity in final_rules.json.
+
+P1: Critical  # Batch number is correct and the same on every page.
+P2: Critical  # Every activity has "Done by" (and Checked by / Verified by) signed wit
+P3: Major     # Date of completion is recorded and correct.
+P4: Critical  # Mfg date matches the materials mixing date / time at granulation.
+P5: Major     # Signature log: the person who signed is the right person for that acti
+P6: Critical  # Process parameters and environment readings (temperature, RH, DP) are 
+P7: Critical  # Calculations have no error.
+P8: Major     # No blank column or field (including every field of a specific table); 
+P9: Critical  # BMR review (1st level Production, 2nd level QA): review date is in lin
+P10: Critical  # Hold time period does not exceed the standard period (e.g. 15 days) pr
+P11: Critical  # Equipment printout (e.g. blender batch report attached to the BMR) mat
+P12: Major     # Every polybag verification row (e.g. visual inspection of polybag) is 
+P13: Major     # No typo / transcription errors; entries and corrections follow GDP (no
+P14: Major     # Entries and activities are in the correct sequence (dates and times in
+P15: Critical  # All BMR pages are available (no missing page), including pages of the 

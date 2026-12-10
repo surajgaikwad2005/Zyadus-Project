@@ -15,6 +15,7 @@ The same pipeline is used by the API (app.py) through review().
 import argparse
 import configparser
 import json
+from datetime import datetime
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -24,6 +25,7 @@ import pymupdf
 
 import report
 import rules_check
+import tracing
 from memory import Memory
 from page_reader import PageReader, pick_batch_ref
 
@@ -40,13 +42,37 @@ def parse_pages(spec, total):
     return sorted(p for p in pages if 1 <= p <= total)
 
 
-def review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=print):
+def batch_info(records, batch_ref=None):
+    """Product / batch no. / BMR no. for the report: the value read most often in the BMR page headers (P15)."""
+    from collections import Counter
+    out = {"batch_no": batch_ref or ""}
+    for key in ("product", "batch_no", "bmr_no"):
+        vals = Counter(str(r["p15"].get(key) or "").strip() for r in records
+                       if isinstance(r.get("p15"), dict) and r["p15"].get("is_bmr_page"))
+        vals.pop("", None)
+        if vals and not out.get(key):
+            out[key] = vals.most_common(1)[0][0]
+    return out
+
+
+def review(*args, **kwargs):
+    """Review one BMR PDF (see _review). The Langfuse trace of the run is closed also when the review fails."""
+    try:
+        return _review(*args, **kwargs)
+    except Exception as e:
+        tracing.end_run(error=f"{type(e).__name__}: {e}")
+        raise
+
+
+def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=print):
     """Review one BMR PDF. Returns {"xlsx", "docx", "pdf", "findings", "dropped", "rules", "time"}.
     progress(text) is called with status lines (console print, or the API's job status)."""
     from verify import Verifier
     cfg = configparser.ConfigParser()
     cfg.read(config or BASE / "config.ini", encoding="utf-8")
     rules = json.loads((BASE / cfg.get("paths", "rules")).read_text(encoding="utf-8"))["rules"]
+    import severity
+    severity.apply(rules)                       # severities from rules/severity.yaml (business can change them)
     rules = [r for r in rules if r.get("enabled", True)]    # "enabled": false in the JSON = rule switched off
     for r in rules:                                         # P8: blank detection by image check or by the LLM
         if r["check"] == "no_blanks":
@@ -61,6 +87,7 @@ def review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=pr
     numbers = parse_pages(pages, total)
     t0 = time.time()
     workers = cfg.getint("run", "workers")
+    tracing.start_run(cfg, pdf.name, f"{len(numbers)} of {total}", total)   # Langfuse ([run] langfuse), else no-op
 
     reader = PageReader(cfg, BASE, pdf, use_llm=use_llm)
     llm_on = reader.client is not None
@@ -81,13 +108,13 @@ def review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=pr
         for rec, res in zip(records, pool.map(lambda r: reader.header_batch(r, batch_ref), records)):
             rec["p1"] = res
 
-    # P14: focused correction / overwriting check on every page with handwriting
+    # P13: focused correction / overwriting check on every page with handwriting
     if llm_on and cfg.getboolean("run", "check_corrections", fallback=True):
         todo = [r for r in records if rules_check.has_handwriting(r)]       # printouts / printed pages: skipped
-        progress(f"      P14: checking {len(todo)} page(s) for overwriting / corrections ...")
+        progress(f"      P13: checking {len(todo)} page(s) for overwriting / corrections ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for rec, res in zip(todo, pool.map(reader.find_corrections, todo)):
-                rec["p14"] = res
+                rec["p13"] = res
 
     # P8: blank check block by block (prompts/blank_check.txt); Python decides blank / filled / struck
     if llm_on and cfg.get("run", "blank_detection", fallback="") == "blank_check":
@@ -149,38 +176,46 @@ def review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=pr
             for rec, res in zip(todo, pool.map(er.check, todo)):
                 rec["equip_steps"] = res or []
 
-    # P15: timed activities in printed order per lot (prompts/sequence_check.txt); Python checks the sequence
+    # P14: timed activities in printed order per lot (prompts/sequence_check.txt); Python checks the sequence
     if llm_on and cfg.get("run", "sequence_detection", fallback="") == "sequence_check":
         from sequence_check import SequenceChecker
         sc = SequenceChecker(reader, BASE, cfg)
         todo = [r for r in records if rules_check.has_handwriting(r) and not rules_check.is_printout(r)
                 and isinstance(r.get("llm"), dict) and not r["llm"].get("page_struck")]
-        progress(f"      P15: sequence check on {len(todo)} page(s) ...")
+        progress(f"      P14: sequence check on {len(todo)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for rec, res in zip(todo, pool.map(sc.check, todo)):
                 if res is not None:                             # no answer: keep the page read's steps
                     rec["seq_events"] = res
 
-    # P16: header / footer of every page - BMR page?, BMR no., page X of Y (prompts/page_header.txt)
+    # P15: header / footer of every page - BMR page?, BMR no., page X of Y (prompts/page_header.txt)
     if llm_on and cfg.get("run", "page_detection", fallback="") == "page_header":
         from page_header import PageHeaderReader
         ph = PageHeaderReader(reader, BASE, cfg)
-        progress(f"      P16: header / footer page numbers on {len(records)} page(s) ...")
+        progress(f"      P15: header / footer page numbers on {len(records)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for rec, res in zip(records, pool.map(ph.check, records)):
-                rec["p16"] = res
+                rec["p15"] = res
         for rec in records:                                 # no answer (rate limit / bad JSON): one more try, alone
-            if not isinstance(rec["p16"], dict):
-                rec["p16"] = ph.check(rec)
-                rec["p16_failed"] = not isinstance(rec["p16"], dict)   # P16: a gap here -> check by hand, not error
+            if not isinstance(rec["p15"], dict):
+                rec["p15"] = ph.check(rec)
+                rec["p15_failed"] = not isinstance(rec["p15"], dict)   # P15: a gap here -> check by hand, not error
 
-    # P5: sign boxes of BMR pages only (header title block; uses the P16 header reading when it ran) are checked
+    # P5: sign boxes of BMR pages only (header title block; uses the P15 header reading when it ran) are checked
     # against the latest signature log before the page
     p5 = next((r for r in rules if r["check"] == "signature_log"), None)
     assignments, logs = rules_check.p5_assignments(records) if p5 else ({}, {})
     for rec in records:
         rec["p5_boxes"] = [{"index": i, "log_page": lp, "log": logs[lp], "all": logs.get(0)}
                            for lp, idx in assignments.get(rec["page_no"], {}).items() for i in idx]
+    # P5 (optional, [run] signature_match): box signature vs the specimen signatures of its department (SigNet,
+    # no Claude call). Off -> not loaded, P5 exactly as before. Only ever adds 'Check by hand' items.
+    if p5 and cfg.getboolean("run", "signature_match", fallback=False):
+        progress("      P5: signature match against the signature log specimens ...")
+        import signature_match
+        signature_match.run(cfg, BASE, str(pdf), records,
+                            lambda box, rows: [r for r in rows if rules_check.person_depts(r) & rules_check.box_depts(box)],
+                            {lp: lg for lp, lg in logs.items() if lp})
 
     # P7: calculation check page by page (prompts/calc_check.txt); Python does the arithmetic
     if llm_on and cfg.get("run", "calc_detection", fallback="") == "calc_check":
@@ -217,17 +252,20 @@ def review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=pr
     stem = pdf.stem.replace(" ", "_")
     meta = {"pages": f"{len(numbers)} of {total}" + (" (partial run)" if mem.partial else ""),
             "llm": f"{cfg.get('llm', 'model')}" if llm_on else f"off ({reader.llm_error})",
-            "time": f"{time.time() - t0:.0f}s"}
+            "time": f"{time.time() - t0:.0f}s", "reviewed_at": datetime.now().strftime("%d-%m-%Y %H:%M"),
+            **batch_info(records, batch_ref)}
     xlsx, docx, marked = (out_dir / f"{stem}_review.xlsx", out_dir / f"{stem}_review.docx",
                           out_dir / f"{stem}_highlighted.pdf")
     report.write_excel(xlsx, pdf.name, records, findings, status, dropped, meta)
     report.write_word(docx, pdf.name, findings, status, dropped, meta)
-    boxes = report.write_pdf(marked, pdf, findings)
+    boxes = report.write_pdf(marked, pdf, findings)   # errors only (user 2026-12-03: no 'Check by hand' marks)
     findings_json = out_dir / f"{stem}_findings.json"                  # for the web page (list + viewer)
     report.write_json(findings_json, findings, dropped, {**meta, "file": pdf.name, "total_pages": total})
     counts = {}
     for s in status:
         counts[s["status"]] = counts.get(s["status"], 0) + 1
+    tracing.end_run({"errors": sum(1 for f in findings if f.get("kind", "error") == "error"),
+                     "check_by_hand": len(dropped), "time_s": round(time.time() - t0)})
     return {"xlsx": xlsx, "docx": docx, "pdf": marked, "json": findings_json, "highlights": boxes,
             "findings": len(findings),
             "dropped": len(dropped), "rules": counts, "time": round(time.time() - t0)}

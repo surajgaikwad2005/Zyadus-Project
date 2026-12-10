@@ -1,6 +1,6 @@
 # BMR Review Agent
 
-Reviews a **scanned Batch Manufacturing Record (BMR) PDF** against the QA rules P1–P16 (SOP 0302-SOP-QA-00139)
+Reviews a **scanned Batch Manufacturing Record (BMR) PDF** against the QA rules P1–P15 (SOP 0302-SOP-QA-00139)
 and reports each error with page number, rule and a short reason.
 
 - **LLM:** Claude Sonnet 4.6 on Azure (Microsoft Foundry), deployment `claude-sonnet-4-6`
@@ -33,7 +33,7 @@ ANTHROPIC_FOUNDRY_RESOURCE=<resource name>
 ANTHROPIC_FOUNDRY_API_KEY=<key>
 ```
 
-Rules that need the **whole PDF**: P1 (end check), P3, P4, P11, P15 (across pages), P16.
+Rules that need the **whole PDF**: P1 (end check), P3, P4, P11, P14 (across pages), P15.
 
 ---
 
@@ -101,11 +101,10 @@ not read again unless its prompt changes. Rule (Python) changes need **no** re-r
 | **P9** BMR review | Review signed, dated, dates in order, released to a later stage | `read_page.txt` (review block) | `review`, end: `review_end` | `verify_review.txt` | `stage_order` |
 | **P10** Hold time | Hold period ≤ printed standard period | `read_page.txt` (hold times) | `hold_time` | `verify_hold.txt` | – |
 | **P11** Printout = BMR | Equipment printout times / RPM match the BMR | `read_page.txt` (printout) | `printout_vs_bmr`, end: `printout_end` | `verify_step.txt` | – |
-| **P12** QMS number | *(disabled in `final_rules.json`)* | – | `qms_number` | – | – |
-| **P13** Polybag rows signed | Each polybag verification row signed + dated | `read_page.txt` | `polybag_signs` | `verify_sign.txt` | – |
-| **P14** No overwriting (GDP) | Value written over another without sign | `corrections.txt` (4 zoomed strips, `page_reader.py`) | `gdp_corrections`; signed correction (initials + date / reason) = OK | `verify_correction.txt` | `signed_correction_ok` |
-| **P15** Correct sequence | Dates / times in order within a lot and across pages | `read_page.txt` (steps) | `sequence`, end: `sequence_end` | `verify_step.txt` | `same_day_tolerance_min`, `step_overlap_min` … |
-| **P16** All BMR pages present | BMR pages 1..Y each once (BMR pages only, by header) | `page_header.txt` (`page_header.py`, header + footer strips) | `page_labels_collect`, end: `all_pages` / `bmr_pages_end` | – | `page_detection` |
+| **P12** Polybag rows signed | Each polybag verification row signed + dated | `read_page.txt` | `polybag_signs` | `verify_sign.txt` | – |
+| **P13** No overwriting (GDP) | Value written over another without sign | `corrections.txt` (4 zoomed strips, `page_reader.py`) | `gdp_corrections`; signed correction (initials + date / reason) = OK | `verify_correction.txt` | `signed_correction_ok` |
+| **P14** Correct sequence | Dates / times in order within a lot and across pages | `read_page.txt` (steps) | `sequence`, end: `sequence_end` | `verify_step.txt` | `same_day_tolerance_min`, `step_overlap_min` … |
+| **P15** All BMR pages present | BMR pages 1..Y each once (BMR pages only, by header) | `page_header.txt` (`page_header.py`, header + footer strips) | `page_labels_collect`, end: `all_pages` / `bmr_pages_end` | – | `page_detection` |
 
 ### Key decisions per rule (from the QA reviews)
 
@@ -118,8 +117,8 @@ not read again unless its prompt changes. Rule (Python) changes need **no** re-r
   struck old value used as input → check by hand.
 - **P8:** a blank is reported only when **all five checks** are true: no ink, no print, white, no strike line,
   row in use. One long line down status columns strikes every cell between its ends, even across a section heading.
-- **P14:** a correction with initials plus a date or reason is correct GDP → no error.
-- **P16:** only pages with the BMR title block are counted (annexures, printouts and "Page X of 77" print-job
+- **P13:** a correction with initials plus a date or reason is correct GDP → no error.
+- **P15:** only pages with the BMR title block are counted (annexures, printouts and "Page X of 77" print-job
   footers are not). A page whose header could not be read → a gap there is check by hand, not "missing".
 
 ---
@@ -133,11 +132,11 @@ not read again unless its prompt changes. Rule (Python) changes need **no** re-r
 | `main.py` | `review()` runs every step in order; command line |
 | `config.ini` | Settings: model, effort, tokens, dpi, workers, which focused readers run, strict modes |
 | `.env` | Azure resource + key (private) |
-| `page_reader.py` | OCR, `ask()` (every Claude call), copy + form step, P1 header look, P14 strips, cache |
-| `page_header.py` | P16 / P3 focused header + footer read |
+| `page_reader.py` | OCR, `ask()` (every Claude call), copy + form step, P1 header look, P13 strips, cache |
+| `page_header.py` | P15 / P3 focused header + footer read |
 | `blank_check.py` | P8 / P2 focused blank reader, close-up look, strict guards |
 | `calc_check.py` | P7 focused calculation reader |
-| `completion_check.py`, `limit_check.py`, `hold_check.py`, `equip_step.py`, `sequence_check.py` | Optional focused readers for P3, P6, P10, P11, P15 (see note below) |
+| `completion_check.py`, `limit_check.py`, `hold_check.py`, `equip_step.py`, `sequence_check.py` | Optional focused readers for P3, P6, P10, P11, P14 (see note below) |
 | `rules_check.py` | **All rule functions** (`PAGE_CHECKS` / `END_CHECKS` maps at the end) |
 | `memory.py` | Facts carried between pages (batch no., logs, page labels, check-by-hand list) |
 | `verify.py` | Second look per rule |
@@ -146,7 +145,7 @@ not read again unless its prompt changes. Rule (Python) changes need **no** re-r
 | `rules/final_rules.json` | The 16 rules, on/off, severity and parameters |
 | `docs/` | Rule sources, meeting notes, UI mockups |
 
-**Note – optional focused readers:** `main.py` runs the P3 / P6 / P10 / P11 / P15 readers only when
+**Note – optional focused readers:** `main.py` runs the P3 / P6 / P10 / P11 / P14 readers only when
 `completion_detection`, `limit_detection`, `hold_detection`, `equip_detection`, `sequence_detection` are set in
 `config.ini [run]`. They are **not set now**, so those rules use the page form from `read_page.txt`.
 
@@ -163,8 +162,8 @@ not read again unless its prompt changes. Rule (Python) changes need **no** re-r
 | `blank_strict` | true | blank reported only when 100 % sure |
 | `p2_strict` | true | missing sign reported only when the second look is 100 % sure |
 | `calc_detection` | calc_check | P7 focused calculation reader |
-| `page_detection` | page_header | P16 / P3 focused header reader |
-| `check_corrections` / `p14_mode` | true / strips | P14 overwrite look, one call per strip |
+| `page_detection` | page_header | P15 / P3 focused header reader |
+| `check_corrections` / `p13_mode` | true / strips | P13 overwrite look, one call per strip |
 
 ## 6. Changing things
 

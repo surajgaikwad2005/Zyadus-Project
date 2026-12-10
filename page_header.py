@@ -1,4 +1,4 @@
-"""P16 - header / footer of every page (prompts/page_header.txt): is it a BMR page, BMR no., 'Page X of Y' in the
+"""P15 - header / footer of every page (prompts/page_header.txt): is it a BMR page, BMR no., 'Page X of Y' in the
 header and in the footer. Only the two strips are sent (cheap). Python counts the BMR pages (rules_check.all_pages)."""
 import hashlib
 import json
@@ -18,7 +18,7 @@ class PageHeaderReader:
 
     def check(self, rec):
         page = rec["page_no"]
-        cache = self.reader.cache_dir / f"p16_{page:04d}.json"
+        cache = self.reader.cache_dir / f"p15_{page:04d}.json"
         old = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
         if old.get("key") == self.key:
             return old["answer"]

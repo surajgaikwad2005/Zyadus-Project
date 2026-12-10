@@ -16,8 +16,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 import anthropic
+import httpcore
 import httpx
 import openai
+import time
+
+import tracing
 import pymupdf
 import pytesseract
 from anthropic import AnthropicFoundry, BetaRefusalFallbackMiddleware
@@ -136,7 +140,7 @@ def ocr(fn, gray, **kw):
 
 
 def handwriting_rows(rec):
-    """P14: (y0, y1) of every handwritten item the page form located (values, dates, results, steps, signed boxes,
+    """P13: (y0, y1) of every handwritten item the page form located (values, dates, results, steps, signed boxes,
     hold times, printouts excluded). None = positions not known -> every strip is checked."""
     f = rec.get("llm") or {}
     boxes = []
@@ -259,34 +263,45 @@ class PageReader:
                        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}}
                        for img in images]
             resp = None
-            for attempt in range(3):
-                try:
-                    # streamed: allows a very high max_tokens (long page copies) without HTTP timeouts; you pay only
-                    # for the tokens actually written
-                    with self.client.beta.messages.stream(
-                            model=self.model,
-                            max_tokens=max(max_tokens, self.cfg.getint("llm", "min_output_tokens", fallback=4000)),
-                            output_config={"effort": effort or self.cfg.get("llm", "effort", fallback="low")},
-                            messages=[{"role": "user", "content": content + [{"type": "text", "text": text}]}]) as stream:
-                        resp = stream.get_final_message()
-                    break
-                except anthropic.RateLimitError as e:
-                    print(f"  ! Claude rate limit: {e.message}")
+            n_img = sum(1 for img in images if not isinstance(img, tuple))
+            with tracing.Call(self.model, text, n_img, max_tokens) as call:   # Langfuse ([run] langfuse), else no-op
+                for attempt in range(3):
+                    try:
+                        # streamed: allows a very high max_tokens (long page copies) without HTTP timeouts; you pay
+                        # only for the tokens actually written
+                        with self.client.beta.messages.stream(
+                                model=self.model,
+                                max_tokens=max(max_tokens, self.cfg.getint("llm", "min_output_tokens", fallback=4000)),
+                                output_config={"effort": effort or self.cfg.get("llm", "effort", fallback="low")},
+                                messages=[{"role": "user", "content": content + [{"type": "text", "text": text}]}]) as stream:
+                            resp = stream.get_final_message()
+                        break
+                    except anthropic.RateLimitError as e:
+                        print(f"  ! Claude rate limit: {e.message}")
+                        call.done(error=f"rate limit: {e.message}")
+                        return None
+                    except anthropic.APIStatusError as e:
+                        print(f"  ! Claude request failed ({e.status_code}): {e.message}")
+                        call.done(error=f"{e.status_code}: {e.message}")
+                        return None
+                    except (anthropic.APIConnectionError, httpx.TransportError, httpcore.NetworkError,
+                            httpcore.TimeoutException, httpcore.RemoteProtocolError, TimeoutError, ConnectionError) as e:
+                        # Azure sometimes drops or stalls a long stream mid-answer (ReadError / ReadTimeout): wait, try
+                        # again; after 3 tries the page part is skipped (not cached -> read again next run), never a crash
+                        print(f"  ! Claude connection dropped (try {attempt + 1}/3): {type(e).__name__}: {e}")
+                        call.retry(f"{type(e).__name__} (try {attempt + 1}/3)")
+                        time.sleep(5 * (attempt + 1))
+                if resp is None:
+                    call.done(error="connection dropped 3 times")
                     return None
-                except anthropic.APIStatusError as e:
-                    print(f"  ! Claude request failed ({e.status_code}): {e.message}")
-                    return None
-                except (anthropic.APIConnectionError, httpx.TransportError) as e:
-                    # Azure sometimes drops a long stream mid-answer (incomplete chunked read): try again
-                    print(f"  ! Claude connection dropped (try {attempt + 1}/3): {e}")
-            if resp is None:
-                return None
+                answer = "".join(b.text for b in resp.content if b.type == "text") or None
+                call.done(answer, resp.usage, resp.stop_reason)
             if resp.stop_reason == "refusal":
                 print(f"  ! Claude declined the request ({getattr(resp.stop_details, 'category', None)})")
                 return None
             if resp.stop_reason == "max_tokens":
                 print("  ! Claude answer cut off (max_tokens) - raise max_tokens / min_output_tokens")
-            return "".join(b.text for b in resp.content if b.type == "text") or None
+            return answer
         # ---- Qwen (OpenAI-compatible)
         content = [{"type": "text", "text": img[1]} if isinstance(img, tuple) else
                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img}"}} for img in images]
@@ -387,7 +402,7 @@ class PageReader:
     def header_batch(self, rec, ref):
         """P1: is the PDF's batch number (ref, stored once for the whole PDF) on this page's top part?
         1) OCR of the top part (any place, label or not; small OCR slips allowed)  2) the batch no. Qwen already
-        read in the page form  3) only if both fail: Qwen on the header strip. Also reads the page labels (P16)."""
+        read in the page form  3) only if both fail: Qwen on the header strip. Also reads the page labels (P15)."""
         page_no = rec["page_no"]
         top = self.cfg.getint("run", "header_height", fallback=450)          # header area = top part of the page (0-1000)
         prompt = (self.prompt_dir / "header_batch.txt").read_text(encoding="utf-8")
@@ -415,7 +430,7 @@ class PageReader:
             out["found_by"] = "OCR"
         elif ref and same_batch(form_batch, ref):
             out["found_by"] = "page form"
-        # P16: page label "Page X of Y" - header OCR and footer ("PRINTED BY ... Page X of Y")
+        # P15: page label "Page X of Y" - header OCR and footer ("PRINTED BY ... Page X of Y")
         out["label_header_ocr"] = _page_label(head_text)
         foot = pymupdf.Rect(0, page.rect.height * 0.86, page.rect.width, page.rect.height)
         fpix = page.get_pixmap(dpi=300, clip=foot, colorspace=pymupdf.csGRAY)
@@ -494,10 +509,10 @@ class PageReader:
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
         return out
 
-    # ------------------------------------------------------------ P14: corrections / overwriting
+    # ------------------------------------------------------------ P13: corrections / overwriting
     def find_corrections(self, rec):
         """Focused look for changed handwritten values (overwritten, struck, scribbled). Cached per page.
-        The page is cut into 4 overlapping strips (more detail than one full-page image). p14_mode = one_call: all
+        The page is cut into 4 overlapping strips (more detail than one full-page image). p13_mode = one_call: all
         4 strips in ONE request (each labelled); strips: one request per strip (old way)."""
         if not self.client:
             return None
@@ -510,9 +525,9 @@ class PageReader:
                        "closely in the strip where it is; report it ONLY if you can really see the old value; a hint "
                        "is not proof):\n" + "\n".join(f"- {h}" for h in hints[:15]))
         bands = [(0, 300), (250, 550), (500, 800), (750, 1000)]    # overlapping strips: more detail than a full page
-        mode = self.cfg.get("run", "p14_mode", fallback="one_call").strip()
+        mode = self.cfg.get("run", "p13_mode", fallback="one_call").strip()
         key = hashlib.sha1(f"{self.model}|{prompt}|{bands}|{mode}".encode()).hexdigest()[:12]
-        cache = self.cache_dir / f"p14_{rec['page_no']:04d}_{key}.json"
+        cache = self.cache_dir / f"p13_{rec['page_no']:04d}_{key}.json"
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         found = []                                                  # (band index, correction)

@@ -68,10 +68,10 @@ class Verifier:
         return out
 
     def check_correction(self, f):
-        """P14: can a CHANGE really be seen (old value under / beside the new one)? Strict yes / no."""
+        """P13: can a CHANGE really be seen (old value under / beside the new one)? Strict yes / no."""
         key = hashlib.sha1(json.dumps([self.version, self.corr_prompt, f["page"], f["finding"], f.get("bbox")],
                                       sort_keys=True, default=str).encode()).hexdigest()[:12]
-        cache = self.reader.cache_dir / f"verify_p14_{f['page']:04d}_{key}.json"
+        cache = self.reader.cache_dir / f"verify_p13_{f['page']:04d}_{key}.json"
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         if not valid_bbox(f.get("bbox")):
@@ -236,6 +236,17 @@ class Verifier:
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
         return out
 
+    @staticmethod
+    def both_wrong(out):
+        """P7: the second reading saw an input differently but ALSO found the calculation wrong - both readings say
+        error, so it stays an error (user 2026-12-09: Extra IPA Addition Time I = H - G was hidden). Applied to saved
+        answers too, so no new LLM call is needed."""
+        seen = str(out.get("seen") or "")
+        if out.get("correct") is False and "inputs read differently twice" in seen:
+            return {"correct": True, "seen": seen.replace(" - check by hand", "")
+                    + " - both readings find the calculation wrong"}
+        return out
+
     def check_calc(self, f):
         """P7: read the inputs and the written answer again; Python puts them into the formula and recomputes."""
         p7 = f["p7"]
@@ -243,7 +254,7 @@ class Verifier:
                                       sort_keys=True, default=str).encode()).hexdigest()[:12]
         cache = self.reader.cache_dir / f"verify_p7_{f['page']:04d}_{key}.json"
         if cache.exists():
-            return json.loads(cache.read_text(encoding="utf-8"))
+            return self.both_wrong(json.loads(cache.read_text(encoding="utf-8")))
         if not valid_bbox(f.get("bbox")):
             return {"correct": True, "seen": "calculation position unknown - kept for QA"}
         symbols = [i for i in p7["inputs"] if isinstance(i, dict) and i.get("symbol")]
@@ -278,11 +289,11 @@ class Verifier:
         first = {str(i.get("symbol")): number(i.get("value")) for i in symbols}
         changed = [k for k, val in (again_conv or v.get("inputs") or {}).items()
                    if first.get(str(k)) and number(val) and abs(first[str(k)][0] - number(val)[0]) > 1e-9]
-        if real and changed:                            # the two readings disagree: handwriting unclear, not math
+        if real and changed:                            # the two readings disagree on an input value
             out = {"correct": False, "seen": f"{v.get('seen', '')} - inputs read differently twice "
                                              f"({', '.join(map(str, changed))}) - check by hand"}
             cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-            return out
+            return self.both_wrong(out)
         out = {"correct": real, "seen": f"{v.get('seen', '')} (read again: {readable(expr)} = {value:.3f}, "
                                         f"written {v.get('written_result')})"}
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -407,11 +418,11 @@ class Verifier:
         return out
 
     def check_step(self, f):
-        """P15: read the step's date / times again; Python re-checks (end before start, or earlier than the previous)."""
-        p15 = f["p15"]
-        key = hashlib.sha1(json.dumps([self.version, self.step_prompt, f["page"], f["finding"], f.get("bbox"), p15],
+        """P14: read the step's date / times again; Python re-checks (end before start, or earlier than the previous)."""
+        p14 = f["p14"]
+        key = hashlib.sha1(json.dumps([self.version, self.step_prompt, f["page"], f["finding"], f.get("bbox"), p14],
                                       sort_keys=True, default=str).encode()).hexdigest()[:12]
-        cache = self.reader.cache_dir / f"verify_p15_{f['page']:04d}_{key}.json"
+        cache = self.reader.cache_dir / f"verify_p14_{f['page']:04d}_{key}.json"
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         if not valid_bbox(f.get("bbox")):
@@ -420,11 +431,11 @@ class Verifier:
         v = parse_json(self.reader.ask(image, self.step_prompt.replace("{finding}", str(f["finding"])), 300))
         if not v or "date" not in v:
             return {"correct": True, "seen": "second look not readable - kept for QA"}     # not cached: retried next run
-        if p15["kind"] == "end":
-            real = end_before_start(v.get("start"), v.get("end"), p15.get("night", 12))
-        elif p15["kind"] == "page":                     # page date out of the run: still a different date when read again?
+        if p14["kind"] == "end":
+            real = end_before_start(v.get("start"), v.get("end"), p14.get("night", 12))
+        elif p14["kind"] == "page":                     # page date out of the run: still a different date when read again?
             d = parse_date(v.get("date"))
-            dates = [parse_date(x.strip()) for x in str(p15.get("around", "")).split("-")]
+            dates = [parse_date(x.strip()) for x in str(p14.get("around", "")).split("-")]
             dates = [x for x in dates if x]
             real = True if not (d and dates) else not (min(dates) <= d <= max(dates))
         else:
@@ -433,14 +444,14 @@ class Verifier:
                 real = True
             else:
                 when = datetime(d.year, d.month, d.day) if a is None else datetime(d.year, d.month, d.day, a // 60, a % 60)
-                real = out_of_sequence(when, a is not None, datetime.fromisoformat(p15["prev"]), p15["prev_time"], p15["tol"])
+                real = out_of_sequence(when, a is not None, datetime.fromisoformat(p14["prev"]), p14["prev_time"], p14["tol"])
         out = {"correct": real, "seen": f"{v.get('seen', '')} (date: '{v.get('date')}', start: '{v.get('start')}', "
                                         f"end: '{v.get('end')}')"}
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
         return out
 
     def check(self, f):
-        if f.get("p15"):
+        if f.get("p14"):
             return self.check_step(f)
         if f.get("p10"):
             return self.check_hold(f)

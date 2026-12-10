@@ -11,7 +11,10 @@
    "rule": "Batch number is correct and the same on every page.",
    "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 1",
    "severity": "Critical",
-   "check": "batch_same"
+   "check": "batch_same",
+   "params": {
+    "lot_suffix": "LOT[A-Z0-9]{1,2}"
+   }
   },
   {
    "id": "P2",
@@ -59,7 +62,10 @@
      "Inspection": "inspect",
      "Packing": "pack"
     },
-    "min_confidence": 0.7
+    "min_confidence": 0.7,
+    "sign_match_min": 0.75,
+    "name_check_letters": 5,
+    "name_check_as": "off"
    }
   },
   {
@@ -77,7 +83,8 @@
    "check": "calculations",
    "params": {
     "clock_tolerance_min": 0,
-    "misread_min_digits": 3
+    "misread_min_digits": 3,
+    "guessed_formula_max_off": 0.2
    }
   },
   {
@@ -127,22 +134,13 @@
   },
   {
    "id": "P12",
-   "enabled": false,
-   "note": "Switched off 2026-11-29 (user): QMS number check not to be implemented. Set enabled true to turn on.",
-   "rule": "QMS number is mentioned where an event is recorded (presence only, no cross-check for now).",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 20",
-   "severity": "Minor",
-   "check": "qms_number"
-  },
-  {
-   "id": "P13",
    "rule": "Every polybag verification row (e.g. visual inspection of polybag) is signed with date by the person who verified it.",
    "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 21",
    "severity": "Major",
    "check": "polybag_signs"
   },
   {
-   "id": "P14",
+   "id": "P13",
    "rule": "No typo / transcription errors; entries and corrections follow GDP (no overwriting).",
    "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2, 2b, 2f",
    "severity": "Major",
@@ -152,7 +150,7 @@
    }
   },
   {
-   "id": "P15",
+   "id": "P14",
    "rule": "Entries and activities are in the correct sequence (dates and times in order).",
    "source": "QA review notes",
    "severity": "Major",
@@ -165,7 +163,7 @@
    }
   },
   {
-   "id": "P16",
+   "id": "P15",
    "rule": "All BMR pages are available (no missing page), including pages of the previous stage.",
    "source": "SOP 0302-SOP-QA-00139-02 point 2c, 18",
    "severity": "Critical",

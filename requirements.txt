@@ -9,3 +9,5 @@ python-docx>=1.1
 fastapi>=0.110
 uvicorn>=0.29
 python-multipart>=0.0.9
+# optional: P5 signature match (config.ini signature_match = true) - CPU version is enough
+torch>=2.6

@@ -4,7 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMR Review Agent</title>
-<link rel="stylesheet" href="/static/style.css?v=8">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css">
+<link rel="stylesheet" href="/static/style.css?v=17">
+<!-- add-rule card + dialog: kept in the page itself (the page is never cached), so they always look right -->
+<style>
+  #rules .rule.add { font: inherit; text-align: left; cursor: pointer; width: 100%;
+    border: 1.5px dashed #0f8f8b; background: #f6fcfc; color: #0b716e; }
+  #rules .rule.add:hover { background: #e3f4f3; border-color: #0b716e; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.08); }
+  #rules .rule.add .ric { background: #0f8f8b; color: #fff; }
+  #rules .rule.add .id { color: #0f8f8b; text-align: left; }
+  #rules .rule.add .nm { color: #0b716e; text-align: left; }
+
+  dialog#ruleDlg { border: 0; border-radius: 16px; padding: 0; width: min(500px, calc(100vw - 32px));
+    box-shadow: 0 24px 60px rgba(16,24,40,.25); color: #1c2733; }
+  dialog#ruleDlg::backdrop { background: rgba(16,24,40,.45); }
+  #ruleDlg form { padding: 24px 26px 22px; margin: 0; }
+  #ruleDlg h2 { margin: 0 0 4px; font-size: 20px; }
+  #ruleDlg .dlg-sub { margin: 0 0 18px; font-size: 13px; color: #5b6878; }
+  #ruleDlg .field { margin-bottom: 14px; }
+  #ruleDlg label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  #ruleDlg input, #ruleDlg textarea { display: block; width: 100%; box-sizing: border-box; padding: 11px 12px;
+    border: 1px solid #e1e7ee; border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: #1c2733; }
+  #ruleDlg textarea { min-height: 96px; resize: vertical; }
+  #ruleDlg input:focus, #ruleDlg textarea:focus { outline: 2px solid #e3f4f3; border-color: #0f8f8b; }
+  #ruleDlg label .opt { font-weight: 400; color: #5b6878; }
+  #ruleDlg .hint { font-size: 12.5px; color: #5b6878; margin-top: 2px; }
+  #ruleDlg .hint.bad { color: #b42318; }
+  #ruleDlg .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  #ruleDlg .modal-actions button { min-height: 0; padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  #ruleDlg .ghost { border: 1px solid #0f8f8b; background: #fff; color: #0b716e; }
+  #ruleDlg .ghost:hover { background: #e3f4f3; }
+  #ruleDlg .primary { border: 0; color: #fff; background: linear-gradient(90deg, #0f8f8b, #0b716e); }
+  #ruleDlg .primary:disabled { background: #b8c4cc; cursor: not-allowed; }
+  /* severity (Critical / Major / Minor): badge, chips, split count, rule card dropdown, history */
+  .sev { display: inline-block; margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px;
+         padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
+  .sev.critical { background: #c62828; color: #fff; } .sev.major { background: #f39c12; color: #fff; }
+  .sev.minor { background: #f3e58a; color: #5d5200; }
+  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 0; }
+  .dot.critical { background: #c62828; } .dot.major { background: #f39c12; } .dot.minor { background: #e5cf3c; }
+  .sev-split { align-self: center; font-size: 12px; font-weight: 600; }
+  .sev-split .critical { color: #c62828; } .sev-split .major { color: #d97a00; } .sev-split .minor { color: #8a7a00; }
+  .f-sop { font-size: 11.5px; color: #0f5d66; background: #eef7f8; border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
+  .err-box.sev-major { border-color: #f39c12; } .err-box.sev-minor { border-color: #d4b800; }
+  .rule .rsev { margin-top: 3px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: #5b6878; }
+  .rule .rsev .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+  .f-sev { display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 11px; font-weight: 500; color: #5b6878; }
+  .f-sev .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .f-row.conf .tag { background: var(--err-soft); color: var(--err); }   /* confirmed: the 'Confirmed' badge shows it */
+  .rule .rsev select { font-size: 12px; font-weight: 600; padding: 3px 6px; border: 1px solid #cfd6db; border-radius: 6px;
+                       background: #fff; min-height: 0; }
+  .rule .rsev select.critical { color: #c62828; } .rule .rsev select.major { color: #d97a00; }
+  .rule .rsev select.minor { color: #8a7a00; }
+  .sev-log { margin-top: 14px; font-size: 13px; }
+  .sev-log summary { cursor: pointer; color: #0b716e; font-weight: 600; }
+  .sev-log table { border-collapse: collapse; margin-top: 8px; background: #fff; border-radius: 8px; min-width: 520px; }
+  .sev-log td, .sev-log th { padding: 6px 12px; border-top: 1px solid #eef1f3; text-align: left; font-size: 12.5px; }
+  .sev-log th { color: #5b6878; border-top: 0; }
+  #ruleDlg select { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cfd6db;
+                    border-radius: 10px; font-size: 14px; background: #fff; }
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -14,7 +73,7 @@
       <div class="brand-sep" aria-hidden="true"></div>
       <div>
         <div class="brand-title">BMR Review Agent</div>
-        <div class="brand-sub">Batch Manufacturing Record review · SOP 0302-SOP-QA-00139</div>
+        <div class="brand-sub">Batch Manufacturing Record review · SOP 0302-SOP-QA-00139-02</div>
       </div>
     </div>
     <button class="ghost" id="newReview" hidden>+ New review</button>
@@ -26,9 +85,9 @@
   <section class="hero">
     <div class="hero-in">
       <div>
-        <span class="eyebrow">SOP 0302-SOP-QA-00139</span>
+        <span class="eyebrow">SOP 0302-SOP-QA-00139-02</span>
         <h1>BMR <em>Review</em></h1>
-        <p class="lead">Upload the scanned BMR. Every page is checked as per SOP 0302-SOP-QA-00139 and each finding
+        <p class="lead">Upload the scanned BMR. Every page is checked as per SOP 0302-SOP-QA-00139-02 and each finding
           is marked on the highlighted page.</p>
         <ul class="ticks">
           <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg></span>Signatures &amp; dates</li>
@@ -78,7 +137,7 @@
         <div class="field">
           <label for="pages">Pages <span class="opt">(optional)</span></label>
           <input type="text" id="pages" placeholder="All pages — or e.g. 1-30, or 5,9,20-25">
-          <div class="hint" id="pagesHint">Rules P3, P4, P11 and P16 need the whole PDF.</div>
+          <div class="hint" id="pagesHint">Rules P3, P4, P11 and P15 need the whole PDF.</div>
         </div>
 
         <button class="primary" id="go" disabled>Upload &amp; review</button>
@@ -121,9 +180,34 @@
 
     <section class="section">
       <h3>What gets checked</h3>
-      <p class="sub">As per SOP 0302-SOP-QA-00139.</p>
+      <p class="sub">As per SOP 0302-SOP-QA-00139-02. Severity of each rule is set in rules/severity.yaml.</p>
       <div class="rules" id="rules"></div>
     </section>
+
+    <!-- add a custom rule (opened by the + card in "What gets checked") -->
+    <dialog class="rule-modal" id="ruleDlg">
+      <form id="ruleForm" method="dialog">
+        <h2>Add a rule</h2>
+        <p class="dlg-sub">Give the rule a name and say what should be checked.</p>
+        <div class="field">
+          <label for="ruleName">Rule name</label>
+          <input type="text" id="ruleName" maxlength="80" placeholder="e.g. Line clearance signed" required>
+        </div>
+        <div class="field">
+          <label for="ruleDesc">Description <span class="opt">(optional)</span></label>
+          <textarea id="ruleDesc" rows="4" maxlength="1000" placeholder="What should be checked on the BMR pages"></textarea>
+        </div>
+        <div class="field">
+          <label for="ruleSev">Severity</label>
+          <select id="ruleSev"><option>Critical</option><option selected>Major</option><option>Minor</option></select>
+        </div>
+        <div class="hint" id="ruleHint">The rule is listed here; automatic checking needs a matching check in the review engine.</div>
+        <div class="modal-actions">
+          <button type="button" class="ghost" id="ruleCancel">Cancel</button>
+          <button type="submit" class="primary" id="ruleSave">Add rule</button>
+        </div>
+      </form>
+    </dialog>
   </div>
   <footer>Zydus Lifesciences · BMR Review Agent · for internal QA use</footer>
 </div>
@@ -152,24 +236,54 @@
         <div class="chips" id="chips" role="toolbar" aria-label="Filter findings"></div>
       </div>
       <div class="f-cols"><div>Page</div><div>Rule</div><div>Error / Reason</div></div>
-      <div class="f-list" id="fList"></div>
-      <div class="f-foot">Click a finding to open its page in the viewer</div>
+      <div class="f-scroll">   <!-- errors and the cleared list scroll together -->
+        <div class="f-list" id="fList"></div>
+        <div class="f-cleared" id="fCleared" hidden></div>
+      </div>
+      <div class="f-foot">Click a finding to show its box on the page · Clear an error and its box goes away</div>
     </section>
 
     <section class="card viewer">
       <div class="v-head">
-        <div class="v-title">Highlighted PDF</div>
+        <div class="v-title" id="vTitle">Highlighted PDF</div>
         <div class="v-nav">
+          <button class="icon" id="zoomOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button class="icon" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button class="icon wide" id="zoomFit" aria-label="Fit to width" title="Fit to width">Fit</button>
+          <span class="v-gap"></span>
           <button class="icon" id="prevPage" aria-label="Previous page">&#8249;</button>
           <span>Page <input id="pageNo" type="number" min="1" value="1" aria-label="Page number"> <span id="pageOf"></span></span>
           <button class="icon" id="nextPage" aria-label="Next page">&#8250;</button>
         </div>
       </div>
-      <iframe id="pdfFrame" title="Highlighted PDF" src="about:blank"></iframe>
+      <!-- PDF.js: the PDF is opened once; a click on a finding only scrolls to its page (no reload) -->
+      <div class="pdf-wrap">
+        <div id="pdfBox"><div id="pdfViewer" class="pdfViewer"></div></div>
+        <div id="pdfMsg" class="pdf-msg" hidden></div>
+      </div>
     </section>
   </div>
 </main>
 
-<script src="/static/app.js?v=11"></script>
+<!-- clear an error (false alarm): reason needed, kept for the audit trail and the Word report -->
+<div class="modal" id="clearModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+    <h3 id="clearTitle">Clear this error</h3>
+    <p id="clearWhat"></p>
+    <label for="clearWhy">Reason</label>
+    <select id="clearWhy"></select>
+    <label for="clearNote">Comment <span class="opt" id="clearNoteOpt">(optional)</span></label>
+    <textarea id="clearNote" rows="3" placeholder="What did you see on the page?"></textarea>
+    <div class="modal-err" id="clearErr"></div>
+    <div class="modal-row">
+      <button class="ghost" id="clearCancel">Cancel</button>
+      <button class="primary small" id="clearOk">Clear error</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.js"></script>
+<script src="/static/app.js?v=33"></script>
 </body>
 </html>

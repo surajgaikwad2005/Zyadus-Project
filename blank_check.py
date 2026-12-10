@@ -607,6 +607,10 @@ class BlankChecker:
                 if not sign_place and p["decision"] == "blank" and (
                         str(p.get("box_from") or "").startswith("near_y") or on_header(p, words)):
                     p["decision"], p["check_why"] = "check", "position of the cell not found exactly"
+                # a sign place measured as a whole-row strip (its own cell was not found - e.g. the sign column is ONE
+                # merged cell over several equipment rows, signed once): the strip is not that cell -> check by hand
+                elif sign_place and p["decision"] == "blank" and p.get("bbox") and p["bbox"][2] - p["bbox"][0] >= 800:
+                    p["decision"], p["check_why"] = "check", "sign cell not found exactly (whole-row strip)"
                 # user rule: an empty GREY shaded cell is not a blank - checked on the pixels, the LLM is not steady
                 # on grey; sign boxes are never skipped for grey
                 own = str(p.get("column") or "") if p.get("kind") == "cell" else str(p.get("label") or "")
@@ -731,6 +735,116 @@ class BlankChecker:
         y0, y1 = band if band else (0, 1000)
         near = [x for x, a, b in vl if 380 <= x <= 620 and b >= y0 and a <= y1 and b - a > 20]
         return min(near, key=lambda x: abs(x - 500)) if near else 500
+
+    def grid_cell(self, row_text, col_text, words, lines, band=None, y_hint=None, row_box=None):
+        """Cell of a table from the page image only: the row by its printed label (OCR), the column by comparing the
+        OCR text inside each HEADER CELL (between two printed vertical lines) with the wanted header - so a header
+        phrase OCR chained across two columns ('Left over Quantity' + 'Destroyed By') cannot pick the wrong one.
+        -> ([x0, y0, x1, y1] in 0-1000, score 0-1) or (None, 0)."""
+        words_in = [(t, b) for t, b in words if not band or band[0] - 5 <= (b[1] + b[3]) / 2 <= band[1]]
+        want = _tok(col_text)                                   # one letter counts: 'Lot-A' vs 'Lot-B'
+        # row_box: the row already found by the caller (e.g. by its '(I=' formula marker)
+        row = row_box or (self.find(clean_row(row_text), words_in, y_hint) if clean_row(row_text) else None)
+        if not row or not want:
+            return None, 0
+        yc = (row[1] + row[3]) / 2
+        # printed vertical lines: segments at one x (a line broken by handwriting / a stamp) are one line
+        groups = []
+        for x, a, b in sorted(lines["v"]):
+            if groups and x - groups[-1][0] <= 4:
+                groups[-1][1].append((a, b))
+            else:
+                groups.append([x, [(a, b)]])
+
+        def crosses(spans, y, gap=12):
+            return any(a - gap <= y <= b + gap for a, b in spans)
+        xs = [x for x, spans in groups if crosses(spans, yc)]
+
+        def pick(reach):
+            """Best column whose cells between 'reach' above the row and the row hold the wanted header words."""
+            top = max(band[0] if band else 0, row[1] - reach)
+            best, second = (0, None), 0
+            for xa, xb in zip(xs, xs[1:]):
+                if xb - xa < 12:
+                    continue
+                got = [t for w, b in words_in if xa < (b[0] + b[2]) / 2 < xb and top <= (b[1] + b[3]) / 2 < row[1] - 2
+                       for t in _tok(w)]
+                if not got:
+                    continue
+                hit = sum(1 for t in want if any(difflib.SequenceMatcher(None, t, g).ratio() >= 0.8 for g in got))
+                extra = sum(1 for g in got if not any(difflib.SequenceMatcher(None, t, g).ratio() >= 0.8 for t in want))
+                score = hit / len(want) - 0.05 * min(extra, 6)
+                if score > best[0]:
+                    best, second = (score, (xa, xb)), best[0]
+                elif score > second:
+                    second = score
+            if best[1] is None or best[0] < 0.6 or best[0] - second < 0.15:  # not found / two columns look alike
+                return None
+            return best
+        # header rows just above this row; a tall table ('Lot-A | Lot-B' printed once at its top, rows far below):
+        # look up to the table top
+        best = pick(160) or pick(700)
+        if not best:
+            return None, 0
+        xa, xb = best[1]
+        xc, xl = (xa + xb) / 2, (row[0] + row[2]) / 2
+        # row lines through this column, and through the row label (rows run across the table); a tilted scan's
+        # line pieces are moved to their height at this column
+        slope = self.skew(lines["h"])
+        ys = sorted({y + slope * (xc - (a + b) / 2) for y, a, b in lines["h"]
+                     if a - 3 <= xc <= b + 3 or a - 3 <= xl <= b + 3})
+        t = max([y for y in ys if y < yc - 1], default=None)
+        b = min([y for y in ys if y > yc + 1], default=None)
+        if t is None or b is None or b - t > 80 or t < row[1] - 30 or b > row[3] + 30:
+            return None, 0
+        return [xa, t, xb, b], best[0]
+
+    def label_value(self, label, words, rgb, y_hint=None, reach=320):
+        """'Total Quantity of polybag destroyed (B+C) = 46' (a printed label, '=', a handwritten value - no table):
+        the box of the pen ink right after the label's '='. -> [x0, y0, x1, y1] in 0-1000, or None."""
+        if rgb is None:
+            return None
+        lab = self.find(clean_row(label), words, y_hint)
+        if not lab:
+            return None
+        yc, end, eq = (lab[1] + lab[3]) / 2, lab[2], False
+        for t, b in sorted(words, key=lambda w: w[1][0]):        # rest of the printed label on the same line
+            if b[0] >= end - 2 and b[0] - end <= 40 and abs((b[1] + b[3]) / 2 - yc) <= 8:
+                # the '=' that ends the label ('(B+C) =', '(B+C)='), never one inside a formula ('(F=E-D)')
+                end, eq = b[2], eq or t.strip().endswith("=")
+                if eq:
+                    break
+        if not eq:
+            return None                                          # not a 'label = value' line
+        h, w = rgb.shape[:2]
+        half = max(12, (lab[3] - lab[1]) * 1.2)                  # handwriting is taller than the print
+        y0, y1 = max(0, yc - half), min(1000, yc + half)
+        x0, x1 = end + 2, min(1000, end + reach)
+        px = [int(y0 * h / 1000), int(y1 * h / 1000), int(x0 * w / 1000), int(x1 * w / 1000)]
+        ink = pen_array(rgb[px[0]:px[1], px[2]:px[3]]) == 0
+        if not ink.any():
+            return None
+        cols = np.flatnonzero(ink.any(axis=0))
+        gap = int(40 * w / 1000)                                 # the value ends at a wide empty gap
+        last = cols[0]
+        for c in cols[1:]:
+            if c - last > gap:
+                break
+            last = c
+        rows = np.flatnonzero(ink[:, cols[0]:last + 1].any(axis=1))
+        to_x = lambda c: (px[2] + c) * 1000 / w
+        to_y = lambda r: (px[0] + r) * 1000 / h
+        return [float(max(0, to_x(cols[0]) - 6)), float(max(0, to_y(rows[0]) - 4)), float(min(1000, to_x(last) + 6)),
+                float(min(1000, to_y(rows[-1]) + 4))]                # plain floats: written to findings JSON
+
+    @staticmethod
+    def skew(hl):
+        """Tilt of the scan (dy per dx, 0-1000 units) from pieces of the same printed row line: two pieces far
+        apart at almost the same height. 0 when it cannot be measured."""
+        mids = [((a + b) / 2, y) for y, a, b in hl if b - a >= 20]
+        s = [(y2 - y1) / (x2 - x1) for i, (x1, y1) in enumerate(mids) for x2, y2 in mids[i + 1:]
+             if abs(x2 - x1) > 100 and abs(y2 - y1) < 8 and abs((y2 - y1) / (x2 - x1)) < 0.02]
+        return float(np.median(s)) if len(s) >= 5 else 0.0
 
     def locate(self, p, words, lines, band=None):
         """Cell of row x column, or the empty space right of a field label. Falls back to a strip at near_y.

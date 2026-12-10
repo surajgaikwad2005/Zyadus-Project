@@ -1,4 +1,4 @@
-"""P15 sequence - one focused look per BMR page (prompts/sequence_check.txt).
+"""P14 sequence - one focused look per BMR page (prompts/sequence_check.txt).
 Claude lists every timed activity in printed order (step, lot, date, start, end); Python checks the sequence across
 pages per lot (rules_check.sequence_events)."""
 import hashlib
@@ -20,7 +20,7 @@ class SequenceChecker:
     def check(self, rec):
         """-> list of events of this page (printed order), or None (no answer)."""
         page = rec["page_no"]
-        cache = self.reader.cache_dir / f"p15_{page:04d}.json"
+        cache = self.reader.cache_dir / f"p14_{page:04d}.json"
         old = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
         ans = old.get("answer") if old.get("key") == self.key else None
         if ans is None:

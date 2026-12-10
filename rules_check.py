@@ -79,8 +79,10 @@ def clean_sign(text):
 
 
 def number(text):
-    """First number in a text -> (value, decimals) or None."""
-    m = re.search(r"-?\d+(?:\.\d+)?", clean_sign(text).replace(",", ""))
+    """First number in a text -> (value, decimals) or None. Balance printouts put the last digit in brackets:
+    '36.804(4) g' = 36.8044."""
+    t = re.sub(r"(\d\.\d+)\((\d)\)", r"\1\2", clean_sign(text).replace(",", ""))
+    m = re.search(r"-?\d+(?:\.\d+)?", t)
     if not m:
         return None
     return float(m.group()), (len(m.group().split(".")[1]) if "." in m.group() else 0)
@@ -253,7 +255,7 @@ SIGN_COLUMN = re.compile(r"(?i)sign|\bby\b|initial|checked|verified|reviewed|app
                          r"issued|received|released|compiled|destroyed|witness")
 
 
-# ---------------------------------------------------------------- STRIKE MAP: is an item under a strike-off? (used by P2, P7, P8, P13, P14)
+# ---------------------------------------------------------------- STRIKE MAP: is an item under a strike-off? (used by P2, P7, P8, P12, P13)
 def _same_table(a, b):
     """Two table / section names refer to the same table ('4.3.4B DISPENSING OF COATING ...' ~ '4.3.4B ...')."""
     x, y = norm(a), norm(b)
@@ -343,7 +345,10 @@ def finding(rule, rec_or_page, what, error, evidence, item=None, location="", ve
     return {"rule_id": rule["id"], "rule": rule, "page": page, "finding": what, "error": error,
             "reason": reason or evidence or rule["rule"], "evidence": evidence,     # specific reason, not the rule text
             "bbox": fix_bbox((item or {}).get("bbox")), "location": location or (item or {}).get("label")
-            or (item or {}).get("field") or (item or {}).get("name") or "", "verify": verify}
+            or (item or {}).get("field") or (item or {}).get("name") or "", "verify": verify,
+            # where the box comes from: 'ocr+lines' = found on the page image (printed labels + table lines), exact;
+            # empty = the reader's own pixel guess (P7 draws only exact boxes - see report.drawn_box)
+            "box_from": (item or {}).get("box_from") or ""}
 
 
 def stage_of(rec, mem):
@@ -372,10 +377,59 @@ def keywords_found(mem, keywords, page_types=()):
 # ================================================================ page checks
 
 # ---------------------------------------------------------------- P1: batch number same on every page
+def with_lot(value, ref, lot_rx):
+    """The batch number followed only by a lot suffix ('ZE30006LOTA', 'ZE30006 (Lot-B)') -> same batch."""
+    v, r = re.sub(r"[^A-Z0-9]", "", str(value).upper()), re.sub(r"[^A-Z0-9]", "", str(ref).upper())
+    return bool(r) and v.startswith(r) and bool(re.fullmatch(lot_rx, v[len(r):]))
+
+
+PREV_BATCH = re.compile(r"(?i)\b(previous|prev\.?|last)\s*(batch|b\.?\s*no|lot)")
+LOOKALIKE = str.maketrans("OQDILSZBG", "001115286")        # OCR / handwriting look-alikes -> one form
+
+
+def _canon(value):
+    return re.sub(r"[^A-Z0-9]", "", str(value or "").upper()).translate(LOOKALIKE)
+
+
+def previous_codes(rec):
+    """Values written after a 'Previous Batch Number' / 'Last batch' label on this page (page reading + OCR), each
+    as one joined code ('Previous Batch Number | ZS 40032' -> 'ZS40032' in look-alike form)."""
+    found = set()
+    for text in ((rec.get("llm") or {}).get("page_text"), (rec.get("ocr") or {}).get("text")):
+        for line in str(text or "").splitlines():
+            m = PREV_BATCH.search(line)
+            if not m:
+                continue
+            rest = re.sub(r"(?i)^[\s:|.\-]*(number|num|no)\b[\s:|.\-]*", "", line[m.end():])   # rest of the label
+            rest = re.split(r"\s{3,}|\|", rest.strip())[0]                  # up to the next field of the line
+            raw = re.sub(r"[\s.\-_/:]", "", rest.replace("$", "S")).upper()
+            # only a value shaped like a batch number ('ZS40032'), never prose ('of campaign', 'completion on ...')
+            if re.fullmatch(r"[A-Z0-9]{5,14}", raw) and len(re.findall(r"\d", raw)) >= 3:
+                found.add(_canon(raw))
+    return found
+
+
+def previous_batch(rec, code):
+    """A code the reader gave as the page's batch no. that is really another batch's number: the value of the
+    page's 'Previous Batch Number' / 'Last batch' field (also when the issue stamp prints it again), or - when that
+    value could not be read - a code not printed on any other line of a page with such a label.
+    Another batch's number is never this page's batch number (user 2026-12-09)."""
+    want = _canon(code)
+    if not want:
+        return False
+    if want in previous_codes(rec):
+        return True
+    text = (rec.get("ocr") or {}).get("text") or ""
+    if not PREV_BATCH.search(text):
+        return False
+    return not any(want in _canon(line) for line in text.splitlines() if not PREV_BATCH.search(line))
+
+
 def batch_same(rec, mem, rule):                                                     # P1
     """The batch number of the PDF is stored once (memory) and looked for on every page: OCR of the top part
     (with or without a 'Batch No.' label), else the page form's batch no., else a focused Qwen look.
-    Not found -> 'Batch number mismatch': a different code shown, or no batch number at all."""
+    Not found -> 'Batch number mismatch' when a different code is shown, 'Batch number not present' when the page
+    has no batch number at all."""
     p1 = rec.get("p1") or {}
     ref = p1.get("ref")
     if not ref:
@@ -385,15 +439,20 @@ def batch_same(rec, mem, rule):                                                 
     if p1.get("found_by"):
         return []
     header = {"bbox": [0, 0, 1000, int((rule.get("params") or {}).get("header_height", 450))]}
-    other = next((v for v in (p1.get("qwen"), p1.get("form")) if v), None) or (p1.get("ocr_other") or [None])[0]
+    # a 'Previous Batch Number' value is another batch's number: never compared (OCR codes on such lines are already
+    # left out by the page reader)
+    other = next((v for v in [p1.get("qwen"), p1.get("form")] + list(p1.get("ocr_other") or [])
+                  if v and not previous_batch(rec, v)), None)
+    if other and with_lot(other, ref, (rule.get("params") or {}).get("lot_suffix", r"LOT[A-Z0-9]{1,2}")):
+        return []                                       # 'ZE30006 LOT A' / 'ZE30006 (Lot-B)' = this batch, lot A / B
     if other:
         return [finding(rule, rec["page_no"], f"Batch No. on the page: {other}", "Batch number mismatch",
                         f"Page shows batch {other}, expected {ref} (batch number of this BMR)",
                         header, location="Batch No.", verify=True)]
-    return [finding(rule, rec["page_no"], "Batch No. not found on the page", "Batch number mismatch",
+    return [finding(rule, rec["page_no"], "Batch No. not found on the page", "Batch number not present",
                     f"Batch number {ref} not written in the page header / top part"
                     + ("" if p1.get("has_header", True) else " (page has no header)"),
-                    header, location="Page header")]
+                    None, location="Page header")]           # nothing to point at: no box
 
 
 def batch_end(mem, rule):                                                           # P1
@@ -407,7 +466,7 @@ def is_certification(box, rule_s4):
     return any(norm(k) in norm(f"{box.get('section')} {box.get('label')}") for k in kws)
 
 
-# ---------------------------------------------------------------- P13: polybag signatures
+# ---------------------------------------------------------------- P12: polybag signatures
 POLYBAG = re.compile(r"(?i)poly\s*-?\s*bag")
 
 
@@ -422,7 +481,7 @@ def polybag_box(box, rec):
 
 
 def polybag_blanks(rec, mem, rule):
-    """P13 from the blank check: every empty place (cell / sign box) of a polybag table that no strike line / NA
+    """P12 from the blank check: every empty place (cell / sign box) of a polybag table that no strike line / NA
     covers -> one finding per table. A struck-off table gives nothing (same rules as P8 / P2)."""
     out, page_poly = [], form(rec).get("page_type") == "polybag_record"
     for p in (rec.get("p8") or {}).get("places") or []:
@@ -447,7 +506,7 @@ def polybag_blanks(rec, mem, rule):
     return out
 
 
-def polybag_signs(rec, mem, rule):                                                  # P13
+def polybag_signs(rec, mem, rule):                                                  # P12
     """ONLY sign + date: every USED polybag row is signed and dated (in the box or the row's date column).
     Struck-off / NA rows and completely empty rows are skipped (empty cells are P8).
     When the blank check ran, empty polybag places come from it (struck table -> nothing)."""
@@ -565,7 +624,7 @@ def sign_blanks(rec, mem, rule, s4=None, polybag=False):
         if s4 and is_certification({"section": p.get("table"), "label": label}, s4):
             continue                                                                # reported under S4
         if polybag and POLYBAG.search(f"{where} {label}"):
-            continue                                                                # reported under P13
+            continue                                                                # reported under P12
         mem.mark(rule["id"])
         if p.get("decision") not in ("blank", "check"):
             continue                                                                # filled / struck / NA
@@ -626,7 +685,7 @@ def signatures(rec, mem, rule, s4=None, polybag=False):                         
         if s4 and is_certification(box, s4):
             continue                                                                # reported under S4
         if polybag and polybag_box(box, rec):
-            continue                                                                # reported under P13
+            continue                                                                # reported under P12
         mem.mark(rule["id"])
         if box.get("struck_off") or in_struck_table(rec, box):
             continue                                                                # NA / struck off: not applicable
@@ -706,9 +765,9 @@ def _xy(d):
 
 
 def _bmr_id(rec):
-    """(is_bmr_page, bmr_no, header_xy, footer_xy) - header title block decides a BMR page (P16 reading first,
-    the completion reading if P16 did not run). None values = not read."""
-    for src in (rec.get("p16"), rec.get("p3")):
+    """(is_bmr_page, bmr_no, header_xy, footer_xy) - header title block decides a BMR page (P15 reading first,
+    the completion reading if P15 did not run). None values = not read."""
+    for src in (rec.get("p15"), rec.get("p3")):
         if isinstance(src, dict) and "is_bmr_page" in src:
             no = re.sub(r"\s+", "", str(src.get("bmr_no") or "")).upper()
             return bool(src.get("is_bmr_page")), no, _xy(src.get("header_page")), _xy(src.get("footer_page"))
@@ -819,8 +878,8 @@ BMR_HEADER = re.compile(r"(?i)batch\s*manu.{0,8}?ring\s*record")     # OCR slips
 def is_bmr_page(rec):
     """BMR main page: 'BATCH MANUFACTURING RECORD' printed in the page header (top lines), not as part of an
     attachment title such as 'Formats Reconciliation Sheet for Batch Manufacturing Record'.
-    The focused header reading (P16, rec['p16']) decides when it ran."""
-    h = rec.get("p16")
+    The focused header reading (P15, rec['p15']) decides when it ran."""
+    h = rec.get("p15")
     if isinstance(h, dict) and isinstance(h.get("is_bmr_page"), bool):
         return h["is_bmr_page"]
     top ="\n".join(str(rec["ocr"].get("text") or "").splitlines()[:12])
@@ -933,6 +992,20 @@ def name_matches(written, rows):
                 or t == initials or (len(t) >= 4 and t in "".join(words)):
             out.append(i)
     return out
+
+
+def unknown_name(written, rows, min_letters=5):
+    """True when the box has a CLEAR written name (min_letters+ letters, one word or more) that fits nobody in the
+    logs: no name / initials match and no log name word starting with its first 3 letters ('Suraj' vs Rohit,
+    Kamal Sharma ...). Short or unreadable marks ('D', 'Roh', 'Nitm', 'ILLEGIBLE') -> False (not judged)."""
+    t = re.sub(r"[^a-z]", "", str(written or "").lower())
+    if len(t) < min_letters or t in ("illegible", "unreadable", "signature", "signed") or re.search(r"[\d/\[]", str(written)):
+        return False                                    # short / unreadable / mixed with digits ('1Bnwln', 'MU/JAS')
+    if name_matches(written, rows):
+        return False
+    first = re.findall(r"[a-z]+", str(written).lower())[0][:3]
+    words = {w for r in rows for w in re.findall(r"[a-z]+", str(r.get("name") or "").lower()) if len(w) > 1}
+    return bool(words) and not any(w.startswith(first) for w in words)
 
 
 def identify_by_name(box, rows, activity):
@@ -1069,6 +1142,33 @@ def signature_log(rec, mem, rule):                                              
         status, want, logs_txt, extra = res
         where = f"'{box.get('label')}' ({box.get('section') or box.get('row') or 'this page'})"
         keys = {"merge_key": (want, box.get("label")), "row_label": box.get("row")}
+        # written name: the box passed on department / date, but a CLEAR name is written in it (>= name_check_letters
+        # letters, e.g. 'Suraj') that fits nobody in any signature log -> check by hand (short marks 'D' / 'Roh' skipped)
+        params = rule.get("params") or {}
+        if status == "ok" and params.get("name_check_as", "off") != "off" and \
+                unknown_name(box.get("name"), log_rows(m.get("all") or m["log"]),
+                                           int(params.get("name_check_letters", 5))):
+            what = f"{where}: name '{box.get('name')}' not in the signature log"
+            if params.get("name_check_as", "error") == "error":          # rules JSON: error | check
+                out.append({**finding(rule, rec, what, "Signer not in signature log",
+                                      f"Name '{box.get('name')}' written in the box is not in the signature log.", box),
+                            **keys})
+            else:
+                mem.dropped.append({**finding(rule, rec, what, "Check by hand",
+                                              f"Name '{box.get('name')}' written in the box is not in the signature "
+                                              f"log. Check by hand.", box),
+                                    "verified": "written name not found in any signature log - check by hand"})
+        # optional signature match ([run] signature_match, signature_match.py): the box passed on department / date,
+        # but its signature looks like NONE of the registered people of that department -> check by hand only
+        sm = (rec.get("p5_sign") or {}).get(m["index"])
+        low = float((rule.get("params") or {}).get("sign_match_min", 0.75))
+        if status == "ok" and sm and sm.get("score", 1) < low:
+            mem.dropped.append({**finding(rule, rec, f"{where}: signature does not match the signature log",
+                                          "Check by hand",
+                                          f"Signature does not look like any registered {want} person in the "
+                                          f"{logs_txt} (closest: {sm.get('name')}, {sm.get('score'):.2f}). Check by hand.",
+                                          box),
+                                "verified": f"signature match {sm.get('score'):.2f} < {low:.2f} - check by hand"})
         if status == "none":
             out.append({**finding(rule, rec, f"{where}: no {want} person in the signature log", "Not in signature log",
                                   f"No {want} person is in the {logs_txt}.", box), **keys})
@@ -1200,11 +1300,27 @@ def time_result(value, r_unit):
 
 
 # ---------------------------------------------------------------- P6: parameters within limit
+FOOT_MARK = "*×✱✳※#†"
+
+
+def footnoted(rec, value):
+    """The value carries a footnote mark ('*180.0', '×180.0') AND the page has a written note starting with a mark
+    ('* By mistake weight of 20 tablets written') -> the writer explained the value on the page."""
+    if not re.match(rf"\s*[{re.escape(FOOT_MARK)}]", str(value or "")):
+        return False
+    f = form(rec)
+    notes = [str(f.get("page_text") or "")] + [str(c.get("seen") or "") for c in items(rec, "corrections")]
+    return any(re.search(rf"(?m)^\W{{0,3}}[{re.escape(FOOT_MARK)}]\s*[A-Za-z]{{2,}}.*[A-Za-z]{{3,}}", n) for n in notes)
+
+
 def _limit_findings(rec, mem, rule, readings, error):
     out = []
     tol = float((rule.get("params") or {}).get("target_tolerance_pct", 2.0))
     for r in readings:
-        value = same_time_unit(r.get("value"), r.get("limit"))     # '300 Seconds' vs '03 - 11 Minutes' -> 5 min
+        raw = str(r.get("value") or "")
+        if r.get("unit") and not re.search(r"[A-Za-z]", raw):      # '600' + unit 'seconds' -> '600 seconds'
+            raw = f"{raw} {r.get('unit')}"
+        value = same_time_unit(raw, r.get("limit"))                # '300 Seconds' vs '03 - 11 Minutes' -> 5 min
         ok = within_limit(r.get("limit"), value, tol)
         if ok is None:
             continue
@@ -1214,6 +1330,21 @@ def _limit_findings(rec, mem, rule, readings, error):
             mem.dropped.append({**finding(rule, rec, f"{r.get('name')}: {r.get('value')}", "Check by hand",
                                           f"Limit '{r.get('limit')}' is negative; the minus sign was probably not read", r),
                                 "verified": "minus sign probably missed by the reader - check by hand"})
+            continue
+        if not ok and footnoted(rec, r.get("value")):     # '*180.0' + page note '* By mistake weight of 20 tablets
+            mem.dropped.append({**finding(rule, rec, f"{r.get('name')}: {r.get('value')}", "Check by hand",  # written'
+                                          "Value marked with a footnote the writer explained on the page", r),
+                                "verified": "explained by the writer's own footnote on the page"})
+            continue
+        target = re.fullmatch(r"(?i)\s*(?:T\s*[:=]\s*)?(\d+(?:\.\d+)?)\s*[a-z%°. ]*", str(r.get("limit") or ""))
+        vn = number(value)
+        if not ok and target and vn and any(                # one target ('15 minutes') and the value is EXACTLY that
+                abs(float(t[:i] + d + t[i + 1:]) - vn[0]) < 1e-9          # target with one digit changed (600 s =
+                for t in [target.group(1)] for i, ch in enumerate(t) if ch.isdigit()  # 10 min vs '15'): the
+                for d in "0123456789" if d != ch):                       # handwritten target was misread
+            mem.dropped.append({**finding(rule, rec, f"{r.get('name')}: {r.get('value')}", "Check by hand",
+                                          f"Value equals the limit '{r.get('limit')}' with one digit changed", r),
+                                "verified": "the handwritten limit was probably misread - check by hand"})
             continue
         if not ok:
             unit = str(r.get("unit") or "").strip()
@@ -1334,13 +1465,17 @@ def readable(expr):
     return re.sub(r"\s*([+\-*/])\s*", lambda m: f" {'x' if m.group(1) == '*' else m.group(1)} ", e).strip()
 
 
+NO_VALUE = re.compile(r"(?i)^\s*(NA|N/A|N\.A\.?|EMPTY|nil|-+|blank|not recorded|struck.*)?\s*$")   # input with no value
+
+
 def calculations(rec, mem, rule):                                                   # P7
     """Qwen only reads (formula, what each symbol means + its value, written result); Python puts the values into the
     formula and computes. Not judged when any symbol has no value."""
     global CLOCK_TOL_MIN, MISREAD_MIN_DIGITS
     CLOCK_TOL_MIN = float((rule.get("params") or {}).get("clock_tolerance_min", 0))
     MISREAD_MIN_DIGITS = int((rule.get("params") or {}).get("misread_min_digits", 3))
-    out, pending = [], []
+    guess_off = float((rule.get("params") or {}).get("guessed_formula_max_off", 0.2))
+    out, pending, evaluated = [], [], []
     variables = page_variables(rec)
     for c in items(rec, "calculations"):
         if c.get("formula_printed") is False and not re.search(r"(?i)[a-z]", str(c.get("formula") or "").split("=")[-1]):
@@ -1359,8 +1494,11 @@ def calculations(rec, mem, rule):                                               
                 for i in orig_inputs):
             continue                                    # every input NA / struck / 0 but a value is written: the
                                                         # reader missed the part that was used (e.g. block A total)
+        if any(number(i.get("value")) is None and NO_VALUE.match(str(i.get("value") or "")) for i in orig_inputs):
+            continue                                    # an input not recorded here (NA / EMPTY, e.g. warmed-tablet
+                                                        # average A taken from another page): not judged, never as 0
         num_of = lambda v: (number(v) or (None,))[0]                                    # '136.92 Kg' -> 136.92
-        old_nums = {num_of(x.get("old_value")) for x in rec.get("p14") or [] if isinstance(x, dict)} - {None, 0}
+        old_nums = {num_of(x.get("old_value")) for x in rec.get("p13") or [] if isinstance(x, dict)} - {None, 0}
         corrected = [i for i in orig_inputs if num_of(i.get("value")) in old_nums]
         clock = re.compile(r"(?<![\d.])\d{1,2}\s*:\s*\d{2}(?![\d.])")        # 01:05 - never a decimal like 136.92
         res_clock = clock.search(str(c.get("written_result") or ""))
@@ -1379,7 +1517,9 @@ def calculations(rec, mem, rule):                                               
             continue                          # unknown symbol / no single written result (e.g. "60 + 190")
         mem.mark(rule["id"])
         result, decimals = written
-        if result_ok(value, result, decimals, r_unit):        # rounding / clock times to the minute are fine
+        ok = result_ok(value, result, decimals, r_unit)
+        evaluated.append((re.sub(r"\s", "", str(formula)), names, result, ok))
+        if ok:                                          # rounding / clock times to the minute are fine
             continue
         name = c.get("result_name") or c.get("label") or "Calculation"
         misread = misread_explains(expr, result, decimals) or rowref_explains(expr, orig_inputs, result, decimals)
@@ -1396,21 +1536,35 @@ def calculations(rec, mem, rule):                                               
                                            f"{c.get('written_result')} is written")
         f["p7"] = {"formula": formula, "inputs": c.get("inputs") or [], "printed": c.get("formula_printed") is not False,
                    "result_name": c.get("result_name"), "variables": own}
+        twin_key = (re.sub(r"\s", "", str(formula)), names, result)
         # written result inside its printed limit but the computed one far off (>20 %): an input was misread
         if c.get("limit") and within_limit(c.get("limit"), c.get("written_result")) and result and                 abs(value - result) / abs(result) > 0.2:
             mem.dropped.append({**f, "error": "Check by hand",
                                 "verified": f"written {c.get('written_result')} is within its limit {c.get('limit')}; "
                                             f"computed {value:.2f} is far off - an input value was probably misread"})
             continue
+        # no formula printed and the reader guessed a scale (x / ÷, e.g. 'x 150', 'x 1000') that is far off: the guess
+        # is wrong, not the writer. Plain sums / differences (a Total row) are still checked.
+        if c.get("formula_printed") is False and re.search(r"[*/×÷]|\bx\b", str(formula).split("=")[-1]) and \
+                result and abs(value - result) / abs(result) > guess_off:
+            mem.dropped.append({**f, "error": "Check by hand",
+                                "verified": f"no formula printed; the guessed formula gives {value:.2f}, far from "
+                                            f"the written {c.get('written_result')}"})
+            continue
         f["merge_key"] = (str(c.get("written_result")), tuple(sorted(str(i.get("value")) for i in c.get("inputs") or []
                                                                    if isinstance(i, dict))))
         diff = abs(result - value)
-        explained = [n for n in re.findall(r"\d+(?:\.\d+)?", str(c.get("remark") or ""))
+        remark = str(c.get("remark") or "").strip()
+        # a footnote ('* 14 polybags transfer to next stage') belongs to the value carrying that mark ('60 * ≠ 46'),
+        # not to every calculation on the page: it explains this result only when the result has the same mark
+        if remark and remark[0] in FOOT_MARK and remark[0] not in str(c.get("written_result") or ""):
+            remark = ""
+        explained = [n for n in re.findall(r"\d+(?:\.\d+)?", remark)
                      if abs(float(n) - diff) <= 10 ** -max(decimals, 0) + 1e-9]
         if explained:                                   # the row's Remark gives the missing amount (e.g. 62 pouches
             continue                                    # used elsewhere): explained on the page -> no error
-        if corrected:                                   # an input is the OLD value of a correction (P14): the reader
-            mem.dropped.append({**f, "error": "Check by hand",   # used the struck value - the correction is P14's
+        if corrected:                                   # an input is the OLD value of a correction (P13): the reader
+            mem.dropped.append({**f, "error": "Check by hand",   # used the struck value - the correction is P13's
                                 "verified": f"input {corrected[0].get('value')} was corrected on the page - "
                                             f"the new value was probably not used"})
             continue
@@ -1418,7 +1572,24 @@ def calculations(rec, mem, rule):                                               
         if misread or fixes:                            # one digit read differently makes it correct -> handwriting
             pending.append((f, misread, fixes))
             continue
+        f["_twin"] = twin_key
         out.append(f)
+    # twin column: another calculation on the page with the SAME formula and the SAME written result is correct and
+    # differs in only ONE input (B = 13.0 vs 12.0, both C = 27.5) -> that input was misread here: check by hand
+    def twin(key):
+        fm, nm, res = key
+        return any(ok and f2 == fm and abs(r2 - res) < 1e-9 and nm2.keys() == nm.keys()
+                   and sum(nm2[k] != nm[k] for k in nm) == 1 for f2, nm2, r2, ok in evaluated)
+    kept = []
+    for f in out:
+        key = f.pop("_twin", None)
+        if key and twin(key):
+            mem.dropped.append({**f, "error": "Check by hand",
+                                "verified": "a twin column with the same formula and result is correct - one input "
+                                            "was probably misread"})
+        else:
+            kept.append(f)
+    out = kept
     # page cross-check: the SAME one-digit change fixes 2+ calculations (e.g. gross 37.68 -> 38.68 fixes the row
     # net AND the column total; batch size 168 -> 148 fixes both yields) -> the reader misread it: no finding
     count = {}
@@ -1468,7 +1639,7 @@ def no_blanks(rec, mem, rule, p2=None, polybag=False):                          
         for c in rec["ocr"].get("blank_cells") or []:
             label = " / ".join(x for x in (c.get("col_label"), c.get("row_label")) if x) or "table cell"
             if SIGN_FIELD.search(label) or "complet" in label.lower() or (polybag and POLYBAG.search(label)):
-                continue                                        # signature / completion / polybag: P2, P3, P13
+                continue                                        # signature / completion / polybag: P2, P3, P12
             out.append({**finding(rule, rec, f"Blank cell: {label}", "Blank",
                                   "Blank - not filled and not struck off (NA / sign / date)",
                                   {"bbox": c["bbox"], "label": label}, verify=True), "mark": "strike"})
@@ -1511,7 +1682,7 @@ def no_blanks(rec, mem, rule, p2=None, polybag=False):                          
         if "complet" in field.lower() or SIGN_FIELD.search(field):
             continue                                                    # completion date: P3, sign / date boxes: P2
         if polybag and is_polybag(b, "field"):
-            continue                                                    # reported under P13
+            continue                                                    # reported under P12
         f = finding(rule, rec, f"Blank: {field}", "Blank",
                     f"Blank - '{field}' not filled and not struck off (NA / sign / date)", b, verify=True)
         f.update(mark="strike", section=b.get("table") or b.get("section") or "",
@@ -1522,7 +1693,7 @@ def no_blanks(rec, mem, rule, p2=None, polybag=False):                          
 
 def blank_check_findings(rec, mem, rule, polybag=False):
     """P8 from blank_check.py: places already decided there (filled / struck / blank / check). Sign / date boxes,
-    completion dates and polybag rows are left to P2, P3 and P13."""
+    completion dates and polybag rows are left to P2, P3 and P12."""
     out = []
     for p in (rec.get("p8") or {}).get("places") or []:
         if p.get("decision") not in ("blank", "check"):
@@ -1537,7 +1708,7 @@ def blank_check_findings(rec, mem, rule, polybag=False):
         if p.get("kind") == "cell" and not str(p.get("row") or "").strip() and p.get("row_no"):
             parts.insert(1 if str(p.get("label") or "").strip() else 0, f"row {p['row_no']}")
         name = " / ".join(parts) or "field"
-        # sign / date box (P2), completion date (P3), polybag (P13): judged by the CELL's own column (a table cell)
+        # sign / date box (P2), completion date (P3), polybag (P12): judged by the CELL's own column (a table cell)
         # or the field label - a 'Limit' cell in the 'Done By' row is still a P8 blank
         own = str(p.get("column") or "") if p.get("kind") == "cell" else name
         if p.get("kind") == "sign" or SIGN_FIELD.search(own) or "complet" in own.lower() or \
@@ -1931,8 +2102,8 @@ def _fill_from_llm(p, lp):
                        for a in lp["alarms"] if isinstance(a, dict) and _llm_dt(a.get("time"))]
 
 
-# ---------------------------------------------------------------- P12: QMS number
-def qms_number(rec, mem, rule):                                                     # P12
+# ---------------------------------------------------------------- QMS number (rule removed 2026-11-30, not used)
+def qms_number(rec, mem, rule):                                                     # (not used)
     q = form(rec).get("qms") or {}
     events = [e for e in (q.get("events") or []) if isinstance(e, dict) and str(e.get("text") or "").strip()
               and not re.fullmatch(r"(?i)\s*(n\.?\s*/?\s*a\.?|nil|none|-+)\s*", str(e.get("text")))]
@@ -1950,7 +2121,7 @@ def qms_number(rec, mem, rule):                                                 
                     f"is recorded", box, location="event / GMP tracker", verify=True)]
 
 
-# ---------------------------------------------------------------- P14: overwriting / GDP corrections
+# ---------------------------------------------------------------- P13: overwriting / GDP corrections
 def _correction_findings(rec, mem, rule, issues, error):
     out = []
     for c in items(rec, "corrections"):
@@ -1962,7 +2133,7 @@ def _correction_findings(rec, mem, rule, issues, error):
 
 
 def has_handwriting(rec):
-    """Page with handwritten entries (P14 looks only there): values, signed boxes, dates, results, log rows.
+    """Page with handwritten entries (P13 looks only there): values, signed boxes, dates, results, log rows.
     Equipment printouts and printed-only pages are skipped."""
     f = form(rec)
     if not f or f.get("page_type") == "equipment_printout":
@@ -1977,10 +2148,10 @@ def has_handwriting(rec):
                 or f.get("review", {}).get("qa_review_signed"))
 
 
-def gdp_corrections(rec, mem, rule):                                                # P14
-    """Corrections from the focused correction check (main.py -> rec['p14']); typos from the page read."""
+def gdp_corrections(rec, mem, rule):                                                # P13
+    """Corrections from the focused correction check (main.py -> rec['p13']); typos from the page read."""
     out = []
-    found = rec.get("p14")
+    found = rec.get("p13")
     signed_ok = (rule.get("params") or {}).get("signed_correction_ok", True)
     signed_vals = set()                                             # digits of signed corrections (skip below too)
     if found is not None:
@@ -2039,11 +2210,11 @@ def gdp_corrections(rec, mem, rule):                                            
                         c, verify=True)
             if norm(f["finding"]) not in seen:
                 out.append(f)
-    # (no 'typo' findings: P14 = overwriting / correction method only; a guessed typo is a reading question)
+    # (no 'typo' findings: P13 = overwriting / correction method only; a guessed typo is a reading question)
     return out
 
 
-# ---------------------------------------------------------------- S1 / S9: extra rules (not P1-P16)
+# ---------------------------------------------------------------- S1 / S9: extra rules (not P1-P15)
 def legible(rec, mem, rule):                                                        # S1
     out = _correction_findings(rec, mem, rule, ("illegible",), "Illegible entry")
     for r in items(rec, "readings"):
@@ -2057,7 +2228,7 @@ def units(rec, mem, rule):                                                      
     return _correction_findings(rec, mem, rule, ("wrong_unit",), "Wrong unit / figures")
 
 
-# ---------------------------------------------------------------- P15: sequence of activities (page part + end part)
+# ---------------------------------------------------------------- P14: sequence of activities (page part + end part)
 def end_before_start(start, end, overnight_hours=12):
     """End clock time before start, unless it is an overnight run of at most overnight_hours."""
     a, b = minutes(start), minutes(end)
@@ -2090,7 +2261,7 @@ def _step_box(s):
     return s
 
 
-def sequence(rec, mem, rule):                                                       # P15
+def sequence(rec, mem, rule):                                                       # P14
     """Page by page. 1) end not before start on each step; 2) process steps in BMR order are not earlier than the
     latest previous step (day, or same day beyond the tolerance). A date far from the batch dates is a misread:
     not used, not remembered, listed for checking by hand."""
@@ -2107,7 +2278,7 @@ def sequence(rec, mem, rule):                                                   
             if end_before_start(s.get("start"), s.get("end"), night):
                 out.append(finding(rule, rec, f"{name}: start {s.get('start')}, end {s.get('end')}", "End before start",
                                    f"End time {s.get('end')} is before start time {s.get('start')}", _step_box(s), verify=True)
-                           | {"p15": {"kind": "end", "night": night}})
+                           | {"p14": {"kind": "end", "night": night}})
         d = parse_date(s.get("date"))
         if not d or form(rec).get("page_type") not in ("bmr_step", "dispensing") or not is_bmr_page(rec):
             continue                                    # order only on BMR process pages (attachments are not in order)
@@ -2125,7 +2296,7 @@ def sequence(rec, mem, rule):                                                   
             out.append(finding(rule, rec, f"{name} on {d:%d/%m/%y}", "Out of sequence",
                                f"Before the batch commencement date {mem.commencement[0]:%d/%m/%y} "
                                f"(page {mem.commencement[1]})", _step_box(s), verify=True)
-                       | {"p15": {"kind": "order", "prev": datetime.combine(mem.commencement[0], datetime.min.time()).isoformat(),
+                       | {"p14": {"kind": "order", "prev": datetime.combine(mem.commencement[0], datetime.min.time()).isoformat(),
                                   "prev_time": False, "tol": tol}})
         elif (prev_step := mem.lot_steps.get((rec["page_no"], lot_of(s, name)))):   # same page AND same lot only:
             mem.mark(rule["id"])                                        # Lot-A and Lot-B are separate runs
@@ -2133,13 +2304,20 @@ def sequence(rec, mem, rule):                                                   
             same_step = norm(prev_name)[:12] == norm(name)[:12]           # same step in another column: parallel part
             night_shift = (a is not None and prev_time and prev.date() == when.date()
                            and prev.hour >= 18 and when.hour < 6)        # 22:00 then 00:14 = after midnight
-            if not same_step and not night_shift and out_of_sequence(when, a is not None, prev, prev_time, tol):
+            # the earlier step has only a date (no time) one digit away from this date (09/04 vs 08/04): a misread
+            # handwritten digit, not a sure sequence error -> check by hand
+            one_digit = not prev_time and sum(x != y for x, y in zip(f"{prev:%d%m%y}", f"{d:%d%m%y}")) == 1
+            if not same_step and not night_shift and one_digit and out_of_sequence(when, a is not None, prev, prev_time, tol):
+                mem.dropped.append({**finding(rule, rec, f"{name} on {d:%d/%m/%y}", "Check by hand",
+                                              f"'{prev_name}' date {prev:%d/%m/%y} is one digit away", _step_box(s)),
+                                    "verified": "the earlier date was probably misread by one digit - check by hand"})
+            elif not same_step and not night_shift and out_of_sequence(when, a is not None, prev, prev_time, tol):
                 shown = f"{when:%d/%m/%y %H:%M}" if a is not None else f"{d:%d/%m/%y}"
                 was = f"{prev:%d/%m/%y %H:%M}" if prev_time else f"{prev:%d/%m/%y}"
                 out.append(finding(rule, rec, f"{name} on {shown}", "Out of sequence",
                                    f"Earlier than '{prev_name}' on {was} (page {prev_page}), which comes before it in "
                                    f"the BMR", _step_box(s), verify=True)
-                           | {"p15": {"kind": "order", "prev": prev.isoformat(), "prev_time": prev_time, "tol": tol}})
+                           | {"p14": {"kind": "order", "prev": prev.isoformat(), "prev_time": prev_time, "tol": tol}})
         mem.step_dates.append(d)
         mem.step_seq.append((rec["page_no"], d, name, _step_box(s)))
         mem.page_dates.setdefault(rec["page_no"], set()).update(
@@ -2153,7 +2331,7 @@ def sequence(rec, mem, rule):                                                   
 
 
 def sequence_events(rec, mem, rule):
-    """P15 from the focused reading: per lot, in BMR order across pages -
+    """P14 from the focused reading: per lot, in BMR order across pages -
     1) end not before start; 2) a step does not START before the previous step of the same lot STARTED (start
     order: parallel steps such as binder preparation during dry mixing are fine). Slack: step_overlap_min.
     A step for the whole batch (lot "") is compared with every lot."""
@@ -2205,7 +2383,7 @@ def _digit_slip_date(a, b):
                                or {diff[0][0], diff[0][1]} == {"2", "3"})
 
 
-def sequence_end(mem, rule):                                                        # P15 (after the last page)
+def sequence_end(mem, rule):                                                        # P14 (after the last page)
     """Dates across BMR process pages must run in order (08 -> 09 -> 10 ...). The longest run of page dates in order
     is kept; ONLY the pages that do not fit it are flagged (e.g. one page dated 12/04 among pages dated 09-10/04) -
     not every later page."""
@@ -2249,11 +2427,11 @@ def sequence_end(mem, rule):                                                    
             continue
         out.append(finding(rule, p, f"{name} on {d:%d/%m/%y}", "Out of sequence",
                            f"Dated {d:%d/%m/%y}, but the BMR pages before and after it are dated {span}", step,
-                           verify=True) | {"p15": {"kind": "page", "around": span}})
+                           verify=True) | {"p14": {"kind": "page", "around": span}})
     return out
 
 
-# ---------------------------------------------------------------- S4 - S10: extra rules (not P1-P16)
+# ---------------------------------------------------------------- S4 - S10: extra rules (not P1-P15)
 def area_certification(rec, mem, rule):                                             # S4
     out = []
     for box in items(rec, "sign_boxes"):
@@ -2630,7 +2808,7 @@ def _contains_id(text, equipment):
     return m.size >= len(eq) - 3
 
 
-# ---------------------------------------------------------------- S8: extra rule (not P1-P16)
+# ---------------------------------------------------------------- S8: extra rule (not P1-P15)
 def cleaning_checklist(mem, rule):                                                  # S8
     return _present(mem, rule, "cleaning_checklist", "Cleaning checklist not found",
                     "No equipment cleaning checklist / cleaned status label page")
@@ -2647,13 +2825,13 @@ def _present(mem, rule, page_type, error, evidence):
     return [finding(rule, None, error, error, evidence)]
 
 
-# ---------------------------------------------------------------- P16: all pages present (page numbers)
-def page_labels_collect(rec, mem, rule):                                             # P16 (page part: memory)
+# ---------------------------------------------------------------- P15: all pages present (page numbers)
+def page_labels_collect(rec, mem, rule):                                             # P15 (page part: memory)
     """'Page X of Y' of this PDF page, two kinds:
     - document label in the header (BMR 'Page 5 of 16', annexure 'Page 2 of 3'): series = (document no., Y);
       readings: page form (Claude), header OCR, header Qwen look -> agreeing readings win
     - print-job label in the footer ('PRINTED BY ... Page 22 of 77'): series = ('print', Y)."""
-    h16 = rec.get("p16")
+    h16 = rec.get("p15")
     if isinstance(h16, dict):                          # focused header / footer reading: BMR pages only
         if h16.get("is_bmr_page") is False:
             return []                                   # annexure / form / printout: not counted
@@ -2670,7 +2848,7 @@ def page_labels_collect(rec, mem, rule):                                        
     # fallback (no focused read): BMR pages only = BMR title block in the header; annexures / printouts not counted
     head_txt = f"{f.get('title') or ''} {((rec.get('ocr') or {}).get('text') or '')[:600]}"
     if not re.search((rule.get("params") or {}).get("bmr_header", r"BATCH\s+MANUFACTURING\s+RECORD"), head_txt, re.I):
-        if rec.get("p16_failed"):                       # header not read: may be a BMR page -> a gap is not sure
+        if rec.get("p15_failed"):                       # header not read: may be a BMR page -> a gap is not sure
             mem.unlabeled.append(rec["page_no"])
         return []
     reads = []
@@ -2746,7 +2924,7 @@ def bmr_pages_end(mem, rule):
     return out
 
 
-def all_pages(mem, rule):                                                           # P16
+def all_pages(mem, rule):                                                           # P15
     """After the last page (whole PDF only): every series 'Page X of Y' must have pages 1..Y, each once.
     A missing page whose place in the PDF holds a page with an unreadable label -> check by hand, not an error."""
     if mem.partial:

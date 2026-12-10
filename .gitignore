@@ -3,7 +3,9 @@
 
 # company data (confidential) and results
 input/
-output/
+output/*
+# cached model answers per PDF (JSON, ~15 MB) ARE pushed - they contain text read from the BMR pages
+!output/cache/
 debug.log
 
 # python
@@ -28,3 +30,21 @@ BMR REVITALIZATION/
 
 # personal editor settings
 .vscode/
+
+# undo backups made during development (kept on the PC only)
+backup_before_*/
+*_before_*.py
+*_before_*.ini
+rules/*_before_*.json
+
+# runtime log (the severity edit page was removed; severity now comes from rules/severity.yaml)
+rules/severity_log.json
+
+# business / client documents and generated reports
+*.docx
+*.xlsx
+*.pdf
+
+# signature model weights (large; download separately - see config.ini signature_model)
+models/
+*.pth
