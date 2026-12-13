@@ -409,9 +409,9 @@ function renderList() {
     b.appendChild(el("div", "f-page", f.page));
     const rl = el("div");
     const tag = el("span", "tag", f.rule);
-    tag.dataset.tip = ruleTip(f.rule);                                       // hover: what the rule checks
+    tag.dataset.tip = ruleTip(f.rule);
     rl.appendChild(tag);
-    if (sevKey(f.severity)) {                                   // quiet line like the rule cards: dot + severity
+    if (sevKey(f.severity)) {
       const sv = el("div", "f-sev");
       sv.appendChild(el("span", "dot " + sevKey(f.severity)));
       sv.appendChild(document.createTextNode(f.severity));
@@ -420,16 +420,24 @@ function renderList() {
     b.appendChild(rl);
     const tx = el("div");
     tx.appendChild(el("div", "f-err", f.error));
-    tx.appendChild(el("div", "f-why", f.reason));
-    if (f.finding) {
-      const fd = el("div", "f-found");
-      fd.appendChild(el("b", "", "Read on page: "));
-      fd.appendChild(document.createTextNode(f.finding));
-      tx.appendChild(fd);
+    // Option A: structured label rows
+    if (f.reason) {
+      const row = el("div", "f-detail-row");
+      row.appendChild(el("span", "f-detail-label", "Reason:"));
+      row.appendChild(el("span", "f-detail-val", f.reason));
+      tx.appendChild(row);
     }
-    if (f.rule_text || f.source) {                            // what the finding was checked against
-      tx.appendChild(el("div", "f-sop", "Checked against: " + [f.rule + " " + (f.rule_text || ""), f.source]
-        .filter(x => x && x.trim()).join(" · ")));
+    if (f.finding) {
+      const row = el("div", "f-detail-row");
+      row.appendChild(el("span", "f-detail-label", "Found:"));
+      row.appendChild(el("span", "f-detail-val", f.finding));
+      tx.appendChild(row);
+    }
+    if (f.source) {
+      const row = el("div", "f-detail-row");
+      row.appendChild(el("span", "f-detail-label", "SOP:"));
+      row.appendChild(el("span", "f-detail-val", f.source));
+      tx.appendChild(row);
     }
     const meta = el("div", "f-meta");
     if (st === "confirmed") meta.appendChild(el("span", "badge-conf", "Confirmed"));
@@ -467,15 +475,13 @@ function renderCleared() {
   });
 }
 
+let pendingScrollId = null;
 function selectFinding(f) {
   selId = f.id;
   renderList();
+  pendingScrollId = f.bbox ? f.id : null;   // pagerendered will scroll once the canvas is ready
   openPage(f.first_page || 1);
   drawAllBoxes();
-  if (f.bbox) setTimeout(() => {                    // bring the box into view once the page is there
-    const bx = document.querySelector(`.err-box[data-id="${f.id}"]`);
-    if (bx) bx.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-  }, 350);
 }
 
 // ---------- clear / confirm / undo (saved on the server: decisions.json) ----------
@@ -588,6 +594,16 @@ function setupViewer() {
   bus.on("pagerendered", e => {                                            // drawing failed: browser viewer
     if (e.pageNumber === wantPage) clog("drawn", { error: e.error ? String(e.error) : "" });
     drawBoxes(e.pageNumber);                                               // error boxes over the drawn page
+    // scroll to the finding box now that the canvas is ready (no black page)
+    if (pendingScrollId && e.pageNumber === wantPage && !e.error) {
+      const bx = document.querySelector(`.err-box[data-id="${pendingScrollId}"]`);
+      if (bx) {
+        const pg = bx.closest(".page");
+        if (pg) pg.scrollIntoView({ behavior: "smooth", block: "start" }); // show page from top for context
+        setTimeout(() => bx.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" }), 400);
+      }
+      pendingScrollId = null;
+    }
     if (e.pageNumber === wantPage && !e.error) prepareAfter(Math.max(selected, 0));  // engine free now: next page
     if (e.error && e.pageNumber === wantPage) useNative(pdfJob, wantPage, "draw error: " + e.error);
   });

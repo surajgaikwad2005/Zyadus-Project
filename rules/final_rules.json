@@ -9,7 +9,7 @@
   {
    "id": "P1",
    "rule": "Batch number is correct and the same on every page.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 1",
+   "source": "SOP 0302-SOP-QA-00139-02 point 1",
    "severity": "Critical",
    "check": "batch_same",
    "params": {
@@ -19,14 +19,14 @@
   {
    "id": "P2",
    "rule": "Every activity has \"Done by\" (and Checked by / Verified by) signed with date.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 4",
+   "source": "SOP 0302-SOP-QA-00139-02 point 4",
    "severity": "Critical",
    "check": "signatures"
   },
   {
    "id": "P3",
    "rule": "Date of completion is recorded and correct.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-05 point 15",
+   "source": "SOP 0302-SOP-QA-00139-05 point 15",
    "severity": "Major",
    "check": "completion_date",
    "params": {
@@ -36,14 +36,14 @@
   {
    "id": "P4",
    "rule": "Mfg date matches the materials mixing date / time at granulation.",
-   "source": "QA review notes",
+   "source": "",
    "severity": "Critical",
    "check": "mfg_vs_mixing"
   },
   {
    "id": "P5",
-   "rule": "Signature log: the person who signed is the right person for that activity and is in the signature log; the sign date is in line with the activity.",
-   "source": "QA review notes",
+   "rule": "Signature log: the person who signed is the right person for that activity and is in the signature log; the sign date is in line with the activity; and the signer was present and on duty on that date per the attendance register.",
+   "source": "",
    "severity": "Major",
    "check": "signature_log",
    "params": {
@@ -71,14 +71,14 @@
   {
    "id": "P6",
    "rule": "Process parameters and environment readings (temperature, RH, DP) are within their limits; any value outside the limit is flagged for review.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 5, 10",
+   "source": "SOP 0302-SOP-QA-00139-02 point 5, 10",
    "severity": "Critical",
    "check": "parameters_in_limit"
   },
   {
    "id": "P7",
    "rule": "Calculations have no error.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2e",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2e",
    "severity": "Critical",
    "check": "calculations",
    "params": {
@@ -90,14 +90,14 @@
   {
    "id": "P8",
    "rule": "No blank column or field (including every field of a specific table); empty fields are struck off.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2d",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2d",
    "severity": "Major",
    "check": "no_blanks"
   },
   {
    "id": "P9",
    "rule": "BMR review (1st level Production, 2nd level QA): review date is in line with the activity dates and the review decision is correct.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139 clause 6.13, 6.14",
+   "source": "SOP 0302-SOP-QA-00139 clause 6.13, 6.14",
    "severity": "Critical",
    "check": "review",
    "params": {
@@ -121,28 +121,28 @@
   {
    "id": "P10",
    "rule": "Hold time period does not exceed the standard period (e.g. 15 days) printed in the hold time table.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139 clause 6.15",
+   "source": "SOP 0302-SOP-QA-00139 clause 6.15",
    "severity": "Critical",
    "check": "hold_time"
   },
   {
    "id": "P11",
    "rule": "Equipment printout (e.g. blender batch report attached to the BMR) matches the BMR entries (start / end time, speed, run time), runs at the set values with data at every print interval, and has no alarm during operation.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 11, 12",
+   "source": "SOP 0302-SOP-QA-00139-02 point 11, 12",
    "severity": "Critical",
    "check": "printout_vs_bmr"
   },
   {
    "id": "P12",
    "rule": "Every polybag verification row (e.g. visual inspection of polybag) is signed with date by the person who verified it.",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 21",
+   "source": "SOP 0302-SOP-MFG-00184 (Poly Bag Tracking Record); SOP 0302-SOP-QA-00139-02 point 21",
    "severity": "Major",
    "check": "polybag_signs"
   },
   {
    "id": "P13",
    "rule": "No typo / transcription errors; entries and corrections follow GDP (no overwriting).",
-   "source": "QA review notes; SOP 0302-SOP-QA-00139-02 point 2, 2b, 2f",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2, 2b, 2f",
    "severity": "Major",
    "check": "gdp_corrections",
    "params": {
@@ -152,7 +152,7 @@
   {
    "id": "P14",
    "rule": "Entries and activities are in the correct sequence (dates and times in order).",
-   "source": "QA review notes",
+   "source": "SOP 0302-SOP-QA-00019 (Good Documentation Practice)",
    "severity": "Major",
    "check": "sequence",
    "params": {
@@ -165,9 +165,25 @@
   {
    "id": "P15",
    "rule": "All BMR pages are available (no missing page), including pages of the previous stage.",
-   "source": "SOP 0302-SOP-QA-00139-02 point 2c, 18",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2c, 18; SOP 0302-SOP-QA-00139-09 (page availability sheet); SOP 0302-SOP-QA-00139 clause 6.18-6.21",
    "severity": "Critical",
    "check": "all_pages"
+  },
+  {
+   "id": "P16",
+   "rule": "Line clearance checklists: every checkpoint row must have both Warehouse and QA status (Ok / checked / NA / struck off). The summary page must be signed and outcome must be Satisfactory.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00007 (line clearance procedure); SOP 0302-SOP-QA-00139-06 point 8",
+   "severity": "Critical",
+   "check": "line_clearance",
+   "params": {}
+  },
+  {
+   "id": "P17",
+   "rule": "BMR-Annexure-Audit Trail linkage: each line clearance / audit trail review annexure attached to the BMR must be referenced in a BMR step, every referenced SOP must have its annexure present, and each stage with manufacturing activity must have its audit trail review completed.",
+   "source": "",
+   "severity": "Major",
+   "check": "record_linkage",
+   "params": {}
   }
  ]
 }

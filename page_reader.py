@@ -53,9 +53,25 @@ def _canon(value):
     return clean_batch(value).translate(CONFUSE)
 
 
+def _sideways(page):
+    """Quick text-direction check (about 2 s): np.rot90 turns that make a sideways page upright, or None when the
+    text already runs the normal way. Saves the slow turned-page reading (15-50 s) on upright pages."""
+    pix = page.get_pixmap(dpi=150, colorspace=pymupdf.csGRAY)
+    try:
+        osd = pytesseract.image_to_osd(np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width))
+    except Exception:
+        return None                                   # too little text to tell
+    m = re.search(r"Rotate:\s*(\d+)", osd)
+    return {90: 3, 270: 1}.get(int(m.group(1))) if m else None
+
+
 def same_batch(value, ref):
-    """Same batch number, allowing OCR look-alikes (0/O, 1/I, 5/S, 2/Z, 8/B)."""
-    return bool(value and ref) and _canon(value) == _canon(ref)
+    """Same batch number, allowing OCR look-alikes (0/O, 1/I, 5/S, 2/Z, 8/B). A list of batches written in one field
+    ('ZE30005, ZE30006' on a page requisition shared by two batches) matches when one of them is this batch."""
+    if not (value and ref):
+        return False
+    parts = [value] + re.split(r"\s*(?:[,;&+]|\band\b)\s*", str(value), flags=re.I)
+    return any(p and _canon(p) == _canon(ref) for p in parts)
 
 
 def find_batch(text, ref):
@@ -236,8 +252,11 @@ class PageReader:
                 return
             fallback = self.cfg.get("llm", "fallback_model", fallback="").strip()
             middleware = [BetaRefusalFallbackMiddleware([{"model": fallback}])] if fallback else None
+            # open_telemetry=False: the SDK's own tracing would send every call as a separate Langfuse trace
+            # ('anthropic.messages.create'); tracing.py already records each call under the one review trace
             self.client = AnthropicFoundry(api_key=key, resource=resource, middleware=middleware,
-                                           timeout=self.cfg.getfloat("llm", "timeout_seconds"), max_retries=3)
+                                           timeout=self.cfg.getfloat("llm", "timeout_seconds"), max_retries=3,
+                                           open_telemetry=False)
             return
         # ---- Qwen on vLLM (OpenAI-compatible): first server in base_urls that answers with the model
         urls = [u.strip() for u in self.cfg.get("llm", "base_urls", fallback="").split(",") if u.strip()]
@@ -406,7 +425,7 @@ class PageReader:
         page_no = rec["page_no"]
         top = self.cfg.getint("run", "header_height", fallback=450)          # header area = top part of the page (0-1000)
         prompt = (self.prompt_dir / "header_batch.txt").read_text(encoding="utf-8")
-        key = hashlib.sha1(f"{self.model}|{prompt}|{top}|{bool(self.client)}|{ref}|v3".encode()).hexdigest()[:12]
+        key = hashlib.sha1(f"{self.model}|{prompt}|{top}|{bool(self.client)}|{ref}|v6".encode()).hexdigest()[:12]
         cache = self.cache_dir / f"p1_{page_no:04d}_{key}.json"
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
@@ -430,6 +449,20 @@ class PageReader:
             out["found_by"] = "OCR"
         elif ref and same_batch(form_batch, ref):
             out["found_by"] = "page form"
+        elif ref and (turn := _sideways(page)):       # sideways page (landscape form scanned upright): the header
+            full = page.get_pixmap(dpi=300, colorspace=pymupdf.csGRAY)   # runs along the side - turn it, read it all
+            fg = np.frombuffer(full.samples, np.uint8).reshape(full.height, full.width)
+            for k in (turn,):                        # (whole page: a cut-off top part made OCR miss the header)
+                up = np.ascontiguousarray(np.rot90(fg, k))
+                side = ocr(pytesseract.image_to_string, up, config="--psm 6")
+                if not find_batch(side, ref):                            # same steps as the upright header above
+                    clean = remove_grid(up)
+                    side += "\n" + ocr(pytesseract.image_to_string, clean, config="--psm 6")
+                    if not find_batch(side, ref):
+                        side += "\n" + ocr(pytesseract.image_to_string, clean, config="--psm 11")
+                if find_batch(side, ref):
+                    out["found_by"] = "OCR (sideways page)"
+                    break
         # P15: page label "Page X of Y" - header OCR and footer ("PRINTED BY ... Page X of Y")
         out["label_header_ocr"] = _page_label(head_text)
         foot = pymupdf.Rect(0, page.rect.height * 0.86, page.rect.width, page.rect.height)

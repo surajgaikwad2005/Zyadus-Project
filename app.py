@@ -72,6 +72,13 @@ def _run(job_id, pdf, pages):
              result={"findings": open_errors, "time_s": res["time"], "pdf": str(res["pdf"]),
                      "doc": str(res["docx"]), "json": str(res.get("json") or ""), "src": str(pdf)})
     except Exception as e:                           # shown on the web page instead of a silent failure
+        import traceback
+        tb = traceback.format_exc()
+        print(tb)                                    # full traceback in the server console and in the job folder
+        try:
+            (JOBS_DIR / job_id / "error.txt").write_text(tb, encoding="utf-8")
+        except OSError:
+            pass
         _set(job_id, state="error", message=f"{type(e).__name__}: {e}")
 
 

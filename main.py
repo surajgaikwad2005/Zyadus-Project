@@ -21,6 +21,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import anthropic
+import httpcore
+import httpx
 import pymupdf
 
 import report
@@ -30,6 +33,26 @@ from memory import Memory
 from page_reader import PageReader, pick_batch_ref
 
 BASE = Path(__file__).resolve().parent
+
+
+# a dropped AI connection (Azure closing a long answer early) is retried per page, not the end of the review
+NET_ERRORS = (httpx.TransportError, httpcore.NetworkError, httpcore.RemoteProtocolError, httpcore.TimeoutException,
+              anthropic.APIConnectionError, ConnectionError, TimeoutError)
+
+
+def retry_net(fn, tries=3):
+    """fn(page / record) with up to `tries` attempts when the connection to the AI drops."""
+    def run(*args):
+        for attempt in range(tries):
+            try:
+                return fn(*args)
+            except NET_ERRORS as e:
+                if attempt == tries - 1:
+                    raise
+                print(f"  ! connection dropped ({type(e).__name__}: {e}) - page step tried again "
+                      f"({attempt + 2}/{tries})")
+                time.sleep(10 * (attempt + 1))
+    return run
 
 
 def parse_pages(spec, total):
@@ -55,6 +78,21 @@ def batch_info(records, batch_ref=None):
     return out
 
 
+def load_rules(cfg, doc_type):
+    """Rules of this document type: BMR -> [paths] rules, BPR -> [paths] bpr_rules."""
+    key = "bpr_rules" if doc_type == "bpr" else "rules"
+    rules = json.loads((BASE / cfg.get("paths", key)).read_text(encoding="utf-8"))["rules"]
+    import severity
+    severity.apply(rules)                       # severities from rules/severity.yaml (business can change them)
+    rules = [r for r in rules if r.get("enabled", True)]    # "enabled": false in the JSON = rule switched off
+    for r in rules:                                         # P8: blank detection by image check or by the LLM
+        if r["check"] == "no_blanks":
+            r.setdefault("params", {})["source"] = cfg.get("run", "blank_detection", fallback="opencv")
+        if r["check"] == "batch_same":                      # P1: header area height (highlight in the PDF)
+            r.setdefault("params", {})["header_height"] = cfg.getint("run", "header_height", fallback=450)
+    return rules
+
+
 def review(*args, **kwargs):
     """Review one BMR PDF (see _review). The Langfuse trace of the run is closed also when the review fails."""
     try:
@@ -64,23 +102,23 @@ def review(*args, **kwargs):
         raise
 
 
-def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=print):
-    """Review one BMR PDF. Returns {"xlsx", "docx", "pdf", "findings", "dropped", "rules", "time"}.
+def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=print, doc_type="auto"):
+    """Review one BMR / BPR PDF. Returns {"xlsx", "docx", "pdf", "findings", "dropped", "rules", "time"}.
+    doc_type: 'auto' (from the page headers), 'bmr' or 'bpr' - picks the rule set.
     progress(text) is called with status lines (console print, or the API's job status)."""
     from verify import Verifier
     cfg = configparser.ConfigParser()
     cfg.read(config or BASE / "config.ini", encoding="utf-8")
-    rules = json.loads((BASE / cfg.get("paths", "rules")).read_text(encoding="utf-8"))["rules"]
-    import severity
-    severity.apply(rules)                       # severities from rules/severity.yaml (business can change them)
-    rules = [r for r in rules if r.get("enabled", True)]    # "enabled": false in the JSON = rule switched off
-    for r in rules:                                         # P8: blank detection by image check or by the LLM
-        if r["check"] == "no_blanks":
-            r.setdefault("params", {})["source"] = cfg.get("run", "blank_detection", fallback="opencv")
-        if r["check"] == "batch_same":                      # P1: header area height (highlight in the PDF)
-            r.setdefault("params", {})["header_height"] = cfg.getint("run", "header_height", fallback=450)
     out_dir = Path(out_dir or BASE / cfg.get("paths", "output"))
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    # RM-03: load attendance register if configured (fully optional; missing file = silently skipped)
+    _attendance = None
+    _att_path = cfg.get("run", "attendance_file", fallback="").strip()
+    if _att_path:
+        from attendance import load as _load_att
+        _att_file = Path(_att_path) if Path(_att_path).is_absolute() else BASE / _att_path
+        _attendance = _load_att(_att_file)
 
     pdf = Path(pdf)
     total = len(pymupdf.open(pdf))
@@ -97,38 +135,49 @@ def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=p
     progress(f"[1/4] Reading {len(numbers)} of {total} pages ...")
     with ThreadPoolExecutor(max_workers=workers) as pool:
         records = []
-        for i, rec in enumerate(pool.map(reader.read, numbers), 1):
+        for i, rec in enumerate(pool.map(retry_net(reader.read), numbers), 1):
             records.append(rec)
             progress(f"      {i}/{len(numbers)} pages read ({time.time() - t0:.0f}s)")
+
+    # BMR or BPR: from the title block in the page headers (or as asked) - picks the rule set
+    found, n_bmr, n_bpr = rules_check.detect_doc_type(records)
+    doc_type = doc_type if doc_type in ("bmr", "bpr") else found
+    rules_check.DOC_TYPE = doc_type
+    rules = load_rules(cfg, doc_type)
+    progress(f"      Document type: {doc_type.upper()} ({n_bmr} BMR / {n_bpr} BPR header pages) - {len(rules)} rules")
+
+    def wanted(*checks):
+        """Focused reader needed? BMR: always (as before). BPR: only for a rule of its rule set."""
+        return doc_type == "bmr" or any(r["check"] in checks for r in rules)
 
     # P1: the batch number of this PDF is decided once (file name, else most pages), then searched on every page
     batch_ref, batch_src = pick_batch_ref(pdf.name, records)
     progress(f"      P1: batch number {batch_ref or '?'} (from {batch_src})")
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for rec, res in zip(records, pool.map(lambda r: reader.header_batch(r, batch_ref), records)):
+        for rec, res in zip(records, pool.map(retry_net(lambda r: reader.header_batch(r, batch_ref)), records)):
             rec["p1"] = res
 
     # P13: focused correction / overwriting check on every page with handwriting
-    if llm_on and cfg.getboolean("run", "check_corrections", fallback=True):
+    if llm_on and wanted("gdp_corrections") and cfg.getboolean("run", "check_corrections", fallback=True):
         todo = [r for r in records if rules_check.has_handwriting(r)]       # printouts / printed pages: skipped
         progress(f"      P13: checking {len(todo)} page(s) for overwriting / corrections ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(reader.find_corrections, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(reader.find_corrections), todo)):
                 rec["p13"] = res
 
     # P8: blank check block by block (prompts/blank_check.txt); Python decides blank / filled / struck
-    if llm_on and cfg.get("run", "blank_detection", fallback="") == "blank_check":
+    if llm_on and wanted("no_blanks", "signatures") and cfg.get("run", "blank_detection", fallback="") == "blank_check":
         from blank_check import BlankChecker
         checker = BlankChecker(reader, BASE, cfg)
         todo = [r for r in records if (r.get("llm") or {}).get("page_type") != "equipment_printout"
                 and not (r.get("llm") or {}).get("page_struck")]
         progress(f"      P8: blank check on {len(todo)} of {len(records)} page(s) (printouts / struck pages skipped) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(checker.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(checker.check), todo)):
                 rec["p8"] = res
 
     # P3: completion date - focused look at the BMR first / last page only (prompts/completion_check.txt)
-    if llm_on and cfg.get("run", "completion_detection", fallback="") == "completion_check":
+    if llm_on and wanted("completion_date") and cfg.get("run", "completion_detection", fallback="") == "completion_check":
         from completion_check import CompletionChecker
         cc = CompletionChecker(reader, BASE, cfg)
 
@@ -139,62 +188,62 @@ def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=p
         todo = [r for r in records if first_or_last(r)]
         progress(f"      P3: completion check on {len(todo)} page(s) (BMR first / last page) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(cc.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(cc.check), todo)):
                 rec["p3"] = res
 
     # P6: parameters within limit - focused reading of every limit + value (prompts/limit_check.txt)
-    if llm_on and cfg.get("run", "limit_detection", fallback="") == "limit_check":
+    if llm_on and wanted("parameters_in_limit") and cfg.get("run", "limit_detection", fallback="") == "limit_check":
         from limit_check import LimitChecker
         lc = LimitChecker(reader, BASE, cfg)
         todo = [r for r in records if rules_check.has_handwriting(r) and isinstance(r.get("llm"), dict)
                 and not r["llm"].get("page_struck")]
         progress(f"      P6: limit check on {len(todo)} of {len(records)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(lc.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(lc.check), todo)):
                 if res is not None:                             # no answer: keep the page read's readings
                     rec["llm"]["readings"] = res
 
     # P10: hold time - focused reading of hold time tables (prompts/hold_check.txt), only pages the page read flagged
-    if llm_on and cfg.get("run", "hold_detection", fallback="") == "hold_check":
+    if llm_on and wanted("hold_time") and cfg.get("run", "hold_detection", fallback="") == "hold_check":
         from hold_check import HoldChecker
         hc = HoldChecker(reader, BASE, cfg)
         todo = [r for r in records if isinstance(r.get("llm"), dict) and (r["llm"].get("hold_times") or re.search(
             r"(?i)hold\s*time", str((r.get("ocr") or {}).get("text") or "")))]
         progress(f"      P10: hold time check on {len(todo)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(hc.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(hc.check), todo)):
                 if res is not None:                             # no answer: keep the page read's hold times
                     rec["llm"]["hold_times"] = res
 
     # P11: record every BMR equipment step (ID, start / end, speed, time) - printouts are matched to it later
-    if llm_on and cfg.get("run", "equip_detection", fallback="") == "equip_step":
+    if llm_on and wanted("printout_vs_bmr") and cfg.get("run", "equip_detection", fallback="") == "equip_step":
         from equip_step import EquipStepReader, has_equipment_id
         er = EquipStepReader(reader, BASE, cfg)
         todo = [r for r in records if has_equipment_id(r) and not rules_check.is_printout(r)]
         progress(f"      P11: equipment step record on {len(todo)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(er.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(er.check), todo)):
                 rec["equip_steps"] = res or []
 
     # P14: timed activities in printed order per lot (prompts/sequence_check.txt); Python checks the sequence
-    if llm_on and cfg.get("run", "sequence_detection", fallback="") == "sequence_check":
+    if llm_on and wanted("sequence") and cfg.get("run", "sequence_detection", fallback="") == "sequence_check":
         from sequence_check import SequenceChecker
         sc = SequenceChecker(reader, BASE, cfg)
         todo = [r for r in records if rules_check.has_handwriting(r) and not rules_check.is_printout(r)
                 and isinstance(r.get("llm"), dict) and not r["llm"].get("page_struck")]
         progress(f"      P14: sequence check on {len(todo)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(sc.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(sc.check), todo)):
                 if res is not None:                             # no answer: keep the page read's steps
                     rec["seq_events"] = res
 
     # P15: header / footer of every page - BMR page?, BMR no., page X of Y (prompts/page_header.txt)
-    if llm_on and cfg.get("run", "page_detection", fallback="") == "page_header":
+    if llm_on and wanted("all_pages", "completion_date") and cfg.get("run", "page_detection", fallback="") == "page_header":
         from page_header import PageHeaderReader
-        ph = PageHeaderReader(reader, BASE, cfg)
+        ph = PageHeaderReader(reader, BASE, cfg, "page_header_bpr.txt" if doc_type == "bpr" else "page_header.txt")
         progress(f"      P15: header / footer page numbers on {len(records)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(records, pool.map(ph.check, records)):
+            for rec, res in zip(records, pool.map(retry_net(ph.check), records)):
                 rec["p15"] = res
         for rec in records:                                 # no answer (rate limit / bad JSON): one more try, alone
             if not isinstance(rec["p15"], dict):
@@ -218,7 +267,7 @@ def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=p
                             {lp: lg for lp, lg in logs.items() if lp})
 
     # P7: calculation check page by page (prompts/calc_check.txt); Python does the arithmetic
-    if llm_on and cfg.get("run", "calc_detection", fallback="") == "calc_check":
+    if llm_on and wanted("calculations") and cfg.get("run", "calc_detection", fallback="") == "calc_check":
         from calc_check import CalcChecker
         calc = CalcChecker(reader, BASE, cfg)
         todo = [r for r in records if rules_check.has_handwriting(r)
@@ -226,16 +275,33 @@ def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=p
                 and not (r.get("llm") or {}).get("page_struck")]
         progress(f"      P7: calculation check on {len(todo)} of {len(records)} page(s) ...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for rec, res in zip(todo, pool.map(calc.check, todo)):
+            for rec, res in zip(todo, pool.map(retry_net(calc.check), todo)):
                 if res is not None:                                  # no answer: keep the page read's calculations
                     rec.setdefault("llm", {})["calculations"] = res
 
     progress("[2/4] Checking rules page by page ...")
     mem = Memory(total, partial=len(numbers) < total)
+    own = BASE / "output" / f"attendance_{re.sub(r'[^A-Z0-9]', '', (batch_ref or '').upper())}.xlsx"
+    if batch_ref and own.exists():                # this batch's own sheet (make_attendance.py) before the config one
+        from attendance import load as _load_att
+        _attendance, _att_path = _load_att(own) or _attendance, str(own.relative_to(BASE))
+    sheet_batch = getattr(_attendance, "batch", "") if _attendance else ""
+    if _attendance and sheet_batch and re.sub(r"[^A-Z0-9]", "", (batch_ref or "").upper()) != sheet_batch:
+        progress(f"      RM-03: attendance not checked - the sheet is for batch {sheet_batch}, this PDF is "
+                 f"batch {batch_ref or '?'}")
+        _attendance = None                       # another batch's register: its names / dates do not apply
+    mem.attendance = _attendance
+    if _attendance:
+        progress(f"      RM-03: attendance register loaded from {_att_path}")
     findings = []
     for rec in records:
         findings += rules_check.check_page(rec, mem, rules)
     findings += rules_check.check_end(mem, rules)
+    # P5 / P16 boxes from the page image (printed label + table lines): the reader's own box is often a row off
+    from blank_check import snap_findings
+    placed = snap_findings(reader, findings)
+    if placed:
+        progress(f"      P5/P16: {placed} boxes placed from the page image")
 
     dropped = list(mem.dropped)
     if llm_on and cfg.getboolean("run", "verify_findings"):
@@ -253,7 +319,7 @@ def _review(pdf, pages=None, config=None, out_dir=None, use_llm=True, progress=p
     meta = {"pages": f"{len(numbers)} of {total}" + (" (partial run)" if mem.partial else ""),
             "llm": f"{cfg.get('llm', 'model')}" if llm_on else f"off ({reader.llm_error})",
             "time": f"{time.time() - t0:.0f}s", "reviewed_at": datetime.now().strftime("%d-%m-%Y %H:%M"),
-            **batch_info(records, batch_ref)}
+            "doc_type": doc_type, **batch_info(records, batch_ref)}
     xlsx, docx, marked = (out_dir / f"{stem}_review.xlsx", out_dir / f"{stem}_review.docx",
                           out_dir / f"{stem}_highlighted.pdf")
     report.write_excel(xlsx, pdf.name, records, findings, status, dropped, meta)
@@ -277,6 +343,8 @@ def main():
     ap.add_argument("--pages", help="e.g. 1-20 or 5,9,20-25")
     ap.add_argument("--no-llm", action="store_true", help="no LLM: only printed-text checks")
     ap.add_argument("--config", default=str(BASE / "config.ini"))
+    ap.add_argument("--doc-type", choices=("auto", "bmr", "bpr"), default="auto",
+                    help="rule set: auto (from the page headers), bmr or bpr")
     args = ap.parse_args()
 
     pdf = Path(args.pdf)
@@ -296,7 +364,7 @@ def main():
                 return
         print(text)
 
-    res = review(pdf, args.pages, args.config, use_llm=not args.no_llm, progress=show)
+    res = review(pdf, args.pages, args.config, use_llm=not args.no_llm, progress=show, doc_type=args.doc_type)
     print(f"\nDone in {res['time']}s")
     print(f"  Findings : {res['findings']} (dropped by second look: {res['dropped']})")
     print(f"  Rules    : {res['rules']}")

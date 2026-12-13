@@ -1,0 +1,168 @@
+{
+ "title": "BPR Review Rules",
+ "notes": [
+  "Rule set for Batch Packaging Records (BPR). main.py picks it when the page headers say BATCH PACKAGING RECORD.",
+  "Same ids and check functions as the BMR rules (rules/final_rules.json): the shared checks run unchanged.",
+  "Not used for a BPR: P4 (mfg date vs granulation mixing), P10 (hold time - needs the BMR dates), P11 (equipment printout vs BMR), P12 (polybag verification).",
+  "\"enabled\": false = in the set but switched off until the check is adapted for BPR pages."
+ ],
+ "rules": [
+  {
+   "id": "P1",
+   "rule": "Batch number is correct and the same on every page.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 1",
+   "severity": "Critical",
+   "check": "batch_same",
+   "params": {
+    "lot_suffix": "LOT[A-Z0-9]{1,2}"
+   }
+  },
+  {
+   "id": "P2",
+   "rule": "Every activity has \"Done by\" (and Checked by / Verified by) signed with date.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 4",
+   "severity": "Critical",
+   "check": "signatures"
+  },
+  {
+   "id": "P3",
+   "rule": "Date of completion is recorded and correct.",
+   "source": "SOP 0302-SOP-QA-00139-05 point 15",
+   "severity": "Major",
+   "check": "completion_date",
+   "params": {
+    "max_batch_days": 180
+   },
+   "enabled": false,
+   "note": "BPR: the completion date is the completion date of PACKAGING (BPR first page) - check to be adapted before it is switched on."
+  },
+  {
+   "id": "P5",
+   "rule": "Signature log: the person who signed is the right person for that activity and is in the signature log; the sign date is in line with the activity; and the signer was present and on duty on that date per the attendance register.",
+   "source": "",
+   "severity": "Major",
+   "check": "signature_log",
+   "params": {
+    "qa_box": "\\bQA\\b|IPQA|Quality",
+    "ops_box": "production|warehouse|\\bWH\\b",
+    "qa_activity": "IPQA|DPQA|QA\\b|\\bQ\\.?A\\b|Quality",
+    "late_check_days": 1,
+    "box_activity": {
+     "calculat": "calculat"
+    },
+    "stage_activity": {
+     "Dispensing": "dispens",
+     "Granulation": "granul|sift|blend|mix|dry|lubric",
+     "Compression": "compress",
+     "Coating": "coat",
+     "Inspection": "inspect",
+     "Packing": "pack"
+    },
+    "min_confidence": 0.7,
+    "sign_match_min": 0.75,
+    "name_check_letters": 5,
+    "name_check_as": "off"
+   }
+  },
+  {
+   "id": "P6",
+   "rule": "Process parameters and environment readings (temperature, RH, DP) are within their limits; any value outside the limit is flagged for review.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 5, 10",
+   "severity": "Critical",
+   "check": "parameters_in_limit"
+  },
+  {
+   "id": "P7",
+   "rule": "Calculations have no error.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2e",
+   "severity": "Critical",
+   "check": "calculations",
+   "params": {
+    "clock_tolerance_min": 0,
+    "misread_min_digits": 3,
+    "guessed_formula_max_off": 0.2
+   }
+  },
+  {
+   "id": "P8",
+   "rule": "No blank column or field (including every field of a specific table); empty fields are struck off.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2d",
+   "severity": "Major",
+   "check": "no_blanks"
+  },
+  {
+   "id": "P9",
+   "rule": "BPR review (1st level Production, 2nd level QA): review date is in line with the activity dates and the review decision is correct.",
+   "source": "SOP 0302-SOP-QA-00139 clause 6.13, 6.14",
+   "severity": "Critical",
+   "check": "review",
+   "params": {
+    "stage_order": [
+     "Dispensing",
+     "Granulation",
+     "Blending",
+     "Compression",
+     "Filling",
+     "Coating",
+     "Inspection",
+     "Packing"
+    ],
+    "release_severity": [
+     "Critical",
+     "Major"
+    ],
+    "release_ignore_rules": []
+   }
+  },
+  {
+   "id": "P13",
+   "rule": "No typo / transcription errors; entries and corrections follow GDP (no overwriting).",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2, 2b, 2f",
+   "severity": "Major",
+   "check": "gdp_corrections",
+   "params": {
+    "signed_correction_ok": true
+   }
+  },
+  {
+   "id": "P14",
+   "rule": "Entries and activities are in the correct sequence (dates and times in order).",
+   "source": "SOP 0302-SOP-QA-00019 (Good Documentation Practice)",
+   "severity": "Major",
+   "check": "sequence",
+   "params": {
+    "same_day_tolerance_min": 60,
+    "step_overlap_min": 0,
+    "overnight_hours": 12,
+    "max_batch_days": 180
+   }
+  },
+  {
+   "id": "P15",
+   "rule": "All BPR pages are available (no missing page): BPR main pages Page 1..Y of Y, each once.",
+   "source": "SOP 0302-SOP-QA-00139-02 point 2c, 18; SOP 0302-SOP-QA-00139-09 (page availability sheet); SOP 0302-SOP-QA-00139 clause 6.18-6.21",
+   "severity": "Critical",
+   "check": "all_pages"
+  },
+  {
+   "id": "P16",
+   "rule": "Line clearance checklists: every checkpoint row must have both Warehouse and QA status (Ok / checked / NA / struck off). The summary page must be signed and outcome must be Satisfactory.",
+   "source": "QA review notes; SOP 0302-SOP-QA-00007 (line clearance procedure); SOP 0302-SOP-QA-00139-06 point 8",
+   "severity": "Critical",
+   "check": "line_clearance",
+   "params": {},
+   "enabled": false,
+   "note": "BPR: packing line clearance has MFG / QA columns with Yes / No / NA and no Satisfactory field - check to be adapted before it is switched on."
+  },
+  {
+   "id": "P17",
+   "rule": "BPR-Annexure-Audit Trail linkage: each line clearance / audit trail review annexure attached to the BPR must be referenced in a BPR step, every referenced SOP must have its annexure present, and each stage with manufacturing activity must have its audit trail review completed.",
+   "source": "",
+   "severity": "Major",
+   "check": "record_linkage",
+   "params": {},
+   "enabled": false,
+   "note": "BPR: BPR step -> annexure links (line clearance, machine clearance, line opening) to be taught before it is switched on."
+  }
+ ]
+}

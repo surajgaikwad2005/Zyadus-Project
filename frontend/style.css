@@ -1,4 +1,4 @@
-/* BMR Review Agent - Zydus look (teal + purple from the logo) */
+﻿/* BMR Review Agent - Zydus look (teal + purple from the logo) */
 :root {
   --bg: #f3f6f8;
   --card: #ffffff;
@@ -299,8 +299,10 @@ footer { margin-top: 40px; padding: 18px 24px; border-top: 1px solid var(--line)
 .f-row { cursor: pointer; }
 .f-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .f-row.conf .tag { background: var(--err); color: #fff; }
-.f-found { font-size: 12.5px; color: var(--text); margin-top: 4px; }
-.f-found b { color: var(--muted); font-weight: 600; }
+.f-found { font-size: 12px; color: var(--muted); margin-top: 6px; padding: 4px 8px; border-left: 3px solid var(--line); background: #f8fafc; border-radius: 0 4px 4px 0; white-space: pre-wrap; }
+.f-evidence { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.f-evchip { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; white-space: nowrap; }
+.f-evchip.sop { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; font-weight: 600; }
 .f-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .f-btn { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; min-height: 28px; color: var(--text); }
 .f-btn:hover { background: #f3f6f8; }
@@ -322,3 +324,7 @@ footer { margin-top: 40px; padding: 18px 24px; border-top: 1px solid var(--line)
 .modal-err { color: var(--err); font-size: 12.5px; min-height: 18px; margin-top: 6px; }
 .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .primary.small { min-height: 0; padding: 9px 14px; }
+/* ---------- Option A: structured label rows in finding detail ---------- */
+.f-detail-row { display: flex; gap: 6px; margin-top: 5px; font-size: 13px; line-height: 1.5; }
+.f-detail-label { font-weight: 700; color: var(--text); flex: none; min-width: 54px; }
+.f-detail-val { color: var(--muted); white-space: pre-wrap; }

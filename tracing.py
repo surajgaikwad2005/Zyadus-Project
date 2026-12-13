@@ -15,7 +15,11 @@ import threading
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
+# the anthropic SDK traces its own calls to the global OpenTelemetry provider (the Langfuse one): each call would
+# become a loose 'anthropic.messages.create' trace. Every client made after this import has that switched off.
+os.environ.setdefault("ANTHROPIC_OPEN_TELEMETRY", "false")
 _lock = threading.Lock()
+_name = "bmr-review"   # trace name of the running review: set on the review span AND on every call under it
 _client = None
 _mode = "off"
 _run = None            # root span of the running review
@@ -89,13 +93,27 @@ def start_run(cfg, file_name, pages, total):
             _client = Langfuse(public_key=os.environ["LANGFUSE_PUBLIC_KEY"],
                                secret_key=os.environ["LANGFUSE_SECRET_KEY"],
                                host=os.environ.get("LANGFUSE_HOST") or os.environ.get("LANGFUSE_BASE_URL"))
+        global _name
+        _name = f"bmr-review - {Path(file_name).stem}"
         _run = _client.start_observation(name="bmr-review", as_type="span",
                                          input={"file": file_name, "pages": pages, "total_pages": total},
                                          metadata={"model": cfg.get("llm", "model", fallback=""), "mode": _mode})
+        _trace_name(_run)
+        _run.set_trace_io(input={"file": file_name, "pages": pages, "total_pages": total})
         _ctx = {"trace_id": _run.trace_id, "parent_span_id": _run.id}
     except Exception as e:
         print(f"  ! Langfuse not used: {e}")
         _mode, _run, _ctx = "off", None, None
+
+
+def _trace_name(obs):
+    """One name for the whole review trace. The review span reaches Langfuse only when it ends, so the calls (sent
+    as they finish) must carry the trace name too - else the trace is named after its first call ('claude-call')."""
+    try:
+        from langfuse import LangfuseOtelSpanAttributes as A
+        obs._otel_span.set_attribute(A.TRACE_NAME, _name)
+    except Exception:
+        pass
 
 
 def end_run(output=None, error=None):
@@ -105,6 +123,7 @@ def end_run(output=None, error=None):
         return
     try:
         _run.update(output=output, level="ERROR" if error else None, status_message=str(error)[:500] if error else None)
+        _run.set_trace_io(output=output if output is not None else {"error": str(error)[:500]})
         _run.end()
         _client.flush()
     except Exception as e:
@@ -124,6 +143,7 @@ class Call:
             self.gen = _client.start_observation(
                 trace_context=_ctx, name=_prompt_name(text), as_type="generation", model=model, metadata=meta,
                 input=str(text) if _mode == "full" else None)
+            _trace_name(self.gen)
         except Exception:
             self.gen = None
 

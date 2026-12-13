@@ -31,6 +31,7 @@ class Memory:
         self.commencement = None               # (date, pdf page) of the batch commencement date      (P3)
         self.activity_dates = []               # (date, pdf page, what) of process steps / Done by     (P3)
         self.signature_logs = []               # (pdf page, title, has activity column)             (P5)
+        self.lc_status = {}                    # annexure no. -> Ok / NA status cells since its summary (P16)
         self.printouts = []                    # parsed equipment reports (batch / alarm)           (P11)
         self.bmr_readings = []                 # (pdf page, reading dict) of BMR pages              (P11)
         self.page_texts = {}                   # pdf page -> OCR text + page type                   (P12, S8)
@@ -39,6 +40,12 @@ class Memory:
         self.review_sheet_claims = []          # (stage, pdf page) where review sheet is "Attached" (P9)
         self.checked = Counter()               # rule id -> times the rule could be evaluated
         self.dropped = []                      # findings explained as handwriting misreads etc.
+        self.attendance = None                 # AttendanceRegister loaded from input/ (RM-03); None = not configured
+        self.annexures_found = {}              # annex_no -> {pages, stage, type, section, batch, product_code, batch_size, product_name}  (P17)
+        self.bmr_annex_refs = []              # (sop_no/KW:keyword, stage, pdf_page) refs in BMR steps   (P17)
+        self.product_code = None               # product code from BMR page 1 (e.g. "3018610")           (P17)
+        self.batch_size = None                 # batch size in kg, normalised (e.g. "148")                (P17)
+        self.product_name = None               # generic product name from BMR page 1                     (P17)
 
     def mark(self, rule_id):
         """The rule had data to work on (so PASS is meaningful)."""

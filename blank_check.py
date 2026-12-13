@@ -974,3 +974,169 @@ class BlankChecker:
                 if x1 - x0 > 30:
                     return [x0 + 1, t + 1, x1 - 1, b - 1], "near_y+lines"
         return [20, max(0, y - 15), 980, min(1000, y + 15)], "near_y"
+
+
+# ================================================================ P5 / P16: highlight box from the page image
+SNAP_RULES = ("P1", "P5", "P16")
+BATCH_LABEL = re.compile(r"(?i)^(batch|b\.?|lot|no\.?|no:|number|#|:|\.)$")
+
+
+def _batch_box(code, words):
+    """P1 mismatch: box of the written batch number (OCR word, look-alikes allowed) + its 'Batch No.' label just left
+    of it on the same line. The top-most match: the header comes first. None when OCR does not see the number."""
+    want = re.sub(r"[^A-Z0-9]", "", str(code).upper())
+    if len(want) < 4:
+        return None
+    hits = []
+    for t, b in words:
+        got = re.sub(r"[^A-Z0-9]", "", t.upper())
+        if len(got) >= 4 and (want in got or got in want and len(got) >= len(want) - 2
+                              or difflib.SequenceMatcher(None, got, want).ratio() >= 0.85):
+            hits.append(list(b))
+    if not hits:
+        return None
+    box = min(hits, key=lambda b: (b[1], b[0]))
+    mid = (box[1] + box[3]) / 2
+    while True:                                         # walk left over 'Batch' 'No.' ':' on the same line
+        left = [b for t, b in words if BATCH_LABEL.match(t.strip()) and abs((b[1] + b[3]) / 2 - mid) <= 10
+                and box[0] - 60 <= b[2] <= box[0] + 2 and b[0] < box[0]]
+        if not left:
+            break
+        b = max(left, key=lambda b: b[0])
+        box = [b[0], min(box[1], b[1]), box[2], max(box[3], b[3])]
+    return [box[0] - 4, box[1] - 4, box[2] + 4, box[3] + 4]
+_NUM_ROW = re.compile(r"^\s*\d{1,3}(\.\d{1,3})*\s*$")
+
+
+def _number_box(text, words, near):
+    """Checkpoint number printed in the table's first column ('3.32'): left-most matches, the one nearest to near."""
+    want = text.strip()
+    hits = [b for t, b in words if re.sub(r"[^0-9.]", "", t).strip(".") == want]
+    if not hits:
+        return None
+    left = min(b[0] for b in hits)
+    hits = [b for b in hits if b[0] <= left + 25]
+    return min(hits, key=lambda b: abs((b[1] + b[3]) / 2 - near) if near is not None else b[1])
+
+
+def _row_lines(lines, min_len=100):
+    """Printed row lines as (y, x0, x1, inked length): a scanned line comes in many short pieces at about one height
+    (broken by stamps / the grey background) - pieces within 4 units of height are one line."""
+    out = []
+    for y, a, e in sorted(lines["h"]):
+        if out and y - out[-1][0] <= 4:
+            g = out[-1]
+            out[-1] = (g[0], min(g[1], a), max(g[2], e), g[3] + (e - a))
+        else:
+            out.append((y, a, e, e - a))
+    return [g for g in out if g[3] >= min_len]
+
+
+def _row_box(lab, lines):
+    """The table row holding the printed text lab: the row lines just above / below its middle (handwriting makes
+    the text taller than the row, so never its edges), from the cell border left of the text to the row's right end
+    (so the label and the place signed / written right of it)."""
+    yc = (lab[1] + lab[3]) / 2
+    rows = _row_lines(lines)
+    top = max([g for g in rows if g[0] < yc - 1], default=None, key=lambda g: g[0])
+    bot = min([g for g in rows if g[0] > yc + 1], default=None, key=lambda g: g[0])
+    if top is None or bot is None or bot[0] - top[0] > 120:
+        return None
+    left = max([x for x, a, e in lines["v"] if x < lab[0] + 2 and a - 3 <= yc <= e + 3], default=None)
+    right = max(top[2], bot[2])
+    if left is None or right - left < 30:
+        return None
+    return [left + 1, top[0] + 1, right - 1, bot[0] - 1]
+
+
+def _has_ink(rgb, words, box, min_px=250):
+    """Handwriting inside box (0-1000): dark pixels that are neither printed words (OCR, print is short - a tall
+    'word' is handwriting OCR misread) nor printed table lines. Pen colour does not help: dark-blue pens look black
+    and print on the blue watermark looks blue."""
+    if rgb is None:
+        return True
+    h, w = rgb.shape[:2]
+    y0, y1, x0, x1 = int(box[1] * h / 1000), int(box[3] * h / 1000), int(box[0] * w / 1000), int(box[2] * w / 1000)
+    if y1 - y0 < 3 or x1 - x0 < 3:
+        return False
+    dark = (cv2.cvtColor(np.ascontiguousarray(rgb[y0:y1, x0:x1]), cv2.COLOR_RGB2GRAY) < 140).astype(np.uint8)
+    hh, ww = dark.shape
+    ruled = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(15, ww // 8), 1))) |         cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(15, hh // 2))))
+    dark[ruled > 0] = 0
+    for _, b in words:
+        if b[3] - b[1] <= 18:
+            a0, a1 = int(b[1] * h / 1000) - y0 - 3, int(b[3] * h / 1000) - y0 + 3
+            c0, c1 = int(b[0] * w / 1000) - x0 - 3, int(b[2] * w / 1000) - x0 + 3
+            dark[max(0, a0):max(0, a1), max(0, c0):max(0, c1)] = 0
+    return int(dark.sum()) >= min_px
+
+
+def _sign_cell(lab, box, lines, rgb, words):
+    """A signature with its caption printed BELOW it ('Checked By (Quality Assurance)' under the sign): no ink right of
+    the caption -> the caption's cell plus the row above it, when the signature is there."""
+    if _has_ink(rgb, words, [lab[2] + 3, box[1], box[2], box[3]]):
+        return box                                            # 'Released By | signature': signed in the same row
+    yc, xc = (lab[1] + lab[3]) / 2, (lab[0] + lab[2]) / 2
+    left = max([x for x, a, e in lines["v"] if x < lab[0] + 2 and a - 3 <= yc <= e + 3], default=None)
+    right = min([x for x, a, e in lines["v"] if x > lab[2] - 2 and a - 3 <= yc <= e + 3], default=None)
+    above = max([g[0] for g in _row_lines(lines) if g[0] < box[1] - 6], default=None)
+    if None in (left, right, above) or box[1] - above > 150:
+        return box
+    cell = [left + 1, above + 1, right - 1, box[3]]
+    return cell if _has_ink(rgb, words, [cell[0], cell[1], cell[2], box[1]]) else box
+
+
+def _snap_one(bc, hint, words, lines, near, rgb=None, signed=False):
+    label, row = str(hint.get("label") or "").strip(), str(hint.get("row") or "").strip()
+    numeric = bool(_NUM_ROW.match(row))
+    if label and row and not numeric and _tok(label) != _tok(row):
+        box, _ = bc.grid_cell(row, label, words, lines, None, near)      # table: row label x column header
+        if box:
+            return box
+    if row:
+        lab = _number_box(row, words, near) if numeric else bc.find(clean_row(row), words, near)
+        box = _row_box(lab, lines) if lab else None
+        if box:
+            return _sign_cell(lab, box, lines, rgb, words) if signed and not numeric else box
+    if label:
+        lab = bc.find(clean_row(label), words, near)
+        box = _row_box(lab, lines) if lab else None
+        # with a row given the label is a column header: its row is the header, not the signed row - only when it is
+        # the reader's own row
+        if box and (not row or near is None or abs((box[1] + box[3]) / 2 - near) <= 40):
+            return _sign_cell(lab, box, lines, rgb, words) if signed else box
+    return None
+
+
+def snap_findings(reader, findings):
+    """P5 / P16 boxes from the page image: the reader's own box is often a row off. The printed row / label (OCR)
+    and the table lines give the exact row or cell; nothing found -> the reader's box stays."""
+    todo = {}
+    for f in findings:
+        if f.get("rule_id") in SNAP_RULES and f.get("locate") and isinstance(f.get("page"), int):
+            todo.setdefault(f["page"], []).append(f)
+    if not todo:
+        return 0
+    bc = BlankChecker.__new__(BlankChecker)
+    bc.reader = reader
+    done = 0
+    for page, fs in todo.items():
+        try:
+            words, lines, rgb = bc.layout(page)
+        except Exception as e:                                          # placing is a help, never a blocker
+            print(f"  ! P5/P16 box placing failed on page {page}: {e}")
+            continue
+        for f in fs:
+            b = f.get("bbox")
+            near = (b[1] + b[3]) / 2 if b else None
+            try:
+                if f["locate"].get("batch"):                             # P1: the wrong batch number itself
+                    box = _batch_box(f["locate"]["batch"], words)
+                else:   # P5 is about a signature that is there: the box must hold its ink
+                    box = _snap_one(bc, f["locate"], words, lines, near, rgb, f["rule_id"] == "P5")
+            except Exception:
+                box = None
+            if box:
+                f["bbox"], f["box_from"] = [round(float(v), 1) for v in box], "ocr+lines"
+                done += 1
+    return done

@@ -173,6 +173,30 @@ def evaluate(expression):
         return None
 
 
+def rounding_explains(expression, written, decimals):
+    """Inputs with decimals are already rounded (instrument printout: Sabs 0.48, Mean 16.3 -> Srel 2.93 % from the
+    unrounded values). Each decimal input can be up to half its last digit off; the written result is fine when it
+    lies inside the range the expression can then take. Whole numbers (constants 100 / 1000, counts) are exact."""
+    e = str(expression or "")
+    spots = [m for m in re.finditer(r"(?<![\d.])\d+\.(\d+)(?![\d.])", e)]
+    if not spots or len(spots) > 8:
+        return False
+    from itertools import product
+    values = []
+    for signs in product((-1, 1), repeat=len(spots)):
+        out, last = [], 0
+        for m, s in zip(spots, signs):
+            half = 0.5 * 10 ** -len(m.group(1))
+            out += [e[last:m.start()], repr(float(m.group()) + s * half)]
+            last = m.end()
+        v = evaluate("".join(out) + e[last:])
+        if v is None:
+            return False
+        values.append(v)
+    slack = 0.5 * 10 ** -decimals + 1e-9
+    return min(values) - slack <= written <= max(values) + slack
+
+
 def misread_explains(expression, written, decimals):
     """One easily-confused handwritten digit (3/9, 1/7 ...) explains the difference -> a reading error."""
     expr = str(expression)
@@ -244,6 +268,18 @@ def fix_bbox(b):
             return [0, y0, 1000, y1]
         if y1 <= y0:
             return b
+        return [x0, y0, x1, y1]
+    return b
+
+
+def sign_bbox(box):
+    """For sign box findings (P5, P16): LLM sometimes gives column-header coordinates with
+    very small height. Extend downward so the data row with the actual signature is covered."""
+    b = fix_bbox((box or {}).get("bbox"))
+    if b and len(b) == 4:
+        x0, y0, x1, y1 = b
+        if y1 - y0 < 55:          # column header only: extend to cover data row below
+            y1 = y0 + 80
         return [x0, y0, x1, y1]
     return b
 
@@ -348,7 +384,9 @@ def finding(rule, rec_or_page, what, error, evidence, item=None, location="", ve
             or (item or {}).get("field") or (item or {}).get("name") or "", "verify": verify,
             # where the box comes from: 'ocr+lines' = found on the page image (printed labels + table lines), exact;
             # empty = the reader's own pixel guess (P7 draws only exact boxes - see report.drawn_box)
-            "box_from": (item or {}).get("box_from") or ""}
+            "box_from": (item or {}).get("box_from") or "",
+            # printed label / row of the item: P5 / P16 boxes are placed from them on the page image (blank_check)
+            "locate": {k: str(item[k]) for k in ("label", "row") if (item or {}).get(k)}}
 
 
 def stage_of(rec, mem):
@@ -445,10 +483,13 @@ def batch_same(rec, mem, rule):                                                 
                   if v and not previous_batch(rec, v)), None)
     if other and with_lot(other, ref, (rule.get("params") or {}).get("lot_suffix", r"LOT[A-Z0-9]{1,2}")):
         return []                                       # 'ZE30006 LOT A' / 'ZE30006 (Lot-B)' = this batch, lot A / B
+    if other and any(_canon(p) == _canon(ref) for p in re.split(r"\s*(?:[,;&+]|\band\b)\s*", str(other), flags=re.I)):
+        return []                                       # 'ZE30005, ZE30006': a form shared by two batches, ours listed
     if other:
-        return [finding(rule, rec["page_no"], f"Batch No. on the page: {other}", "Batch number mismatch",
-                        f"Page shows batch {other}, expected {ref} (batch number of this BMR)",
-                        header, location="Batch No.", verify=True)]
+        f = finding(rule, rec["page_no"], f"Batch No. on the page: {other}", "Batch number mismatch",
+                    f"Page shows batch {other}, expected {ref} (batch number of this BMR)",
+                    header, location="Batch No.", verify=True)
+        return [{**f, "locate": {"batch": str(other)}}]  # box snapped to the written number (blank_check.snap_findings)
     return [finding(rule, rec["page_no"], "Batch No. not found on the page", "Batch number not present",
                     f"Batch number {ref} not written in the page header / top part"
                     + ("" if p1.get("has_header", True) else " (page has no header)"),
@@ -675,6 +716,14 @@ def on_strike_path(rec, box, pad=40):
     return False
 
 
+NA_MARK = re.compile(r"(?i)^\W*[nh1il]\s*[/.]?\s*a\W*$")     # 'NA' as the reader often sees it: NA, N/A, 1A, HA
+
+
+def date_written(text):
+    """P2 asks only 'is a date written?': '09/10/1124' (a messy '09/01/24') counts, even if it is no valid date."""
+    return bool(parse_date(text) or re.search(r"\d{1,2}\s*[/.\-]\s*\d{1,2}\s*[/.\-]\s*\d{2,4}", str(text or "")))
+
+
 def signatures(rec, mem, rule, s4=None, polybag=False):                             # P2
     from_blank = bool(rec.get("p8")) and not rec["p8"].get("error")     # blank check answered: sign boxes from it
     out = sign_blanks(rec, mem, rule, s4, polybag) if from_blank else []
@@ -689,6 +738,8 @@ def signatures(rec, mem, rule, s4=None, polybag=False):                         
         mem.mark(rule["id"])
         if box.get("struck_off") or in_struck_table(rec, box):
             continue                                                                # NA / struck off: not applicable
+        if NA_MARK.match(str(box.get("name") or "")) and not parse_date(box.get("date")):
+            continue                                                                # 'NA' written (read as '1A' / 'HA'), not a sign
         label = box.get("label") or "Sign box"
         where = " / ".join(str(x) for x in dict.fromkeys([box.get("section"), box.get("row")]) if x) or "this section"
         if not box.get("signed"):
@@ -708,7 +759,7 @@ def signatures(rec, mem, rule, s4=None, polybag=False):                         
                                f"Step / row was performed but '{label}' has no signature / initials", box, verify=True)
                        | {"merge_key": (label,), "row_label": " / ".join(
                            str(x) for x in dict.fromkeys([box.get("section"), box.get("row")]) if x)})
-        elif (box.get("date_field") and not parse_date(box.get("date")) and not parse_date(box.get("row_date"))
+        elif (box.get("date_field") and not date_written(box.get("date")) and not date_written(box.get("row_date"))
               and (norm(box.get("label")), norm(box.get("section"))) not in dated
               and not on_strike_path(rec, box)):                # strike-off sign at the end of an NA line: no date needed
             # date needed: the form asks for it, or no date is recorded anywhere for that step / row
@@ -873,18 +924,37 @@ def has_activity(log):
 
 
 BMR_HEADER = re.compile(r"(?i)batch\s*manu.{0,8}?ring\s*record")     # OCR slips: 'MANUFACI'URING'
+BPR_HEADER = re.compile(r"(?i)batch\s*pack(?:ag)?ing\s*record|\bBPR\s*No\b")
+DOC_TYPE = "bmr"                       # 'bmr' | 'bpr' of the PDF under review - set by main.py once per run
+
+
+def _header_lines(rec):
+    return str((rec.get("ocr") or {}).get("text") or "").splitlines()[:12]
+
+
+def _main_header(line, rx):
+    """A record's own title block, not an attachment title ('Reconciliation Sheet for Batch Manufacturing Record')."""
+    return bool(rx.search(line)) and not re.search(r"(?i)\b(for|of)\s+batch\s*(manu|pack)|sheet|reconcil|review", line)
+
+
+def detect_doc_type(records):
+    """'bpr' when more pages carry the BATCH PACKAGING RECORD title block than the BATCH MANUFACTURING RECORD one,
+    else 'bmr'. -> (type, BMR pages, BPR pages)."""
+    bmr = sum(1 for r in records if any(_main_header(l, BMR_HEADER) for l in _header_lines(r)))
+    bpr = sum(1 for r in records if any(_main_header(l, BPR_HEADER) for l in _header_lines(r)))
+    return ("bpr" if bpr > bmr else "bmr"), bmr, bpr
 
 
 def is_bmr_page(rec):
     """BMR main page: 'BATCH MANUFACTURING RECORD' printed in the page header (top lines), not as part of an
     attachment title such as 'Formats Reconciliation Sheet for Batch Manufacturing Record'.
-    The focused header reading (P15, rec['p15']) decides when it ran."""
+    The focused header reading (P15, rec['p15']) decides when it ran.
+    A BPR under review: its main pages carry 'BATCH PACKAGING RECORD' (P15 then reads with page_header_bpr.txt)."""
     h = rec.get("p15")
     if isinstance(h, dict) and isinstance(h.get("is_bmr_page"), bool):
         return h["is_bmr_page"]
-    top ="\n".join(str(rec["ocr"].get("text") or "").splitlines()[:12])
-    return any(BMR_HEADER.search(l) and not re.search(r"(?i)\b(for|of)\s+batch\s*manu|sheet|reconcil|review", l)
-               for l in top.splitlines())
+    rx = BPR_HEADER if DOC_TYPE == "bpr" else BMR_HEADER
+    return any(_main_header(l, rx) for l in _header_lines(rec))
 
 
 def p5_assignments(records):
@@ -1207,6 +1277,8 @@ def signature_log(rec, mem, rule):                                              
             out.append(finding(rule, rec, f"'{box.get('label')}' signed on {signed_on:%d/%m/%y}",
                                "Sign date not in line with activity",
                                f"Signed on {signed_on:%d/%m/%y}, before the step date {act:%d/%m/%y}.", box, verify=True))
+    # attendance check is part of P5: signer must have been present and on duty on the sign date
+    out += attendance_check(rec, mem, rule)
     return out
 
 
@@ -1317,6 +1389,8 @@ def _limit_findings(rec, mem, rule, readings, error):
     out = []
     tol = float((rule.get("params") or {}).get("target_tolerance_pct", 2.0))
     for r in readings:
+        if in_struck_table(rec, r, ("name",)):
+            continue                                               # struck off / NA: not a value to check
         raw = str(r.get("value") or "")
         if r.get("unit") and not re.search(r"[A-Za-z]", raw):      # '600' + unit 'seconds' -> '600 seconds'
             raw = f"{raw} {r.get('unit')}"
@@ -1517,7 +1591,7 @@ def calculations(rec, mem, rule):                                               
             continue                          # unknown symbol / no single written result (e.g. "60 + 190")
         mem.mark(rule["id"])
         result, decimals = written
-        ok = result_ok(value, result, decimals, r_unit)
+        ok = result_ok(value, result, decimals, r_unit) or (r_unit is None and rounding_explains(expr, result, decimals))
         evaluated.append((re.sub(r"\s", "", str(formula)), names, result, ok))
         if ok:                                          # rounding / clock times to the minute are fine
             continue
@@ -1995,11 +2069,15 @@ def parse_printout(text):
          "product": _grab(r"PRODUCT\s*NAME\s*[:;=+]?\s*([^\n]{3,40})", text),
          "set_time": number(_grab(r"STEP\s*1\s*\w*\s*TIME\s*[—\-]?\s*(\d+)", text)),
          "set_speed": number(_grab(r"STEP\s*1\s*\w*\s*RPM\s*[—\-]?\s*(\d+)", text)),
-         "interval": number(_grab(r"PRINT\s*INTERVAL\s*[—\-]?\s*(\d+)", text)),
+         "interval": [max(int(x) for x in re.findall(r"(?i)PRINT\s*INTERVAL\W{0,4}(?:\w{1,2}\W{1,3})?(\d+)\s*MIN", text))]
+         if re.search(r"(?i)PRINT\s*INTERVAL\W{0,4}(?:\w{1,2}\W{1,3})?(\d+)\s*MIN", text)
+         else number(_grab(r"PRINT\s*INTERVAL\s*[—\-]?\s*(\d+)", text)),   # FBD: two blocks (1 / 5 min) -> larger
          "start": None, "end": None, "rows": [], "alarms": []}
     for key, word in (("start", "START"), ("end", "END")):
         m = re.search(rf"{word}\s*TIME\s*[:;+]?\s*(\d{{2}}/\d{{2}}/\d{{4}})\s+(\d{{1,2}}:\d{{2}}:\d{{2}})", text, re.I)
         p[key] = _dt(*m.groups()) if m else None
+    p["machine"] = ("blender" if re.search(r"(?i)blender", text) else "fbd" if re.search(r"(?i)fluid\s*bed|\bFBD\b", text)
+                    else "rmg" if re.search(r"(?i)mixer\s*granulator|\bRMG\b", text) else "other")
     p["unparsed"] = []                                  # clock times of lines OCR could not read as a full row
     for line in text.splitlines():
         m = DT_ROW.search(line)
@@ -2032,7 +2110,14 @@ def same_id(a, b):
     """Equipment IDs equal, tolerating OCR slips such as 'ZBIMC' for 'ZB/MC'."""
     from difflib import SequenceMatcher
     x, y = norm(a), norm(b)
-    return bool(x and y) and (x == y or SequenceMatcher(None, x, y).ratio() >= 0.85)
+    if not (x and y) or _id_tail(x) != _id_tail(y):        # 2004/001, 2004/004, 2004/007 = different machines
+        return False
+    return x == y or SequenceMatcher(None, x, y).ratio() >= 0.85
+
+
+def _id_tail(text):
+    """Last 3 digits of an equipment ID (its own number): 'ZB/MC/TAB/2004/007' -> '007'."""
+    return re.sub(r"\D", "", str(text or ""))[-3:]
 
 
 PRINTOUT_STRONG = re.compile(r"(?i)batch\s*report|alarm\s*report|audit\s*report|elapsed\s*time|process\s*status|"
@@ -2079,6 +2164,9 @@ def _fill_from_llm(p, lp):
     """Printout fields OCR could not read are taken from the page form's printout reading (Claude)."""
     if not isinstance(lp, dict) or not lp:
         return
+    lid = str(lp.get("equipment_id") or "").strip()
+    if lid and p.get("equipment") and _id_tail(lid) != _id_tail(p["equipment"]):
+        p["equipment"] = lid                             # OCR slip in the machine number (001 read as 004)
     for key, src in (("equipment", "equipment_id"), ("batch_no", "batch_no"), ("product", "product")):
         if not p.get(key) and str(lp.get(src) or "").strip():
             p[key] = str(lp[src]).strip()
@@ -2609,17 +2697,22 @@ def printout_end(mem, rule):                                                    
         page = p["pages"][0]
         eq = p["equipment"] or "equipment"
         mem.mark(rule["id"])
+        if is_challenge(p, mem):
+            continue                                    # equipment challenge test / other batch: not this batch's run
         running = [r for r in p["rows"] if "RUN" in r["status"].upper()]
         start = next((r["time"] for r in p["rows"] if "START" in r["status"].upper()), p["start"])
-        stop = next((r["time"] for r in p["rows"] if "STOP" in r["status"].upper()), p["end"])
+        stop = next((r["time"] for r in p["rows"] if "STOP" in r["status"].upper() and
+                     (not start or r["time"] >= start)), p["end"])
 
-        # 1. data recorded every <print interval> minute(s); a gap where OCR saw an unreadable line = check by hand
-        step = (p["interval"][0] if p["interval"] else 1) * 60
-        timed = [r for r in p["rows"] if start and stop and start <= r["time"] <= stop]
+        # 1. data recorded every <print interval> minute(s) while running; a gap where OCR saw an unreadable line =
+        #    check by hand. Event lines (start / over / shaking ...) between interval lines are not gaps, and the
+        #    time between a STOP and the next START is a pause, not a gap.
+        step = (p["interval"][0] if p["interval"] else 0) * 60     # unknown (header page not read): not checked
+        timed = [r for r in p["rows"] if step and start and stop and start <= r["time"] <= stop]
         gaps, ocr_gaps = [], []
         for a, b in zip(timed, timed[1:]):
             gap = (b["time"] - a["time"]).total_seconds()
-            if abs(gap - step) <= 10:
+            if gap <= step + 10 or re.search(r"(?i)stop|over|end", a["status"]):
                 continue
             ta, tb = _clock(a["time"]) * 60 + a["time"].second, _clock(b["time"]) * 60 + b["time"].second
             (ocr_gaps if gap > step and any(ta < u < tb for u in p.get("unparsed", [])) else gaps).append((a, b, gap))
@@ -2653,40 +2746,74 @@ def printout_end(mem, rule):                                                    
                 mem.dropped.append({**finding(rule, p["pages"], f"{eq}: speed read as {r['speed']:g} at {r['time']:%H:%M:%S}",
                                               "Check by hand", f"Set speed {setv:g} RPM; one digit differs (OCR?)"),
                                     "verified": "probably an OCR misread of the printed speed - check by hand"})
-        # 3. run time = set time
-        if p["set_time"] and start and stop:
+        # 3. run time = set time - blender only (its step time is fixed). FBD process time is a maximum (dry till
+        #    LOD, with pauses) and RMG times are in seconds per phase, so they are not compared here.
+        if p.get("machine") == "blender" and p["set_time"] and p["set_time"][0] > 0 and start and stop:
             run_min = (stop - start).total_seconds() / 60
             if abs(run_min - p["set_time"][0]) > 1:
                 out.append(finding(rule, p["pages"], f"{eq}: ran {run_min:.0f} min", "Run time not as set",
                                    f"Start {start:%H:%M:%S}, stop {stop:%H:%M:%S}; set time {p['set_time'][0]:g} min"))
-        # 4. no alarm while the equipment was running
+        # 4. no CRITICAL alarm while the equipment was running (requirement meeting: "there should not be any
+        #    critical alarm"). Warnings the operator acknowledges (air pressure low, lid / door open while paused)
+        #    are listed as 'check by hand', not errors.
+        windows = _run_windows(p)
         seen_alarm = set()
         for al in (a for x in mem.printouts if x["kind"] == "alarm" and same_id(x["equipment"], p["equipment"])
                    for a in x["alarms"]):
             if re.search(r"(?i)outgoing|ack", str(al.get("state") or "")):
                 continue                                        # same alarm going away / acknowledged: count once
-            if norm(al["text"]) in seen_alarm:
+            if norm(al["text"]) in seen_alarm or not al.get("time"):
                 continue
-            if p["start"] and p["end"] and p["start"] <= al["time"] <= p["end"]:
-                seen_alarm.add(norm(al["text"]))
-                out.append(finding(rule, p["pages"], f"{eq}: alarm '{al['text']}' at {al['time']:%H:%M:%S}",
-                                   "Alarm during operation",
-                                   f"Alarm between start {p['start']:%H:%M:%S} and end {p['end']:%H:%M:%S}"))
+            if not any(a <= al["time"] <= b for a, b in windows):
+                continue                                        # machine stopped / paused at that time
+            seen_alarm.add(norm(al["text"]))
+            f = finding(rule, p["pages"], f"{eq}: alarm '{al['text']}' at {al['time']:%H:%M:%S}",
+                        "Critical alarm during operation",
+                        f"Alarm while running (start {p['start']:%H:%M:%S}, end {p['end']:%H:%M:%S})"
+                        if p["start"] and p["end"] else "Alarm while running")
+            if CRITICAL_ALARM.search(al["text"]):
+                out.append(f)
+            else:
+                mem.dropped.append({**f, "error": "Check by hand",
+                                    "verified": "warning alarm (not critical) while running - check by hand"})
         # 5. BMR step that names this equipment (its recorded start / end / speed / time) = this printout.
-        #    Challenge-test runs (product 'challenge test' / batch no. other than this batch) are not compared.
-        if is_challenge(p, mem):
-            continue
         out += _bmr_vs_printout(p, mem, rule, start, stop)
     return out
 
 
+CRITICAL_ALARM = re.compile(r"(?i)emergency|e[\s.-]*stop|fail|fault|trip|overload|fire|motor|vfd|power|"
+                            r"temp\w*\s*high|high\s*temp|over\s*temp")
+
+
+def _run_windows(p):
+    """(start, end) periods the machine was running: START row -> next STOP / OVER row. No rows: the header
+    start -> end."""
+    out, begin = [], None
+    for r in sorted(p["rows"], key=lambda r: r["time"]):
+        s = r["status"].upper()
+        if "START" in s and begin is None:
+            begin = r["time"]
+        elif re.search(r"STOP|OVER", s) and begin is not None:
+            out.append((begin, r["time"]))
+            begin = None
+    if begin is not None and p.get("end"):
+        out.append((begin, p["end"]))
+    if not out and p.get("start") and p.get("end"):
+        out.append((p["start"], p["end"]))
+    return out
+
+
 def is_challenge(p, mem):
-    """Equipment challenge test / other batch: product 'challenge test', or a batch no. that is not this batch
-    (e.g. 'ZE40012ST' for batch ZE40012)."""
+    """Equipment challenge test / other batch: product 'challenge test', a batch no. with a test suffix
+    ('ZE40012ST' for batch ZE40012) or another batch. 'ZE30006 kneading' / 'ZE30006 (AIR DRYING)' = this batch."""
     if re.search(r"(?i)challenge|test\s*run|trial", str(p.get("product") or "")):
         return True
     ref, bno = norm(mem.batch_ref or ""), norm(p.get("batch_no") or "")
-    return bool(ref and bno and bno != ref)
+    if not (ref and bno) or bno == ref:
+        return False
+    if bno.startswith(ref):
+        return bool(re.fullmatch(r"S?T(EST)?", bno[len(ref):]))
+    return True
 
 
 def _bmr_vs_printout(p, mem, rule, start, stop):
@@ -2704,11 +2831,18 @@ def _bmr_vs_printout(p, mem, rule, start, stop):
     # start / end time: the BMR step whose time is closest to the printout (a page can hold several steps)
     for word, when, label in ((r"\bstart", start, "Start time"), (r"\bend\b|\bstop", stop, "End time")):
         times = [(pg, r) for pg, r in readings
-                 if re.search(word, str(r.get("name")), re.I) and minutes(r.get("value")) is not None]
+                 if re.search(word, str(r.get("name")), re.I) and minutes(r.get("value")) is not None
+                 and not re.search(r"(?i)load|transfer|sampl|clean|hold|line\s*clear", str(r.get("name")))]
         if not times or not when:
             continue
         hit = min(times, key=lambda x: abs(minutes(x[1]["value"]) - _clock(when)))
-        if abs(minutes(hit[1]["value"]) - _clock(when)) > 1:
+        diff = abs(minutes(hit[1]["value"]) - _clock(when))
+        # far away (> 30 min) = another step of the same machine on that BMR page (air drying vs heating), and a
+        # BMR end before the printout start / start after its end is not this run (e.g. unloading end time)
+        other_step = diff > 30 or (
+            label == "End time" and start and minutes(hit[1]["value"]) < _clock(start)) or (
+            label == "Start time" and stop and minutes(hit[1]["value"]) > _clock(stop))
+        if diff > 1 and not other_step:
             out.append(finding(rule, [hit[0], page], f"BMR {label} {hit[1]['value']}, printout {when:%H:%M}",
                                "BMR entry differs from printout",
                                f"BMR page {hit[0]}: {hit[1]['value']}; {eq} printout page {page}: {when:%H:%M:%S}",
@@ -2718,7 +2852,8 @@ def _bmr_vs_printout(p, mem, rule, start, stop):
     v = number(hit[1].get("value")) if hit else None
     if hit and v and v[0] > 0:
         bmr = v[0]
-        live = [r for r in p["rows"] if r.get("speed")]                 # 0 = start / stop / over rows: ignored
+        live = [r for r in p["rows"] if r.get("speed") and "RUN" in str(r.get("status") or "").upper()] or \
+            [r for r in p["rows"] if r.get("speed")]                    # running rows; start / stop rows: ignored
         if not live and p["set_speed"] and p["set_speed"][0] > 0:
             live = [{"speed": p["set_speed"][0], "time": None}]
         bad = [r for r in live if abs(r["speed"] - bmr) > 0.5 and not _digit_slip(r["speed"], bmr)]
@@ -2739,7 +2874,7 @@ def _bmr_vs_printout(p, mem, rule, start, stop):
     # blending / run time: BMR value vs printout run time (start -> stop), else the set time; 0 ignored
     hit = _bmr_value(readings, r"blend|mix|run", r"time")
     v = number(hit[1].get("value")) if hit else None
-    if hit and v and v[0] > 0 and minutes(hit[1].get("value")) is None:
+    if hit and v and v[0] > 0 and minutes(hit[1].get("value")) is None and p.get("machine") not in ("fbd", "rmg"):
         ran = ((stop - start).total_seconds() / 60 if start and stop else None) or (
             p["set_time"][0] if p["set_time"] and p["set_time"][0] > 0 else None)
         if ran and abs(v[0] - ran) > 1:
@@ -2781,7 +2916,7 @@ def _step_vs_printout(p, steps, rule, start, stop):
     v = number(s.get("run_time"))
     ran = (stop - start).total_seconds() / 60 if start and stop else (
         p["set_time"][0] if p["set_time"] and p["set_time"][0] > 0 else None)
-    if v and v[0] > 0 and ran and abs(v[0] - ran) > 1:
+    if v and v[0] > 0 and ran and abs(v[0] - ran) > 1 and p.get("machine") not in ("fbd", "rmg"):
         out.append(finding(rule, [s["page"], page], f"BMR run time {s['run_time']}, printout {ran:.0f} min",
                            "BMR entry differs from printout",
                            f"{where}: {s['run_time']}; {eq} printout ran {ran:.0f} min", box))
@@ -2803,6 +2938,8 @@ def _contains_id(text, equipment):
         return False
     if eq in t:
         return True
+    if eq[-7:] not in t:                     # year + machine number ('2004007') must be there exactly
+        return False
     from difflib import SequenceMatcher
     m = SequenceMatcher(None, t, eq).find_longest_match(0, len(t), 0, len(eq))
     return m.size >= len(eq) - 3
@@ -2836,6 +2973,11 @@ def page_labels_collect(rec, mem, rule):                                        
         if h16.get("is_bmr_page") is False:
             return []                                   # annexure / form / printout: not counted
         hx, fx = _xy(h16.get("header_page")), _xy(h16.get("footer_page"))
+        if DOC_TYPE == "bpr":
+            # BPR footer = print-job count ('Page 2 of 22' on 'Page 1 of 9'): never a BPR page no., never compared.
+            # Header strip not readable (title block printed sideways): the full-page reading's label
+            fx = fx if hx and fx and fx[1] == hx[1] else None
+            hx = hx or _xy(form(rec).get("page_label"))
         xy = hx or fx
         if xy:
             mem.bmr_pages.append((xy[0], xy[1], rec["page_no"], str(h16.get("bmr_no") or "").strip(), fx,
@@ -2885,14 +3027,21 @@ def _xy(d):
 def bmr_pages_end(mem, rule):
     """BMR pages only (header title block): per BMR no. + total Y, pages 1..Y each exactly once.
     Header and footer numbers disagree -> check by hand (one of them is misread)."""
-    out, series = [], {}
+    out, series, kind = [], {}, DOC_TYPE.upper()
+    named = {}                                          # BPR: total Y -> its BPR no. (when only one series has Y)
+    for x, y, p, bmr, *_ in mem.bmr_pages:
+        if norm(bmr):
+            named.setdefault(y, set()).add(norm(bmr))
     for x, y, p, bmr, foot, head, low in mem.bmr_pages:
-        series.setdefault((norm(bmr) or "bmr", y), []).append((x, p, bmr, foot, head, low))
+        key = norm(bmr)
+        if not key and DOC_TYPE == "bpr" and len(named.get(y, ())) == 1:
+            key = next(iter(named[y]))                  # BPR no. not readable (sideways title block): same series
+        series.setdefault((key or "bmr", y), []).append((x, p, bmr, foot, head, low))
     for (key, y), entries in sorted(series.items(), key=lambda kv: kv[0][1]):
         if y < 2 or len(entries) < 2:
             continue                                    # a stray label, not a BMR series
         mem.mark(rule["id"])
-        name = next((e[2] for e in entries if e[2]), "BMR")
+        name = next((e[2] for e in entries if e[2]), kind)
         for x, p, _, foot, head, _ in entries:
             if foot and head and foot != head:
                 mem.dropped.append({**finding(rule, p, f"Page label: header {head[0]} of {head[1]}, footer {foot[0]} "
@@ -2910,16 +3059,16 @@ def bmr_pages_end(mem, rule):
             after = min((p for k, ps in seen.items() if k > x for p in ps), default=10 ** 6)
             (unsure if any(before < u < after for u in mem.unlabeled) else missing).append(x)
         if missing:
-            out.append(finding(rule, None, f"BMR page(s) {_ranges(missing)} of {y} not found ({name})", "Missing page",
-                               f"Found {len(seen)} of {y} BMR pages ({name}); {len(missing)} page(s) missing"))
+            out.append(finding(rule, None, f"{kind} page(s) {_ranges(missing)} of {y} not found ({name})", "Missing page",
+                               f"Found {len(seen)} of {y} {kind} pages ({name}); {len(missing)} page(s) missing"))
         for x in unsure:
-            mem.dropped.append({**finding(rule, None, f"BMR page {x} of {y}: label not found", "Check by hand",
+            mem.dropped.append({**finding(rule, None, f"{kind} page {x} of {y}: label not found", "Check by hand",
                                           "A PDF page in that place has no readable page label"),
                                 "verified": "page label not readable - check by hand"})
         for x, ps in sorted(seen.items()):
             if len(ps) > 1:
-                out.append(finding(rule, ps, f"BMR page {x} of {y} appears {len(ps)} times", "Duplicate page",
-                                   f"Same BMR page label 'Page {x} of {y}' ({name}) on PDF pages "
+                out.append(finding(rule, ps, f"{kind} page {x} of {y} appears {len(ps)} times", "Duplicate page",
+                                   f"Same {kind} page label 'Page {x} of {y}' ({name}) on PDF pages "
                                    f"{', '.join(map(str, ps))}"))
     return out
 
@@ -2984,6 +3133,210 @@ def _ranges(nums):
     return ", ".join(out)
 
 
+# ---------------------------------------------------------------- P16: line clearance review
+LC_STATUS_LABEL  = re.compile(r"(?i)status\s*by\s*(warehouse|dispensing|quality)")
+LC_SUMMARY_LABEL = re.compile(r"(?i)(checked|verified)\s*by.*(warehouse|quality|dispensing)")
+
+
+def _lc_outcome(text):
+    """Parse the LC outcome from the summary page text.
+    Returns 'satisfactory', 'not_satisfactory', or 'blank'."""
+    s = str(text or "").lower()
+    # Page reader annotates the circled option: '[Satisfactory circled]' or '[Not Satisfactory circled]'
+    m = re.search(r"\[([^\]]*satisfact[^\]]*)\]", s)
+    if m:
+        return "not_satisfactory" if "not" in m.group(1) else "satisfactory"
+    # Fallback: value cells of the 'found to be' markdown table row
+    # Skip the form-description cell which always prints "(Satisfactory / Not Satisfactory)"
+    for line in s.splitlines():
+        if "found to be" not in line or "|" not in line:
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        # Keep only cells that are NOT the form-description cell
+        value_cells = [c for c in cells if c and not re.search(r"\(|found\s+to\s+be", c)]
+        for cell in value_cells:
+            if re.search(r"satisfact", cell):
+                return "not_satisfactory" if re.search(r"not\s*satisfact", cell) else "satisfactory"
+            if re.search(r"struck|strike", cell):
+                return "struck"
+    return "blank"
+
+
+LC_ANNEXURE = re.compile(r"(?i)annexure\s*no\.?\s*\|\s*([0-9a-z][0-9a-z/-]*)")
+# a status cell holding 'Ok' / 'NA' (handwritten 'Ok' is often read 'OlC' / 'olc' / '6lC')
+LC_STATUS_VALUE = re.compile(r"(?i)^(ok|okay|0k|o[il1][ckl]|6[il1]c|na|n/a|np|yes)$")
+
+
+def _lc_status_count(rec, text):
+    """Ok / NA status cells of the checklist rows on this page (a struck-off checklist has none - only stray marks
+    and the signature at the end of the strike line), plus status sign-boxes signed and not struck."""
+    tables = items(rec, "tables")
+    if form(rec).get("page_struck") or any(t.get("struck_off") or any(
+            re.search(r"(?i)status", str(c)) for c in t.get("struck_columns") or []) for t in tables):
+        return 0                    # status columns struck off: the 'NA' / sign on the strike line is not a status
+    struck_rows = {norm(r) for t in tables for r in t.get("struck_rows") or [] if norm(r)}
+    n = 0
+    for line in str(text or "").splitlines():
+        m = re.match(r"\s*\|\s*(\d+(?:\.\d+)*)\s*\|", line)
+        if not m or norm(m.group(1)) in struck_rows:
+            continue
+        for cell in [c.strip() for c in line.split("|")][3:]:
+            if LC_STATUS_VALUE.match(re.sub(r"[^a-z0-9/]", "", cell.lower())):
+                n += 1
+    n += sum(1 for b in items(rec, "sign_boxes") if LC_STATUS_LABEL.search(str(b.get("label") or ""))
+             and b.get("signed") and not b.get("struck_off") and not in_struck_table(rec, b))
+    return n
+
+
+def line_clearance_page(rec, mem, rule):                                            # P16
+    """P16: Line clearance checklists (annexure pages only — not BMR main pages):
+    1. Summary page — only when the checklist of this annexure was performed (Ok / NA in its status column since
+       the last summary): the outcome must be 'Satisfactory' (not 'Not Satisfactory', blank or struck off).
+       A checklist struck off as not used (no Ok / NA) -> the outcome is not checked.
+    2. Checklist pages — when one status column carries a person's signature, the other column
+       must also be filled (signed or struck off / NA). Pure Ok/O/C values are covered by P8.
+    P2 already checks the summary 'Checked By' / 'Verified By' sign boxes."""
+    if form(rec).get("page_type") != "line_clearance":
+        return []
+    if is_bmr_page(rec):
+        return []
+    out = []
+    page_text = form(rec).get("page_text") or ""
+    m = LC_ANNEXURE.search(page_text)
+    annex = m.group(1).upper() if m else ""
+    mem.lc_status[annex] = mem.lc_status.get(annex, 0) + _lc_status_count(rec, page_text)
+    # Is this the summary / conclusion page?
+    is_summary = any(LC_SUMMARY_LABEL.search(str(b.get("label") or ""))
+                     for b in items(rec, "sign_boxes"))
+    if is_summary:
+        mem.mark(rule["id"])
+        used = mem.lc_status.pop(annex, 0) >= 3        # the next use of this annexure starts a new count
+        if not used:
+            return out                                  # checklist struck off / not used: no outcome to check
+        outcome = _lc_outcome(page_text)
+        # Prefer the "found to be" blank field bbox extended to full section row width
+        _ftb = next((bl for bl in items(rec, "blanks")
+                     if re.search(r"found\s+to\s+be", str(bl.get("field") or ""), re.I)), None)
+        if _ftb:
+            _fb = fix_bbox(_ftb.get("bbox"))
+            _sb = fix_bbox(_ftb.get("section_bbox"))
+            bbox = ([_sb[0], _fb[1], _sb[2], _fb[3]] if (_fb and _sb)
+                    else _fb or sign_bbox(None))
+        else:
+            bbox = sign_bbox(next((b for b in items(rec, "sign_boxes")
+                                   if LC_SUMMARY_LABEL.search(str(b.get("label") or ""))), None))
+        if outcome == "not_satisfactory":
+            out.append(finding(rule, rec, "Line clearance outcome: Not Satisfactory",
+                               "Line clearance failed",
+                               "Line clearance found to be 'Not Satisfactory'; "
+                               "a deviation must be logged before this batch proceeds",
+                               {"bbox": bbox, "label": "found to be (Satisfactory / Not Satisfactory)"}, verify=True))
+        elif outcome == "struck":
+            out.append(finding(rule, rec, "Line clearance outcome struck off",
+                               "Line clearance outcome struck off",
+                               "The checklist was performed (Ok / NA recorded) but the 'found to be "
+                               "(Satisfactory / Not Satisfactory)' field is struck off",
+                               {"bbox": bbox, "label": "found to be (Satisfactory / Not Satisfactory)"}, verify=True))
+        elif outcome == "blank":
+            out.append(finding(rule, rec, "Line clearance outcome not recorded",
+                               "Line clearance outcome missing",
+                               "The checklist was performed (Ok / NA recorded) but the 'found to be "
+                               "(Satisfactory / Not Satisfactory)' field is not filled",
+                               {"bbox": bbox, "label": "found to be (Satisfactory / Not Satisfactory)"}, verify=True))
+        return out
+    # Checklist page: group sign-boxes by row, flag when one column is signed but another is not
+    by_row = {}
+    for b in items(rec, "sign_boxes"):
+        if not LC_STATUS_LABEL.search(str(b.get("label") or "")):
+            continue
+        row_key = str(b.get("row") or "").strip()
+        if row_key:
+            by_row.setdefault(row_key, []).append(b)
+    for row_key, boxes in by_row.items():
+        if not any(b.get("signed") for b in boxes):
+            continue   # No actual signature in this row's boxes: rely on P8 for blank cells
+        for b in boxes:
+            if not b.get("signed") and not b.get("struck_off"):
+                col_label = str(b.get("label") or "status column")
+                mem.mark(rule["id"])
+                out.append(finding(rule, rec,
+                                   f"Row '{row_key}': '{col_label}' not checked",
+                                   "Line clearance column not checked",
+                                   f"One status column is signed but '{col_label}' "
+                                   f"for checkpoint '{row_key}' is neither signed nor struck off (NA)",
+                                   {"bbox": sign_bbox(b), "label": col_label, "row": row_key}, verify=True))
+    return out
+
+
+# ---------------------------------------------------------------- P17: BMR ↔ Annexure ↔ Audit Trail linkage
+# ---------------------------------------------------------------- P17: BMR / Annexure / Audit Trail linkage
+# All logic lives in p17_linkage.py — imported and wired here.
+import p17_linkage as _p17
+
+_p17.register(form, finding, stage_of)
+
+record_linkage_page = _p17.record_linkage_page   # page pass (collection)
+record_linkage_end  = _p17.record_linkage_end    # end check (findings)
+
+
+# ---------------------------------------------------------------- RM-03: attendance check
+def attendance_check(rec, mem, rule):                                               # RM-03
+    """RM-03: each operator who signed a step was present and on duty on that date.
+    Identification priority: (1) P5 SigNet match (department + signature image) when score >= sign_match_min,
+    (2) OCR name fuzzy match from attendance.py. Returns [] when attendance not configured."""
+    if mem.attendance is None:
+        return []
+    out = []
+    p5_sign = rec.get("p5_sign") or {}
+    sign_min = float((rule.get("params") or {}).get("sign_match_min", 0.75))
+    for idx, box in enumerate(items(rec, "sign_boxes")):
+        if not is_sign_box(box) or not box.get("signed") or box.get("struck_off") or in_struck_table(rec, box):
+            continue
+        sign_date = parse_date(box.get("date"))
+        if not sign_date:
+            continue
+        # Identify signer: prefer high-confidence SigNet result (P5), fall back to OCR name
+        result = None
+        p5 = p5_sign.get(idx)
+        if p5 and p5.get("score", 0) >= sign_min:
+            result = mem.attendance.check(p5["name"], sign_date)
+        if result is None:
+            name = box.get("name") or ""
+            if name:
+                result = mem.attendance.check(name, sign_date)
+        if result is None:
+            continue
+        status, emp_id, matched = result
+        mem.mark(rule["id"])
+        label = box.get("label") or "Sign box"
+        where = " / ".join(str(x) for x in dict.fromkeys([box.get("section"), box.get("row")]) if x) or "step"
+        emp_ref = f"Emp. {emp_id}" if emp_id else "unknown ID"
+        status_title = status.title()
+        if status.lower() in {"absent", "leave", "weekly off"}:
+            out.append(finding(rule, rec,
+                               f"'{label}' signed by {matched} on {sign_date:%d/%m/%y}",
+                               f"Signer was {status_title} on sign date",
+                               f"{matched} ({emp_ref}) was {status_title} on {sign_date:%d/%m/%y} "
+                               f"but signed '{label}' ({where})",
+                               {"bbox": sign_bbox(box), "label": label, "row": box.get("row") or ""}, verify=True))
+            continue
+        # check wrong shift: step time outside the shift window
+        step_time = box.get("time") or box.get("step_time")
+        if step_time:
+            mins = minutes(step_time)
+            sh = mem.attendance.shift_hours(status)
+            if mins is not None and sh is not None:
+                start_m, end_m = sh[0] * 60, sh[1] * 60
+                if not (start_m <= mins < end_m):
+                    out.append(finding(rule, rec,
+                                       f"'{label}' signed by {matched} at {step_time}",
+                                       "Step signed outside working shift",
+                                       f"{matched} worked {status_title} ({sh[0]:02d}:00–{min(sh[1], 24):02d}:00) "
+                                       f"but signed '{label}' ({where}) at {step_time}",
+                                       box, verify=True))
+    return out
+
+
 # ---------------------------------------------------------------- RULE -> FUNCTION MAPS (which function runs for which rule)
 PAGE_CHECKS = {
     "batch_same": batch_same, "all_pages": page_labels_collect, "signatures": signatures, "completion_date": completion_date, "mfg_vs_mixing": mfg_mixing_collect,
@@ -2993,12 +3346,14 @@ PAGE_CHECKS = {
     "area_certification": area_certification, "balance_calibration": balance_calibration,
     "material_expiry": material_expiry, "yield": yield_check, "units": units, "doc_review": doc_review,
     "polybag_signs": polybag_signs,
+    "line_clearance": line_clearance_page, "record_linkage": record_linkage_page,
 }
 END_CHECKS = {
     "completion_date": completion_end, "mfg_vs_mixing": mfg_vs_mixing, "review": review_end,
     "batch_same": batch_end,
     "printout_vs_bmr": printout_end, "sequence": sequence_end,
     "cleaning_checklist": cleaning_checklist, "all_pages": all_pages,
+    "record_linkage": record_linkage_end,
 }
 
 

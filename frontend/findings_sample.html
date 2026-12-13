@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BMR Review — Findings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a1a2e; }
+
+  /* ---- header ---- */
+  .header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
+  .logo { font-weight: 700; font-size: 18px; color: #0077b6; }
+  .logo span { color: #023e8a; }
+  .file-info { margin-left: auto; font-size: 13px; color: #64748b; }
+  .err-count { background: #ef4444; color: #fff; border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+
+  /* ---- layout ---- */
+  .body { display: flex; height: calc(100vh - 57px); }
+
+  /* ---- left list ---- */
+  .list-panel { width: 360px; min-width: 320px; background: #fff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; }
+  .filters { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; }
+  .chip.active { background: #0077b6; color: #fff; border-color: #0077b6; }
+  .findings-list { flex: 1; overflow-y: auto; }
+  .f-row { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background .15s; }
+  .f-row:hover { background: #f8fafc; }
+  .f-row.sel { background: #eff6ff; border-left: 3px solid #0077b6; }
+  .f-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .sev { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .sev.critical { background: #fee2e2; color: #b91c1c; }
+  .sev.major    { background: #fef3c7; color: #92400e; }
+  .sev.minor    { background: #e0f2fe; color: #0369a1; }
+  .f-page { font-size: 12px; color: #64748b; }
+  .f-rule { font-size: 11px; color: #94a3b8; margin-left: auto; }
+  .f-title { font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 2px; }
+  .f-sub { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+  .status-dot.open { background: #f59e0b; }
+  .status-dot.confirmed { background: #22c55e; }
+
+  /* ---- right detail ---- */
+  .detail-panel { flex: 1; padding: 32px 36px; overflow-y: auto; background: #f4f6f9; }
+  .detail-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); padding: 28px 32px; max-width: 640px; }
+  .detail-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .detail-rule { font-size: 12px; font-weight: 700; background: #0077b6; color: #fff; border-radius: 6px; padding: 2px 10px; }
+  .detail-page { font-size: 13px; color: #64748b; }
+  .detail-sev { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 10px; }
+  .detail-title { font-size: 20px; font-weight: 700; color: #1e293b; margin: 10px 0 18px; }
+  .detail-body { font-size: 14px; color: #334155; line-height: 1.7; margin-bottom: 20px; }
+  .detail-sop { font-size: 12px; color: #64748b; background: #f8fafc; border-radius: 6px; padding: 8px 14px; border: 1px solid #e2e8f0; display: inline-block; margin-bottom: 24px; }
+  .detail-sop span { font-weight: 600; color: #0077b6; }
+  .actions { display: flex; gap: 12px; }
+  .btn-confirm { flex: 1; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-confirm:hover { background: #15803d; }
+  .btn-clear { flex: 1; background: #fff; color: #475569; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .btn-clear:hover { background: #f8fafc; }
+  .empty { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">zyd<span>us</span></div>
+  <div style="font-size:14px; font-weight:600;">BMR Review Agent</div>
+  <div class="file-info">bmr- Fosfomycin Tromethamine Granules - ZE40012.pdf &nbsp;·&nbsp; 132 pages</div>
+  <div class="err-count">20 errors</div>
+</div>
+
+<div class="body">
+
+  <!-- LEFT: findings list -->
+  <div class="list-panel">
+    <div class="filters">
+      <div class="chip active" onclick="filterBy('all',this)">All errors 20</div>
+      <div class="chip" onclick="filterBy('P1',this)">P1 1</div>
+      <div class="chip" onclick="filterBy('P5',this)">P5 4</div>
+      <div class="chip" onclick="filterBy('P7',this)">P7 2</div>
+      <div class="chip" onclick="filterBy('P8',this)">P8 6</div>
+      <div class="chip" onclick="filterBy('P13',this)">P13 3</div>
+      <div class="chip" onclick="filterBy('P16',this)">P16 1</div>
+      <div class="chip" onclick="filterBy('P17',this)">P17 3</div>
+    </div>
+    <div class="findings-list" id="list"></div>
+  </div>
+
+  <!-- RIGHT: detail -->
+  <div class="detail-panel" id="detail">
+    <div class="empty">Click a finding to see details</div>
+  </div>
+
+</div>
+
+<script>
+const findings = [
+  { id:1, rule:"P1", page:113, sev:"Critical", title:"Batch number mismatch", body:"Batch number on page does not match the BMR batch.\nExpected ZE40012, found 9950501420.", sop:"0302-SOP-QA-00139-02, Checkpoint 1" },
+  { id:2, rule:"P5", page:5,   sev:"Major",    title:"Signer was Absent on sign date", body:"Nutan (Emp. 124579) was Absent on 20/06/24 but signed 'Released By (Production/Warehouse/QA)' at Dispensing stage.", sop:"SOP 0302-SOP-QA-00139 clause 6.4; Attendance register" },
+  { id:3, rule:"P5", page:6,   sev:"Major",    title:"Signer was Absent on sign date", body:"Nutan (Emp. 124579) was Absent on 20/06/24 but signed 'Checked By (Quality Assurance)' at 4.2 Potency Adjustment.", sop:"SOP 0302-SOP-QA-00139 clause 6.4; Attendance register" },
+  { id:4, rule:"P5", page:7,   sev:"Major",    title:"Signer was Absent on sign date", body:"Nutan (Emp. 124579) was Absent on 20/06/24 but signed 'Verified By (QA Sign/Date)' at 4.3.1 Intactness Checks.", sop:"SOP 0302-SOP-QA-00139 clause 6.4; Attendance register" },
+  { id:5, rule:"P5", page:7,   sev:"Major",    title:"Signer was Absent on sign date", body:"Nutan (Emp. 124579) was Absent on 20/06/24 but signed 'Sign/Date (bottom of page)'.", sop:"SOP 0302-SOP-QA-00139 clause 6.4; Attendance register" },
+  { id:6, rule:"P7", page:25,  sev:"Critical", title:"Calculation error", body:"Q = B + C = 10 + 20 = 30.00, but 40 is written.\nGranulation (Quantity Destroyed (B+C)): written 40.", sop:"0302-SOP-QA-00139-02, Checkpoint 2e" },
+  { id:7, rule:"P7", page:26,  sev:"Critical", title:"Calculation error", body:"D = B + C = 40 + 20 = 60.00, but 46 is written.\nTotal Quantity of polybag destroyed (B+C): written 46.", sop:"0302-SOP-QA-00139-02, Checkpoint 2e" },
+  { id:8, rule:"P8", page:14,  sev:"Major",    title:"Blank field", body:"Field 'Batch / A.R. Number' at step 4.3.2 Dispensing of Material is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:9, rule:"P8", page:14,  sev:"Major",    title:"Blank field", body:"Field 'Checked and Recorded By Sign/Date' at step 4.3.2 is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:10,rule:"P8", page:15,  sev:"Major",    title:"Blank field", body:"Field 'Done By Sign/Date' at step 4.3.4 Dispensing is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:11,rule:"P8", page:16,  sev:"Major",    title:"Blank field", body:"Field 'Verified By (QA Sign/Date)' at step 4.4 is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:12,rule:"P8", page:18,  sev:"Major",    title:"Blank field", body:"Field 'Remark' at Polybag Tracking table row 3 is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:13,rule:"P8", page:20,  sev:"Major",    title:"Blank field", body:"Field 'Date of Commencement' at Granulation stage header is empty and not struck off.", sop:"0302-SOP-QA-00139-02, Checkpoint 2d" },
+  { id:14,rule:"P13",page:9,   sev:"Major",    title:"GDP correction not signed", body:"Overwriting detected in 'Net Weight' field at step 4.3.2. Original value crossed without sign/date of the person correcting.", sop:"0302-SOP-QA-00139-02, Checkpoint 2b" },
+  { id:15,rule:"P13",page:11,  sev:"Major",    title:"GDP correction not signed", body:"Correction in 'Batch / A.R. Number' field has no countersign or date next to it.", sop:"0302-SOP-QA-00139-02, Checkpoint 2b" },
+  { id:16,rule:"P13",page:12,  sev:"Major",    title:"Transcription error", body:"Written value '30.001' in 'Gross Weight' field likely a transcription error — adjacent column shows '30.01'.", sop:"0302-SOP-QA-00139-02, Checkpoint 2f" },
+  { id:17,rule:"P16",page:23,  sev:"Critical", title:"Line clearance column not checked", body:"Row 'Equipment Clean Status': 'Status By QA' column is not signed or struck off, while 'Status By Warehouse' is signed.", sop:"0302-SOP-QA-00139-06, Checkpoint 8" },
+  { id:18,rule:"P17",page:124, sev:"Major",    title:"Wrong-batch annexure attached", body:"Annexure 0302-SOP-QA-00139-02 carries batch number Z403337CL but this BMR is for batch ZE40012. Verify the correct form is attached.", sop:"" },
+  { id:19,rule:"P17",page:17,  sev:"Major",    title:"Annexure batch number missing", body:"Annexure 0302-SOP-QA-00139-07 (Formats Reconciliation Sheet) does not carry a batch number. Cannot confirm it belongs to batch ZE40012.", sop:"" },
+  { id:20,rule:"P17",page:null,sev:"Major",    title:"Audit trail review missing", body:"The batch had manufacturing activity but no Audit Trail Review Annexure was found in the PDF.", sop:"" },
+];
+
+let sel = null, currentFilter = 'all';
+
+function filterBy(rule, el) {
+  currentFilter = rule;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const shown = findings.filter(f => currentFilter === 'all' || f.rule === currentFilter);
+  shown.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'f-row' + (sel === f.id ? ' sel' : '');
+    row.innerHTML = `
+      <div class="f-meta">
+        <span class="sev ${f.sev.toLowerCase()}">${f.sev}</span>
+        <span class="f-page">Page ${f.page || '—'}</span>
+        <span class="f-rule">${f.rule}</span>
+        <span class="status-dot open"></span>
+      </div>
+      <div class="f-title">${f.title}</div>
+      <div class="f-sub">${f.body.split('\n')[0]}</div>
+    `;
+    row.onclick = () => { sel = f.id; renderList(); showDetail(f); };
+    list.appendChild(row);
+  });
+}
+
+function showDetail(f) {
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-card">
+      <div class="detail-header">
+        <span class="detail-rule">${f.rule}</span>
+        <span class="detail-page">Page ${f.page || '—'}</span>
+        <span class="detail-sev sev ${f.sev.toLowerCase()}">${f.sev}</span>
+      </div>
+      <div class="detail-title">${f.title}</div>
+      <div class="detail-body">${f.body.replace(/\n/g,'<br>')}</div>
+      ${f.sop ? `<div class="detail-sop">SOP &nbsp;<span>${f.sop}</span></div>` : ''}
+      <div class="actions">
+        <button class="btn-confirm">Confirm error</button>
+        <button class="btn-clear">Clear error</button>
+      </div>
+    </div>
+  `;
+}
+
+renderList();
+</script>
+</body>
+</html>

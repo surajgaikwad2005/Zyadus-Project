@@ -16,6 +16,7 @@ SigNet weights: https://github.com/luizgh/sigver  (README -> 'Pre-trained models
 Check the model licence before company use.
 """
 import hashlib
+import json
 import re
 from collections import OrderedDict
 from pathlib import Path
@@ -316,22 +317,50 @@ class SignatureMatcher:
 def run(cfg, base_dir, pdf_path, records, people_of, logs):
     """Fills rec['p5_sign'] = {box index: match} for every P5 box. people_of(box, rows) -> candidate rows;
     logs = {log page: log} from rules_check.p5_assignments. Any failure: a warning, nothing filled (P5 as before)."""
-    try:
-        sm = SignatureMatcher(cfg, base_dir, pdf_path)
-    except Exception as e:
-        print(f"  ! Signature match off: {type(e).__name__}: {e}")
-        return
+    # results are saved per page (like the page readings): a re-run of the same PDF loads them instead of running
+    # SigNet again on every box (minutes on a big BMR). The key holds everything the result depends on.
+    cache_dir = Path(base_dir) / cfg.get("paths", "output", fallback="output") / "cache" / Path(pdf_path).stem.replace(" ", "_")
+    model = Path(cfg.get("run", "signature_model", fallback="models/signet.pth"))
+    model = model if model.is_absolute() else Path(base_dir) / model
+    stamp = f"{model.name}|{model.stat().st_size if model.exists() else 0}|{cfg.getint('run', 'signature_dpi', fallback=600)}|v1"
+    sm = None
     for rec in records:
+        if not rec.get("p5_boxes"):
+            continue
         boxes = (rec.get("llm") or {}).get("sign_boxes") or []
-        out = {}
-        for m in rec.get("p5_boxes") or []:
+        todo = []
+        for m in rec["p5_boxes"]:
             try:
                 box = boxes[m["index"]]
                 rows = [r for r in (m.get("all") or m["log"]).get("rows") or [] if isinstance(r, dict)]
-                res = sm.match(rec["page_no"], box, people_of(box, rows), logs)
-                if res:
-                    out[m["index"]] = res
-            except Exception as e:
-                print(f"  ! Signature match skipped on page {rec['page_no']}: {type(e).__name__}: {e}")
+                todo.append((m["index"], box, people_of(box, rows)))
+            except Exception:
+                continue
+        what = [[i, {k: box.get(k) for k in ("label", "row", "name", "date", "bbox")},
+                 [[r.get("name"), r.get("emp_id"), r.get("_page"), r.get("specimen_bbox")] for r in ppl]]
+                for i, box, ppl in todo]
+        key = hashlib.sha1(json.dumps([stamp, what], default=str, sort_keys=True).encode()).hexdigest()[:12]
+        cache = cache_dir / f"p5s_{rec['page_no']:04d}_{key}.json"
+        if cache.exists():
+            out = {int(k): v for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
+        else:
+            if sm is None:                                  # model loaded only when something is not saved yet
+                try:
+                    sm = SignatureMatcher(cfg, base_dir, pdf_path)
+                except Exception as e:
+                    print(f"  ! Signature match off: {type(e).__name__}: {e}")
+                    return
+            out, failed = {}, False
+            for i, box, ppl in todo:
+                try:
+                    res = sm.match(rec["page_no"], box, ppl, logs)
+                    if res:
+                        out[i] = res
+                except Exception as e:
+                    failed = True
+                    print(f"  ! Signature match skipped on page {rec['page_no']}: {type(e).__name__}: {e}")
+            if not failed:                                  # a failed box is tried again next run
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(out), encoding="utf-8")
         if out:
             rec["p5_sign"] = out

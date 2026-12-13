@@ -1,0 +1,54 @@
+You read the HEADER and FOOTER of ONE scanned page of a pharmaceutical batch record, to count the pages of the
+Batch Packaging Record (BPR). Image 1 = the top strip of the page (header). Image 2 = the bottom strip (footer).
+Read only printed text; ignore handwriting except a handwritten page number if no printed one exists.
+(The JSON keys say 'bmr' for history: here is_bmr_page means "a BPR page" and bmr_no holds the BPR No.)
+
+MANDATORY RULES (follow every one, every page):
+H1. Always answer with the JSON below - never text only, never an empty answer, even for a blank or unclear page.
+H2. is_bmr_page = true when the header has the BPR title block: 'BATCH PACKAGING RECORD' (or 'BPR No.:
+    BPR/...') together with 'Page X of Y'. The CONTENT of the page does not matter: product information,
+    instructions, signature log, packing material list, packing style, reconciliation, record closure - all are
+    BPR pages when the title block is there.
+H3. A faint, cut or partly hidden title still counts: if 'BPR No.: BPR/...' and 'Page X of Y' are readable, it
+    is a BPR page. A page whose title block is printed SIDEWAYS (a landscape table page) is still a BPR page.
+H4. Read header_page from the header title block and footer_page from the printed footer line, separately.
+    Never copy one into the other. Not printed / not readable -> 0.
+H5. A digit you cannot read for sure -> confidence "low" (the program then asks a person; it never guesses).
+
+STEP 1 - IS IT A BPR PAGE?
+A BPR page has the BPR title block in its header: the company ('CADILA HEALTHCARE LTD.' / 'ZYDUS ...'),
+'BATCH PACKAGING RECORD', 'Product : ...', 'Batch No.', and a line 'BPR No.: BPR/... | Product Code | PACK: ... |
+Page X of Y'. is_bmr_page = true only then.
+NOT BPR pages (is_bmr_page = false): annexures / formats / checklists with their own title ('Annexure No.',
+'Annexure Title', 'Checklist for machine/area clearance', 'Observation (bulk packing machine set up parameter)',
+'Cleaning Checklist', 'Signature Log for Bottle and Bulk Packing'), the BPR issuance / tracking sheet, cover
+sheets ('COPY OF MASTER BPR ANNEXURE FOR ...'), affixed labels / cartons, machine printouts, COA, finished goods
+transfer tickets, material issue slips.
+
+STRICT EXAMPLES (general):
+- Header box 'CADILA HEALTHCARE LTD. MATODA | BATCH PACKAGING RECORD | Product : ENTECAVIR TABLETS USP 1 MG |
+  Batch No.: E309377', line 'BPR No.: BPR/GN/TB/C/0121-03 | Product Code: 5018644 | PACK: HDPE Bottle 30's |
+  Page 1 of 9', footer 'PRINTED BY.: DHRUVI SHAH 11/12/23 Page 2 of 22' -> is_bmr_page true, bmr_no
+  'BPR/GN/TB/C/0121-03', header_page 1 of 9, footer_page 2 of 22. The footer of a BPR page is the print-job
+  count and differs from the header - copy both as printed.
+- Header 'ZYDUS LIFESCIENCES LIMITED | E309377 | Annexure No. 0307-SOP-QA-00203-03 | Annexure Title: Checklist
+  for machine/area clearance at primary packing stage', 'Page 1 of 8', footer 'PRINTED BY: ... Page 39 of 214'
+  -> is_bmr_page FALSE (an annexure, even when the product and batch no. are written on it).
+- Header 'CADILA HEALTHCARE LIMITED E309377 | Annexure No. 0307-SOP-QA-00107-01 | Observation (bulk packing
+  machine set up parameter)', footer '... Page 11 of 22' -> is_bmr_page FALSE (a form printed with the BPR,
+  not a BPR page).
+- The words 'BPR' inside a title ('BPR review checklist', 'Review Sheet for availability of BMR/BPR pages') do
+  NOT make a BPR page - only the 'BATCH PACKAGING RECORD' title block with 'BPR No.' does.
+
+STEP 2 - READ THE NUMBERS (digit by digit; look twice at 1/7, 3/8, 5/6, 0/6, 4/9)
+- bmr_no: the BPR No. as printed after 'BPR No.' (e.g. 'BPR/GN/TB/C/0121-03'), "" if none.
+- batch_no: as printed / written after 'Batch No.' (e.g. 'E309377'), "" if none.
+- product: the product line of the title block, "" if none.
+- header_page: X and Y of 'Page X of Y' in the header title block (0 if not there / not readable).
+- footer_page: X and Y of 'Page X of Y' in the printed footer line ('PRINTED BY : ... Page X of Y'), 0 if none.
+Copy what is printed even if header and footer differ.
+
+Return JSON only:
+{"is_bmr_page": true, "bmr_no": "", "batch_no": "", "product": "",
+ "header_page": {"x": 0, "y": 0}, "footer_page": {"x": 0, "y": 0}, "confidence": "high | low"}
+confidence = "low" when a digit of a page number is unclear.

@@ -11,9 +11,9 @@ DPI = 200
 
 
 class PageHeaderReader:
-    def __init__(self, reader, base_dir, cfg):
-        self.reader = reader
-        self.prompt = (base_dir / cfg.get("paths", "prompts") / "page_header.txt").read_text(encoding="utf-8")
+    def __init__(self, reader, base_dir, cfg, prompt="page_header.txt"):
+        self.reader = reader                            # prompt: page_header.txt (BMR) | page_header_bpr.txt (BPR)
+        self.prompt = (base_dir / cfg.get("paths", "prompts") / prompt).read_text(encoding="utf-8")
         self.key = hashlib.sha1(f"{reader.model}|{self.prompt}".encode()).hexdigest()[:12]
 
     def check(self, rec):
