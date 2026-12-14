@@ -322,7 +322,8 @@ def run(cfg, base_dir, pdf_path, records, people_of, logs):
     cache_dir = Path(base_dir) / cfg.get("paths", "output", fallback="output") / "cache" / Path(pdf_path).stem.replace(" ", "_")
     model = Path(cfg.get("run", "signature_model", fallback="models/signet.pth"))
     model = model if model.is_absolute() else Path(base_dir) / model
-    stamp = f"{model.name}|{model.stat().st_size if model.exists() else 0}|{cfg.getint('run', 'signature_dpi', fallback=600)}|v1"
+    # no file size in the key: a PC without the model file (pulled from git) still uses the saved results
+    stamp = f"{model.name}|{cfg.getint('run', 'signature_dpi', fallback=600)}|v2"
     sm = None
     for rec in records:
         if not rec.get("p5_boxes"):
@@ -347,9 +348,11 @@ def run(cfg, base_dir, pdf_path, records, people_of, logs):
             if sm is None:                                  # model loaded only when something is not saved yet
                 try:
                     sm = SignatureMatcher(cfg, base_dir, pdf_path)
-                except Exception as e:
-                    print(f"  ! Signature match off: {type(e).__name__}: {e}")
-                    return
+                except Exception as e:                      # no model / torch on this PC: saved pages still used
+                    print(f"  ! Signature match off for pages not saved yet: {type(e).__name__}: {e}")
+                    sm = False
+            if sm is False:
+                continue
             out, failed = {}, False
             for i, box, ppl in todo:
                 try:
