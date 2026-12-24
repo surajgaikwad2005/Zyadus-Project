@@ -135,7 +135,7 @@
   {
    "id": "P12",
    "rule": "Every polybag verification row (e.g. visual inspection of polybag) is signed with date by the person who verified it.",
-   "source": "SOP 0302-SOP-MFG-00184 (Poly Bag Tracking Record); SOP 0302-SOP-QA-00139-02 point 21",
+   "source": "SOP 0302-SOP-QA-00139-02 point 21",
    "severity": "Major",
    "check": "polybag_signs"
   },

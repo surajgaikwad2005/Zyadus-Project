@@ -39,6 +39,8 @@ const RULE_LOOK = {          // short name + icon path per rule id; unknown ids 
   P13: ["Overwriting (GDP)", "M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"],
   P14: ["Sequence", "M5 6h14M5 12h10M5 18h6M17 14l3 3-3 3"],
   P15: ["All pages present", "M7 3h7l5 5v13H7zM14 3v5h5"],
+  P16: ["Line clearance", "M9 12l2 2 4-4M5 4h14v16H5z"],
+  P17: ["Annexure linkage", "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"],
 };
 const RULE_TEXT = {};        // rule id -> full rule text (from /rules), used in the hover tip
 function ruleTip(id) {       // 'P1 · Batch number' + full rule text, shown when the mouse is on a rule tag / chip
@@ -56,7 +58,8 @@ document.addEventListener("mouseover", e => {
   const [head, ...rest] = t.dataset.tip.split("\n");
   tipBox.textContent = "";
   tipBox.appendChild(el("b", "", head));
-  if (rest.length) tipBox.appendChild(el("div", "", rest.join(" ")));
+  rest.filter(Boolean).forEach(line =>                            // one line each; 'SOP: ...' a little smaller
+    tipBox.appendChild(el("div", line.startsWith("SOP:") ? "sop" : "", line)));
   tipBox.hidden = false;
   const r = t.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
   const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left));
@@ -80,7 +83,9 @@ async function loadRules() {
     rules.forEach((rule, i) => {
       const look = RULE_LOOK[rule.id] || [rule.rule.split(" ").slice(0, 4).join(" "), "M5 12l5 5L19 7"];
       const card = el("div", "rule" + (rule.custom ? " custom" : ""));
-      card.title = rule.custom ? (rule.rule || rule.name) + "\n(custom rule - not checked automatically)" : rule.rule;
+      card.dataset.tip = rule.custom                                // small page tip: name, rule text, SOP reference
+        ? [rule.id + " · " + rule.name, rule.rule, "(custom rule - not checked automatically)"].filter(Boolean).join("\n")
+        : [rule.id + " · " + look[0], rule.rule, rule.source ? "SOP: " + rule.source : ""].filter(Boolean).join("\n");
       const ic = el("div", "ric" + (i % 2 ? " p" : ""));
       ic.appendChild(icon(look[1]));
       const tx = el("div", "rtx");

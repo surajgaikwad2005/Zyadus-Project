@@ -476,6 +476,9 @@ def batch_same(rec, mem, rule):                                                 
     mem.mark(rule["id"])
     if p1.get("found_by"):
         return []
+    if not is_bmr_page(rec):
+        return []                                       # only BMR (BPR) main pages: annexures, printouts, logs,
+                                                        # certificates are not checked (user 2026-12-14)
     header = {"bbox": [0, 0, 1000, int((rule.get("params") or {}).get("header_height", 450))]}
     # a 'Previous Batch Number' value is another batch's number: never compared (OCR codes on such lines are already
     # left out by the page reader)

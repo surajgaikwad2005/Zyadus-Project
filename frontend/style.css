@@ -236,9 +236,11 @@ footer { margin-top: 40px; padding: 18px 24px; border-top: 1px solid var(--line)
        line-height: 1.4; padding: 8px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18); pointer-events: none; }
 .tip b { display: block; font-size: 13px; margin-bottom: 2px; }
 .tip div { color: #d5dde6; }
+.tip div.sop { margin-top: 3px; font-size: 11.5px; color: #9fe3d8; }
 .tip[hidden] { display: none; }
 [data-tip] { cursor: help; }
 .chip[data-tip] { cursor: pointer; }
+.rule[data-tip] { cursor: default; }
 .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--err-soft); color: var(--err); }
 .f-row.check .tag { background: var(--chk-soft); color: var(--chk); }
 .f-err { font-weight: 600; font-size: 14px; }
