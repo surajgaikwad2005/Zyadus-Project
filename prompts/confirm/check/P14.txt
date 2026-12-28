@@ -1,0 +1,1 @@
+P14 order. Error: a step starts before the step that comes before it. No error: a date or time was read wrongly, or belongs to another lot; the step is a machine test or a setting that is done before its stage.

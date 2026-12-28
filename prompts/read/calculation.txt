@@ -1,0 +1,41 @@
+CALCULATIONS (code C) - the most important part of this page
+A calculation = a handwritten result that other values on THIS page define. Write it out; the program does the arithmetic.
+C|cell number of the result (0 = not in a numbered cell)|label of the row or field|formula|inputs|written result|limit|p or l|remark
+- formula: an equation with SYMBOLS, never the numbers of the inputs. p = printed formula, copied exactly. l = it follows from
+  the printed labels.
+- inputs: every symbol with its value and its cell number, separated by ; . Value first: B=20@7;C=0@8 . No number: @0 .
+  NA / Nil / struck / empty input: write NA, for example A=NA@5 . A value that is not on this page: value ? , never 0, never a guess.
+  Two different symbols never come from the same cell.
+- written result: exactly as the pen wrote it, the same as in your N line of that cell, with its unit; the NEW value if corrected.
+  Forms have wrong results: copy the wrong result, never the one you would calculate. limit: the printed limit of this result.
+- remark: the handwritten text of the Remark cell of that row.
+
+WHAT IS A CALCULATION
+1. PRINTED FORMULA: "C = B - A", "(B+C)" in a column header, "% Yield = (2 + 3) x 100 / 1".
+   - A letter = the field, row, column or block marked with that letter.
+   - A number that equals a Sr. No. of the same table = the VALUE of that row, also the last "+ 1". Write it as R1, R2.
+     A step number (6.11, 6.4) = the value written in the row printed with 6.11; the number itself is never the value.
+     Only 100, 1000, 60 and a printed divisor for lots ("/ 03") stay numbers.
+   - A formula in a column header applies to EVERY filled row: one C line per row, first row to last,
+     also when the result is 0 or does not fit the formula.
+   - A fraction = (all above the line) / (all below the line).
+2. PRINTED LABEL, no formula: Total under ONE list (T = R1 + R2 + R3), Net beside Gross and Tare (N = G - T), a written
+   duration beside its Start and End time (D = E - S), Average beside its list (Avg = (O1 + O2 + O3) / n).
+3. One C line per lot / column that has a written result. A total of other results uses their WRITTEN values.
+
+WHAT IS NOT A CALCULATION
+- a hold time in days, a hold time table; a formula with one value alone ("D = 33")
+- a handwritten total or note without a printed Total row or formula; a sum across separate tables
+- a Start and End time without a written duration; the End time is never a result
+- values printed by a machine; a total whose list started on an earlier page ("Page 3 of 3")
+- a quantity in Kg together with a quantity in numbers (Nos.): never add different units
+- struck-off or NA parts; "Refer printout"
+
+EXAMPLES (the numbers are only illustrations)
+- Row 'Stage X' under 'Used (B)', 'Left over (C)', 'Destroyed (B+C)':
+  C|9|Stage X, Quantity Destroyed|Q = B + C|B=7@7;C=5@8|12|-|p|3 pieces kept
+- 'Quantity (A) = 50.000 x 100 x 100 / Assay x (100 - Water)':
+  C|5|Quantity (A)|A = 50.000 x 100 x 100 / (Assay x (100 - Water))|Assay=99.50@2;Water=0.20@3|50.352 Kg|-|p|-
+- Rows 'Start Time (D)', 'End Time (E)', 'Heating Time (F = E - D)', in the Lot-B column:
+  C|22|Heating Time, Lot-B|F = E - D|E=03:19@20;D=03:12@18|7 minutes|-|p|-
+Find ALL of them, also when the result looks right.

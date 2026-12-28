@@ -42,6 +42,9 @@ class Memory:
         self.dropped = []                      # findings explained as handwriting misreads etc.
         self.attendance = None                 # AttendanceRegister loaded from input/ (RM-03); None = not configured
         self.annexures_found = {}              # annex_no -> {pages, stage, type, section, batch, product_code, batch_size, product_name}  (P17)
+        self.annex_pages = []                 # (annexure no., pdf page, {batch no.: who read it}, title) of every annexure page  (P17)
+        self.annex_reads = {}                 # pdf page -> batch numbers of an annexure page, as step3_store/to_others.batches gives them  (P17)
+        self.annex_campaigns = []             # (annexure no., pdf page, [batch nos. of 'Campaign Batch Nos.'], title)  (P17)
         self.bmr_annex_refs = []              # (sop_no/KW:keyword, stage, pdf_page) refs in BMR steps   (P17)
         self.product_code = None               # product code from BMR page 1 (e.g. "3018610")           (P17)
         self.batch_size = None                 # batch size in kg, normalised (e.g. "148")                (P17)

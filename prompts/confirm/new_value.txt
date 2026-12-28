@@ -1,0 +1,4 @@
+The picture shows a cell of a handwritten form (thin red frame) and what stands around it. In this cell the old value "{old}" was crossed out.
+Which value is valid now? It is the one WITHOUT a line through it: beside the crossed-out value, or directly below or above it, also outside the red frame.
+If every number in the frame has a line through it, the valid value stands just below or above the frame.
+Do not take a value from a neighbour column. Never calculate. Answer with the valid value alone, unreadable = ?

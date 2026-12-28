@@ -1,0 +1,2 @@
+P8 empty field. Error: a field that somebody had to fill in is empty and no pen line runs through its row or column. A NA line covers only the rows it runs through: an empty field above or below the line is an error. A stamp covers nothing.
+No error: a value, tick, dash or OK stands in the field; a pen line or NA runs through its row or column; the box is printed grey; the place is a heading, a serial number, a label, a margin or a part of a bigger box that is filled in; the printed text stands beside it and nothing is to be written there.

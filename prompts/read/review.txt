@@ -1,0 +1,6 @@
+REVIEW / RELEASE BLOCK (code R), only under a heading like "Review of BMR", "Batch Record is Reviewed for ... Stage",
+"Batch Record Review and Release"
+R|stage reviewed|production y/n|date|QA y/n|date|released y/n|date|released to|review sheet: attached, not attached or -|its number
+- y = any pen mark inside that box, also a tiny one. Each date from its OWN box only; a corrected date: the new one.
+- "released to" = the next stage named or ticked, else - . The whole block struck off: R|x
+Example: R|Coating|y|05/11/31|y|06/11/31|n|-|Packing|attached|QA-77-03

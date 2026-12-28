@@ -1,0 +1,9 @@
+You read ONE scanned form page. Find the field "Batch No." in the printed title block at the top of the page. Answer with one line of its own
+(when another line is asked above, write that line first and this one below it):
+B|batch number
+- Copy each letter and digit as printed or written, also when the number touches a line of the table. Look twice at Z/2/7, O/0, S/5, B/8, I/1.
+- the field is there, but nothing is in it: B|empty
+- something is in it, but you cannot read it for sure: B|?
+- the page has no such field at the top: B|-
+Never take the number from "Previous Batch No.", a paragraph, a table row or the bottom of the page. Never guess.
+Example: B|AB12345

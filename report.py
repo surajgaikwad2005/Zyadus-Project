@@ -17,10 +17,6 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 SEVERITY_ORDER = {"Critical": 0, "Major": 1, "Minor": 2}
-SEVERITY_FILL = {"Critical": "FF7C80", "Major": "F8CBAD", "Minor": "FFF2CC"}
-STATUS_FILL = {"FAIL": "F8CBAD", "PASS": "C6EFCE", "NOT CHECKED": "FFEB9C"}
-FINDING_COLUMNS = ["PDF name", "Page no.", "Rule ID", "Rule", "Finding (what is present)", "Error", "Reason",
-                   "Second look"]
 
 
 def pages_text(page):
@@ -36,11 +32,6 @@ def first_page(f):
 
 def ordered(findings):
     return sorted(findings, key=lambda f: (first_page(f), SEVERITY_ORDER.get(f["rule"]["severity"], 3), f["rule_id"]))
-
-
-def finding_row(pdf_name, f):
-    return [pdf_name, pages_text(f["page"]), f["rule_id"], f["rule"]["rule"], f["finding"], f["error"], f["reason"],
-            f.get("verified") or ""]
 
 
 def cell_value(v):
@@ -70,19 +61,6 @@ def _sheet(wb, title, headers, rows, widths, fill_col=None, fills=None):
     ws.auto_filter.ref = ws.dimensions
 
 
-def summary_lines(pdf_name, findings, status, dropped, meta):
-    st = Counter(s["status"] for s in status)
-    prim = [s for s in status if s["rule"]["id"].startswith("P")]
-    return [
-        ("PDF", pdf_name), ("Pages reviewed", meta["pages"]), ("LLM", meta["llm"]), ("Run time", meta["time"]),
-        ("Findings", len(findings)),
-        ("Dropped by second look", len(dropped)),
-        ("Rules", f"{len(status)}: FAIL {st['FAIL']}, PASS {st['PASS']}, NOT CHECKED {st['NOT CHECKED']}"),
-        ("Primary rules (P1-P15) checked", f"{sum(s['status'] != 'NOT CHECKED' for s in prim)} of {len(prim)}"),
-        ("Note", "Findings are flags for QA review, not final decisions."),
-    ]
-
-
 REPORT_COLUMNS = ["Page No.", "Rule", "Error", "Reason"]
 
 
@@ -100,15 +78,29 @@ def _box(b):
     return None
 
 
-EXACT_BOX = ("ocr+lines", "ocr+ink")        # box found on the page image (table cell / ink after 'label =')
+EXACT_BOX = ("ocr+lines", "ocr+ink", "cell")        # box found on the page image (table cell / ink after 'label =')
+
+
+APPROX_PAD = 30                             # 0-1000 page units added above and below an approximate box
+
+
+def is_approx(f):
+    """Box that is only the reader's guess (the cell was not found on the page image). P1 = the header area, P8 / P11 /
+    P15 / P17 place their boxes themselves."""
+    return f.get("rule_id") not in ("P1", "P8", "P11", "P15", "P17") and f.get("box_from") not in EXACT_BOX
 
 
 def drawn_box(f):
-    """Box drawn in the PDF / web page. P7: only a box found on the page image - the reader's own pixel guess is
-    often a column or row off, and no box is better than a box on the wrong cell (it still feeds the second look)."""
-    if f.get("rule_id") == "P7" and f.get("box_from") not in EXACT_BOX:
-        return None
-    return _box(f.get("bbox"))
+    """Box drawn in the PDF / web page: the box found on the page image; not found -> the reader's own position,
+    which is often 1-2 rows off, so it is drawn taller and dashed = 'approximate' (see is_approx)."""
+    b = _box(f.get("bbox"))
+    if b and is_approx(f) and f.get("box_from") != "approx":    # 'approx' = saved review: already made taller
+        if b[3] <= 25:                                          # reader gave no position (0, 0, 0, 0)
+            return None
+        if b[3] - b[1] >= 60:                                   # a large area (step, table): tall enough already
+            return b
+        return [max(0, b[0] - 10), max(0, b[1] - APPROX_PAD), min(1000, b[2] + 10), min(1000, b[3] + APPROX_PAD)]
+    return b
 
 
 def write_json(path, findings, dropped, meta):
@@ -125,7 +117,7 @@ def write_json(path, findings, dropped, meta):
                 "severity": (f.get("rule") or {}).get("severity", ""),
                 "source": (f.get("rule") or {}).get("source", ""),
                 "error": f.get("error") or "", "reason": f.get("reason") or "", "finding": f.get("finding") or "",
-                "bbox": drawn_box(f) if len(pages) == 1 else None, "box_from": f.get("box_from") or "",
+                "bbox": drawn_box(f) if len(pages) == 1 else None, "box_from": "approx" if is_approx(f) else f.get("box_from") or "",
                 "mark": f.get("mark") or "", "kind": "error"}
     errors = [row(i, f) for i, f in enumerate(ordered(findings))]
     # user 2026-12-03: only errors are shown (web list + highlighted PDF); 'Check by hand' items are not listed
@@ -163,31 +155,6 @@ def _shade(cell, hex_color):
     shd.set(qn("w:color"), "auto")
     shd.set(qn("w:fill"), hex_color)
     tc.append(shd)
-
-
-def _table(doc, headers, rows, widths_cm, fill_col=None, fills=None, font_pt=8):
-    t = doc.add_table(rows=1, cols=len(headers))
-    t.style = "Table Grid"
-    for i, h in enumerate(headers):
-        c = t.rows[0].cells[i]
-        c.text = h
-        c.paragraphs[0].runs[0].font.bold = True
-        c.paragraphs[0].runs[0].font.size = Pt(font_pt)
-        c.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-        _shade(c, "305496")
-    for row in rows:
-        cells = t.add_row().cells
-        for i, v in enumerate(row):
-            cells[i].text = "" if v is None else str(cell_value(v))
-            for p in cells[i].paragraphs:
-                for r in p.runs:
-                    r.font.size = Pt(font_pt)
-            if fill_col == i and v in (fills or {}):
-                _shade(cells[i], fills[v])
-    for row in t.rows:
-        for i, w in enumerate(widths_cm):
-            row.cells[i].width = Cm(w)
-    return t
 
 
 def _shade(cell, hex_fill):
@@ -593,7 +560,8 @@ def write_pdf(path, pdf_path, findings, checks=()):
                                pymupdf.Point(target.x1 - 2, target.y0 + 2) * derot, color=red, width=1.5)
             elif target is not None:                                # problem area: see-through yellow, red border
                 page.draw_rect(target * derot, color=red, fill=CHECK_COLORS["fill"] if chk else (1, 1, 0),
-                               fill_opacity=0.30, width=1.2)
+                               fill_opacity=0.12 if is_approx(f) else 0.30, width=1.2,
+                               dashes="[4 3] 0" if is_approx(f) else None)
             width = 230 if f.get("mark") != "strike" else 34
             lines = sum(max(1, len(line) // 58 + 1) for line in text.split("\n"))
             spot = _place_text(page, target, (width, lines * 10 + 6), taken.setdefault(pn, []))

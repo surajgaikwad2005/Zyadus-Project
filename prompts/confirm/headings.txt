@@ -1,0 +1,5 @@
+The pictures show single cells cut out of a form. A small red NUMBER stands left of each cell. Copy only the PRINTED text of each cell (black print), all its lines in one line.
+- Printed limits exactly, with sign, number and unit, for example: Pressure Limit: NMT -44 Pascal
+- Leave out handwriting (pen, mostly blue) and the pale watermark. No printed text in the cell: -
+One line per cell: number|printed text
+Answer for these numbers, in this order: {numbers}

@@ -1,0 +1,6 @@
+The image is ONE scanned page of a pharmaceutical batch record that a program could not recognise. Answer with one line:
+U|kind|title|batch number|signed y or n
+- kind: bmr = page with the title BATCH MANUFACTURING RECORD; form = annexure, checklist, note or other form to fill in;
+  printout = printed by a machine; label = pasted label(s); photo = photo or picture; empty = nothing on it
+- title: the printed title, else - . batch number: as printed or written, else -
+Example: U|printout|WEIGHING SLIP|AB12345|y

@@ -1,0 +1,1 @@
+P17 attached form. Error: the batch number on the form is another one than expected, or the form has none. No error: the expected number is printed at the top of the page or written in its field; the other number stands in a row "Previous Product" or "Previous Batch"; the number was read wrongly.

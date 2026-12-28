@@ -1,0 +1,4 @@
+BATCH NUMBER (code B)
+Read it only from the page header or the form's own "Batch No." field: B|batch number
+Never from a paragraph, a table row, a stamp or "Previous Batch No.". Copy each letter and digit; look twice at Z/2/7, O/0, S/5, B/8, I/1.
+No such field, empty or unreadable: B|-

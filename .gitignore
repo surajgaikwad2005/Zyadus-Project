@@ -1,17 +1,39 @@
 # secrets
 .env
+.env.*
 
 # company data (confidential) and results
 input/
+# output/ also holds output/cache: text read from the BMR pages
 output/*
-# cached model answers per PDF (JSON, ~15 MB) ARE pushed - they contain text read from the BMR pages
-!output/cache/
 debug.log
+
+# business / client documents and generated reports
+*.docx
+*.xlsx
+*.pdf
+~$*
+
+# internal meeting material and SOPs
+Understanding BMR Revitalization*.json
+BMR REVITALIZATION/
+
+# docs (kept on the PC only)
+docs/
+
+# signature model weights (large; copy to models/ by hand - see config.ini signature_model)
+models/
+*.pth
 
 # python
 venv/
+.venv/
 __pycache__/
 *.pyc
+
+# personal editor settings
+.vscode/
+.idea/
 
 # old backups (git history keeps old versions)
 *.bak
@@ -19,32 +41,10 @@ config_before_closeup.ini
 rules/final_rules_before_p5fix.json
 prompts/*_old.txt
 prompts/*_before_*.txt
-docs/frontend_before_redesign/
-
-# docs (kept on the PC only)
-docs/
-
-# internal meeting material
-Understanding BMR Revitalization*.json
-BMR REVITALIZATION/
-
-# personal editor settings
-.vscode/
-
-# undo backups made during development (kept on the PC only)
 backup_before_*/
 *_before_*.py
 *_before_*.ini
 rules/*_before_*.json
 
-# runtime log (the severity edit page was removed; severity now comes from rules/severity.yaml)
+# runtime log (severity comes from rules/severity.yaml)
 rules/severity_log.json
-
-# business / client documents and generated reports
-*.docx
-*.xlsx
-*.pdf
-
-# signature model weights (large; download separately - see config.ini signature_model)
-models/
-*.pth

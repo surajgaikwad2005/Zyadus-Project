@@ -1,0 +1,1 @@
+P1 batch number. Error: the page shows another batch number than expected, or none. No error: the expected number stands on the page, printed or clearly written; the other number belongs to a previous batch or product.

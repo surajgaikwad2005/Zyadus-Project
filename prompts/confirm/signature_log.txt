@@ -1,0 +1,10 @@
+The picture shows a signature log: a table in which every person who works on the batch writes one row by hand.
+Read every row in which a person is written, from top to bottom, exactly as it is written. One line per person:
+employee no.|name|department|date|activity
+For example: 40312|Meera Joshi|Production|05/11/31|Coating
+- Read the employee no. and the date digit by digit. The dates of one log are usually the same few days.
+- department and activity can be short codes: QA, IPQA, DPQA, QC, WH. Never turn a code into a word. Look twice at Q / O and P / F.
+- Leave out the specimen signature, the printed headings and the pale watermark.
+- Leave out empty rows and rows struck off with a line or NA.
+- Every line has all five fields. A field you cannot read: ?   A field with nothing written in it: -
+Write only these lines. No person in the table: none

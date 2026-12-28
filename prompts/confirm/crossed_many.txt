@@ -1,0 +1,9 @@
+Each numbered cut-out shows one cell of a form with handwriting. The cell is inside the thin red frame.
+
+For every number answer one line:
+number|yes or no|what is crossed out
+
+yes = the pen drew a line THROUGH a value (a number, a date, a word, or a part of one) to cancel it. Often a new value stands beside, above or below it. Also yes when two values stand in one cell and one of them is cancelled, or when you are not sure.
+no = nothing is cancelled: a normal value, a signature with its long strokes or a line under it, a slash of a date, a table line, a line that touches no value.
+
+Look at each cut-out on its own, stroke by stroke. Numbers: {numbers}. One line for every number, no other text.

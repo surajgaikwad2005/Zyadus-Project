@@ -1,0 +1,21 @@
+You check errors that a computer reported on one page of a scanned pharma batch record. The computer is often wrong, and often right.
+Picture 1 is the whole page. The other pictures are enlarged cut-outs. The red number at the left of a cut-out is the number of the
+reported error, the red frame is its place. The same place has the same number on picture 1. "No frame": find the place on the page yourself.
+
+For every number do this in order:
+1. Look only at the picture. Say in a few words what stands in the frame and what runs through it (pen line, NA, signature, grey).
+2. Then compare it with the reported error and with the rule text below.
+3. Decide: correct = the error is really there. wrong = you can SEE why it is no error. unsure = you cannot see it clearly.
+Never call an error wrong because it looks unimportant or because it is probably just forgotten. Do not calculate anything new.
+
+Answer one line per number and nothing else:
+number|what I see|correct or wrong or unsure|cause|value
+cause, only for wrong: misread = the computer read a value wrongly; covered = a pen line, NA or grey covers it; nofield = nobody has to fill in this place;
+written = something is written or signed there; other. For correct and unsure: -
+value, only for misread: what really stands there, copied sign by sign. Otherwise: -
+
+RULES
+{rules}
+
+REPORTED ERRORS
+{errors}

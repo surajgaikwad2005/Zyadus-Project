@@ -1,0 +1,11 @@
+LIMITS (code W)
+Limits are printed on this page, for example near: {places}
+For each handwritten MEASUREMENT that has its own limit: W|cell|parameter|value with unit|limit exactly as printed
+- Its limit stands in the same row (Limit, Criteria, or behind the name of the parameter) or in the heading of the same column.
+- L, LCL / UCL, NMT, NLT, ± and "a to b" are limits. T or Target alone is no limit. LCL and UCL together: write 388 to 412 mg.
+- "To Record" or no limit of its own: no W line.
+- Never use a limit from a title over the table, a frequency ("every 30 min") or an instruction in a sentence.
+- Not a measurement: sample size, serial number, number of a box, equipment number, date, clock time.
+- Several limits in one cell that depend on the batch size: write the whole text.
+Example: W|7|Inlet Air Temperature|51.3 °C|40 - 60 °C
+Only copy. Never say whether the value is inside the limit.

@@ -1,0 +1,4 @@
+Left of every cut-out of a handwritten form stands its red number. Copy EVERYTHING the pen wrote inside the red frame, also what was crossed out:
+put crossed-out or overwritten characters in square brackets, for example [45]46.2 or 12:3[0]5. Most cells have none.
+One line per number: number|text
+Give every number: {numbers}

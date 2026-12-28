@@ -1,0 +1,1 @@
+P13 correction. Error: a written value was changed (struck and written new, or written over) without a sign and date for it. No error: only one value stands there; the stroke belongs to a signature or a date; the second number is the date of a signature; a sign with date stands beside the change, or a * stands at it and a signed note with * stands on the page.

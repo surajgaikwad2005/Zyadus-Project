@@ -1,0 +1,9 @@
+SIGNATURE LOG (codes T and L) - the most important part of this page
+First the title: T|printed title|y or n
+- when a stage heading is printed above the log, give both: T|7.0 COATING STAGE / 7.1 SIGNATURE LOG|y
+- y = a column "Activity Performed" (or "Activity") is printed, else n
+The rows of the log are the numbered cells (N lines). Read them extra carefully, digit by digit and letter by letter:
+- department and activity also as short codes: DPQA, IPQA, QA, WH. Never turn a code into a word. Look twice at Q / O and P / F.
+- the dates of one log are usually the same few days: look twice at 6/8, 1/7, 0/6.
+Only for a filled log row WITHOUT red numbers: L|employee no.|name|department|date|activity
+The specimen signatures are not sign places. Do not repeat the log's own cells as V or S lines.

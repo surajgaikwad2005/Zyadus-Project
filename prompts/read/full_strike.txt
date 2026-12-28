@@ -1,0 +1,8 @@
+The image is ONE scanned form page that seems to be struck off as a whole: a long pen line runs over it. Answer with one line:
+F|y or n|y or n|y or n|date
+1. y = the line really strikes off the whole page and no entry is filled in; n = some row or field IS filled in
+2. y = "NA" is written on or beside the line
+3. y = a signature or initials stand at the line or at its end
+4. the date written with that signature, day / month / year, else -
+Copy only what you see. Not sure: ?
+Example: F|y|y|y|05/11/31

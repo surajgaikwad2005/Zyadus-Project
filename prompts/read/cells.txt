@@ -1,0 +1,13 @@
+CELLS (code N)
+Cells with handwriting have a small red NUMBER at their top left (the number is not part of the form).
+Read each numbered cell on its own: N|number|value
+- a signature is a scribble, initials or a short name in a sign cell: write only the letter s and the date, never the name:
+  N|14|s 05/11/31 . No date written: N|14|s
+- a tick = v, a cross = x, NA or a dash = NA, only a strike line = X
+- words are copied whole, all lines of the cell. A note such as "Refer printout": copy the note.
+- printed text only, or nothing written: N|14|-   (never copy printed text here, never invent a signature)
+- printed text with handwriting (a ticked, circled or filled-in word): only what the pen shows, e.g. N|14|v Machine B
+- a cell with a changed value: the NEW value here, and a K line as well when CORRECTIONS are asked below
+The printed words around each cell, so that you do not mix up neighbours:
+{list}
+Give every number from 1 to {cells}, in order. Skip none, add none, never leave the value empty.

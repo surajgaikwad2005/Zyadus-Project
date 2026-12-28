@@ -1,0 +1,7 @@
+PROCESS STEPS WITH A DATE OR TIME (code P), one line per step and lot
+P|step no. and name|lot|date|start|end|y or n
+- Only a real process step with its own written Start and End (Finish) time, such as sifting, mixing, drying or compression.
+  NOT a step: a table of room readings (time with temperature, % RH, differential pressure), line clearance, hold time, signature log.
+- date: the step's own date, else the date of its Done By sign. start / end: hh:mm. Never mix the times of two lots.
+- y only when the step puts two or more materials TOGETHER: dry mixing, blending, lubrication, binder addition, wet granulation,
+  kneading. n for sifting alone, dispensing, weighing, drying, milling, compression, cleaning, line clearance, sampling.

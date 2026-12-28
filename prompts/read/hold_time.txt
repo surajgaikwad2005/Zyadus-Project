@@ -1,0 +1,4 @@
+HOLD TIME TABLE (code H), one line per filled row of a "Hold Time Period Verification" table only
+H|row or stage|previous stage completed on|next stage started on|hold time as written|standard period as printed
+Example: H|Coating to Packing|05/11/31|09/11/31|04 days|30 Days
+Keep the units. A corrected hold time: the new value. A struck / NA row: hold time = NA.

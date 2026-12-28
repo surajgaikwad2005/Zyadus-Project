@@ -1,0 +1,6 @@
+Each picture shows small cut-outs of a handwritten form. Left of every cut-out stands its red number. The cell to read has a thin red
+frame; anything outside the frame belongs to other cells.
+Copy exactly what the pen wrote in the frame, digit by digit. Never correct, never guess.
+Dates as dd/mm/yy: look twice at the day (0 / 1, 1 / 2) and the year. A signature: its date, else s.
+One line per number, nothing else: number|value
+Give every number: {numbers}

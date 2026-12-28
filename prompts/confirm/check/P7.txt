@@ -1,0 +1,1 @@
+P7 calculation. Error: the written result does not fit the written values. Every difference counts, also a small one or one between two clock times and a written duration. No remark excuses it. No error only when one of the values in the reason was read wrongly: compare each of them with the page, sign by sign.

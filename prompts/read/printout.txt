@@ -1,0 +1,5 @@
+MACHINE PRINTOUT (codes M and A)
+The printed values are already known from OCR. Copy only:
+M|equipment ID|batch no. with any suffix|product|start date and time|end date and time|set time in minutes|set RPM
+A|time|alarm text|incoming, outgoing or acknowledged     (one line per printed alarm)
+Handwriting on the printout, such as a tick, a note or a changed value, goes into V lines; signatures into S lines.

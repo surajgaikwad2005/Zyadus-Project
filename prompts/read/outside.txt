@@ -1,0 +1,4 @@
+HANDWRITING OUTSIDE THE NUMBERED CELLS (code V)
+Values written on a line, beside a printed label, or in the margin: V|printed label, exactly as printed|value
+Example: V|Pump No.|88-B
+Never repeat a numbered cell. Never the printed header, footer or "PRINTED BY". Skip struck-off parts, signatures (they are S or N lines) and anything that is inside a numbered cell.

@@ -1,0 +1,7 @@
+The pictures show single cells cut out of a form. A small red NUMBER stands left of each cell. In each cell somebody signed by hand, mostly with a date.
+Write the letters of the signature as you read them: a short name or initials, for example Kiran, Kirn, AVK
+- Only letters that are really there. Do not turn them into a known name.
+- Leave out the date, the printed text and the pale watermark.
+- Only a scribble without readable letters: -
+One line per cell: number|letters
+Answer for these numbers, in this order: {numbers}

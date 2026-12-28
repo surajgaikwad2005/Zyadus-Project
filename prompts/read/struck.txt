@@ -1,0 +1,4 @@
+STRUCK-OFF PARTS OF THIS PAGE: {struck}
+A long pen line, often ending with NA + sign / date, means "not used". Only the rows and fields this line runs through are struck:
+do not calculate or report them. A numbered cell there still gets its line: N|number|X , or the NA / sign / date of the strike when
+that is written in it. Filled rows above and below the line are real entries: read them normally.

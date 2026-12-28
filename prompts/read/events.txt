@@ -1,0 +1,3 @@
+EVENTS (code E): a deviation, breakdown, interruption, OOS, OOT, incident or change control REALLY WRITTEN BY HAND here
+E|text as written|its number, if any
+Printed instructions, printed reference numbers, NA and struck-off tables are not events: write no E line.

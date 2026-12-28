@@ -1,0 +1,3 @@
+POLY BAG TRACKING RECORD (code Y), one line per filled stage row
+Y|stage|requested|issued (A)|used (B)|left over (C)|destroyed (B+C)|remark|remark signed y/n
+Copy the numbers exactly, keep NA and 0. A corrected number: the new one.

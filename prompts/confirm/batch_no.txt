@@ -1,0 +1,5 @@
+The picture is cut out of a form. Read the batch number written by hand or printed in the field "Batch No.".
+Copy it sign by sign, exactly as it is written. It is mostly one to three capital letters and then digits.
+Look at every sign by itself: 1 or 7, 3 or 5 or 8, 0 or 6 or 9, 2 or Z. Do not guess and do not complete a number.
+A sign you cannot read for sure: write ? in its place.
+Answer with the number only, nothing else. Field empty: -

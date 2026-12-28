@@ -1,0 +1,4 @@
+Left of every cut-out of a handwritten form stands its red number. The writer sometimes crossed out a wrong value with a short line and wrote the right one beside or below it,
+or wrote a new digit on top of an old one. Look at each cut-out: is there a crossed-out or overwritten value inside or at the red frame?
+One line per number: number|yes or no|crossed-out value|valid value
+Give every number: {numbers}

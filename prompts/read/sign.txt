@@ -1,0 +1,6 @@
+SIGNATURES OUTSIDE THE NUMBERED CELLS (code S)
+Only sign places WITHOUT a red number, for example "Checked By: ____" under a table or a signature in the margin:
+S|printed label beside it, else "margin"|y, n or x|date
+- y = any pen mark in it, also a tiny stroke. n = completely empty. x = struck off or NA.
+- date: in, under, beside or above the sign, else - . A hurried 2 can look like 1.
+Signatures inside numbered cells are already in the N lines: never repeat them here.

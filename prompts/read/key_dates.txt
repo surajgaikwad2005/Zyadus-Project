@@ -1,0 +1,5 @@
+BATCH DATES (code D), only the date fields of the whole batch, found by their printed label
+D|commencement, completion, mfg or exp|date as written, or empty when the field is printed but not filled
+- commencement = "Date of Commencement", completion = "Date of Completion", mfg = "Mfg. Date", exp = "Exp. Date"
+- never put the sign date of a box here, never fill one field from another
+- the signs of the completion row are S or N lines as usual

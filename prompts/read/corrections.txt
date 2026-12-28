@@ -1,0 +1,16 @@
+CORRECTIONS (code K)
+A handwritten VALUE that was CHANGED after it was first written, only when you can SEE two different values in one place.
+K|cell number (0 = not in a numbered cell)|row and column label|old value|new value|method|initials y/n|reason|date|asterisk y/n|what proves it
+- method: strike = ONE line through the old value, still readable, new value written separately
+          over   = the new value written ON TOP of the old one, or two values in one place
+          blot   = the old value blacked out, cannot be read (old value = ?)
+- initials: y when initials / a short signature belong to the change: beside, above, below, in the next cell or in the margin of
+  the same row. Look along the WHOLE row to the margin before you write n.
+- reason: WE, CE, OE, a remark, else - . date: the date written with the change, else - .
+- asterisk: y when a * stands right beside the changed value.
+- one sign in the margin may belong to two changes beside it.
+Dates and times are values too: a day struck out or overwritten with a new day beside it is a change. Look at each digit: an extra stroke of a DIFFERENT digit (1 made to 4 or 7, 0 to 6 or 8, 3 to 8,
+5 to 6), a moved decimal point, an added minus.
+NEVER report: messy, thick or retraced handwriting with the SAME digit; a writer's own style (hooked 1, open 4, slashed 0); a unit
+or note beside a value; ticks; rows struck off with a line / NA; signatures; printed text; marks on a table line.
+Not sure: do not report it. No change on the page is the normal case.

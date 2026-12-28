@@ -1,0 +1,1 @@
+P2 signature. Error: a place for a sign (Done by, Checked by, Verified by ...) is empty, or a sign or its date is missing. No error: a signature or initials stand there; one signature is written over several rows; a pen line or NA covers this row; the frame lies on a heading or a printed text; the row has no entry at all and is struck off.

@@ -1,0 +1,11 @@
+The picture is the top strip of ONE scanned page of a pharmaceutical batch document. Read its printed title block. Ignore handwriting and stamps.
+
+Answer with exactly one line: four values separated by |, without their names
+
+<record> | <number> | <page> | <total>
+
+record = BMR when the title block says BATCH MANUFACTURING RECORD or has a "BMR No.", BPR when it says BATCH PACKING RECORD, BATCH PACKAGING RECORD or has a "BPR No.", else NO (an annexure, a checklist, a review sheet, a printout, a label: also when it only mentions a BMR in its title)
+number = the complete number printed after "BMR No." or "BPR No.", every letter, digit, / and - exactly as printed
+page and total = the two numbers of "Page ... of ..." in the title block
+
+Write - for a value that is not printed or that you cannot read for sure. Never guess a digit. No other text.

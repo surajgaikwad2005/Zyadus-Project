@@ -1,0 +1,3 @@
+The picture is one cell of a handwritten form (thin red frame). Is there a short pen line that goes THROUGH digits or letters, so that they are cancelled?
+A line that lies UNDER a name or between a signature and its date does not count. Strokes that belong to a letter or digit do not count.
+Answer: yes|the cancelled text   or   no|-

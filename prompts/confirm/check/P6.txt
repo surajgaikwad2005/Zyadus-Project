@@ -1,0 +1,1 @@
+P6 limit. Error: the recorded value is outside the printed limit. No error: the value was read wrongly (look for the decimal point and for a crossed-out digit), or the limit belongs to another row or column, or the frame holds no measured value.

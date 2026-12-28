@@ -1,0 +1,7 @@
+A value in the red frame was corrected by hand. Such a correction must have a reason and a signature with date, written as a small note.
+Find the note that belongs to it:
+- close to the frame, or in the empty margin at the end of the SAME row, or
+- when a * stands at the corrected value: a note that starts with the same * anywhere on the page, also in the margin or at the bottom.
+The normal sign columns of the table are NOT such a note. A note at another row is NOT such a note.
+Answer with one line: reason|signature y or n|date|star y or n
+reason = the short code in the note (WE, CE, OE, WR ...), else - . star = y when a * stands at the value in the frame. No note found: -|n|-|n

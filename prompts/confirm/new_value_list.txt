@@ -1,0 +1,3 @@
+The picture shows a cell of a handwritten form (thin red frame) and what stands around it. Somebody crossed out one or more values in the frame.
+List every value in the frame and directly below or above it in the same column, from top left to bottom right, one per line: value|crossed or valid
+crossed = a pen line runs through its digits. valid = no line through it. Printed text does not count.
