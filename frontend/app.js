@@ -358,6 +358,8 @@ async function showResult(id, s) {
   $("startView").hidden = true;
   $("resultView").hidden = false;
   $("newReview").hidden = false;
+  $("backBtn").hidden = false;
+  if (!(history.state && history.state.result)) history.pushState({ result: id }, "");   // browser Back = start page
   $("topbarIn").classList.add("full");               // result screen uses the whole width
   window.scrollTo(0, 0);
 }
@@ -744,9 +746,10 @@ window.addEventListener("resize", () => {
 });
 
 // ---------- new review: back to the start page ----------
-$("newReview").onclick = () => {
+function goStart() {
   $("resultView").hidden = true;
   $("newReview").hidden = true;
+  $("backBtn").hidden = true;
   $("topbarIn").classList.remove("full");
   $("startView").hidden = false;
   $("status").hidden = true;
@@ -760,7 +763,11 @@ $("newReview").onclick = () => {
   setDropText("Click to choose a PDF", "or drag and drop it here");
   checkPages();
   loadRecent();
-};
+}
+// Back / New review / browser Back: all return to the start page
+$("backBtn").onclick = () => { if (history.state && history.state.result) history.back(); else goStart(); };
+$("newReview").onclick = $("backBtn").onclick;
+window.addEventListener("popstate", () => { if (!$("resultView").hidden) goStart(); });
 
 loadRules();
 loadRecent();
