@@ -29,6 +29,16 @@ def duration_hours(text):
     return n[0] * 24 if n else None                                         # printed hold tables count in days
 
 
+def _digit_missed(h, d1, period):
+    """'5/04/23' to '20/04/23' with '5 days' written: the first digit of the day was not read (15/04/23).
+    True when the from date has a one-digit day and a 1 or 2 in front makes the dates agree with the written period."""
+    text = str(h.get("from_date") or "").strip()
+    if period is None or d1 is None or not re.match(r"[1-9](?!\d)", text):
+        return False
+    tries = [parse_date(first + text) for first in "12"]
+    return any(d and d <= d1 and abs((d1 - d).days * 24 - period) <= 24 for d in tries)
+
+
 def hold_time(rec, mem, rule):                                                      # P10
     """ONLY: the Hold Time Period of each hold-time-table row must not exceed its Standard Period."""
     out = []
@@ -41,6 +51,12 @@ def hold_time(rec, mem, rule):                                                  
         mem.mark(rule["id"])
         # the dates of the row are a second source: written period empty / smaller than the dates show
         if by_dates is not None and by_dates > standard + 24 and (period is None or by_dates > period + 24):
+            if period is not None and period <= standard + 1e-9 and _digit_missed(h, d1, period):
+                mem.dropped.append({**finding(rule, rec, f"{h.get('label') or 'Hold time'}: {h.get('from_date')} to "
+                                              f"{h.get('to_date')}", "Check by hand", "", h),
+                                    "verified": "one-digit day - with its first digit the dates agree with the written "
+                                                "period, probably a digit not read"})
+                continue
             f = finding(rule, rec, f"{h.get('label') or 'Hold time'}: {h.get('from_date')} to {h.get('to_date')}",
                         "Hold time exceeded",
                         f"From {h.get('from_date')} to {h.get('to_date')} is {by_dates // 24:g} days - more than the "
@@ -50,6 +66,10 @@ def hold_time(rec, mem, rule):                                                  
                                      "limit": h.get("limit")}})
             continue
         if period is None:
+            continue
+        if period > standard + 1e-9 and re.search(r"(?<!\d)\d{3}:\d{2}(?!\d)", str(h.get("recorded") or "")) and (by_dates is None or by_dates + 24 < period):
+            mem.dropped.append({**finding(rule, rec, f"{h.get('label') or 'Hold time'}: {h.get('recorded')}", "Check by hand", "", h),       # '00:00' read as '100:00'
+                                "verified": "three digits before the ':' and the dates do not show such a long time - probably a clock time misread"})
             continue
         if period > standard + 1e-9:
             f = finding(rule, rec, f"{h.get('label') or 'Hold time'}: {h.get('recorded')}", "Hold time exceeded",

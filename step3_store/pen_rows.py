@@ -127,8 +127,15 @@ def _one_line(chain):
     return all(abs(y0 + (x - x0) * (y1 - y0) / (x1 - x0) - y) <= 10 for q in chain for x, y in (q[:2], q[2:]))
 
 
+def _in_margin(cells, q):
+    """The stroke lies completely left or right of the boxes at its height: a sign in the margin, no part of an NA line in the table."""
+    beside = [k["box"] for k in cells if k["box"][1] <= max(q[1], q[3]) and k["box"][3] >= min(q[1], q[3])]
+    return bool(beside) and (min(q[0], q[2]) >= max(b[2] for b in beside) or max(q[0], q[2]) <= min(b[0] for b in beside))
+
+
 def chains(cells, lines):
     """lines = [(x0, y0, x1, y1, pen)]; pieces of two pens are never one line."""
+    lines = [q for q in lines if not _in_margin(cells, q)]
     for chain in [c for pen in ("blue", "black") for c in _groups([q[:4] for q in lines if q[4] == pen])]:
         x, y0, y1, flat = chain[-1][2], chain[0][1], max(q[3] for q in chain), _flat_group(chain)
         x0, x1 = min(min(q[0], q[2]) for q in chain), max(max(q[0], q[2]) for q in chain)

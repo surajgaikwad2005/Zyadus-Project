@@ -8,6 +8,8 @@
     5. step4_confirm  the deep second look: the pages with an error, and the few pages other pages are compared with. Then step 3 again.
     6. step4_confirm/check_errors.py   the errors that are left (only some rules): Qwen gets the error with its reason and says what it sees"""
 import copy
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -20,19 +22,48 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
-def _step1(pdf, numbers, cache, pictures, progress):
-    """Step 1 in its own program: its worker processes then start without loading the web app."""
+def _step1(pdf, numbers, cache, pictures, progress, ready=None):
+    """Step 1 in its own program: its worker processes then start without loading the web app. ready(result) is called for every page that is done."""
     from step1_page import run as step1
-    call = subprocess.Popen([sys.executable, "-m", "step1_page.run", str(pdf), "--pages", ",".join(map(str, numbers)), "--cache", str(cache), "--pictures", str(pictures)],
+    call = subprocess.Popen([sys.executable, "-m", "step1_page.run", str(pdf), "--pages", ",".join(map(str, numbers)), "--cache", str(cache), "--pictures", str(pictures)] + (["--each"] if ready else []),
                             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     last = []
     for line in call.stdout:
+        if ready and line.startswith("READY "):
+            ready(json.loads((Path(pictures) / f"step1_{int(line.split()[1])}.json").read_text(encoding="utf-8")))
+            continue
         last = (last + [line.rstrip()])[-15:]
         if "pages read" in line or line.startswith("ADI:"):
-            progress("      " + line.strip())
+            progress(line.strip())
     if call.wait():
         raise RuntimeError("Step 1 failed:\n" + "\n".join(last))
     return step1.run(pdf, numbers, cache, lambda text: None, send=False)                    # reads the saved result back
+
+
+class Status:
+    """The text under the progress bar while the pages are read: pages scanned (step 1) and pages with handwriting read (step 2)."""
+
+    def __init__(self, show, total):
+        self.show, self.total, self.scanned, self.read, self.note = show, total, 0, 0, ""
+
+    def step1(self, line):
+        """A line of step 1: "380/573 pages read" (only the pages that were not saved yet are counted there)."""
+        m = re.match(r"(\d+)/(\d+) pages read", line)
+        if m:
+            self.scanned = self.total - int(m[2]) + int(m[1])
+        elif line.startswith("ADI: not used"):
+            self.note = " \u00b7 Azure reading is not available, the pages are read on this PC"
+            print(line)
+        else:
+            print(line)
+        self.tell()
+
+    def step2(self, read, of=0):
+        self.read = read
+        self.tell(of)
+
+    def tell(self, of=0):
+        self.show(f"[1/4] Pages scanned: {self.scanned} of {self.total} \u00b7 Handwriting read: {self.read}{f' of {of}' if of else ''} pages{self.note}")
 
 
 def _attendance(step1, cfg):
@@ -70,11 +101,26 @@ def read(pdf, numbers, cache, progress=print, cfg=None, doc_type="auto", total=N
     cache.mkdir(parents=True, exist_ok=True)
     pictures, quiet, t = Path(tempfile.mkdtemp(prefix="bmr_pages_")), lambda text: None, time.time()
     took = lambda: f"({time.time() - t:.0f}s)"
+    early, status = None, Status(progress, len(numbers))
     try:
-        step1 = _step1(pdf, numbers, cache, pictures, progress)
+        if cfg is not None and cfg.getboolean("run", "overlap", fallback=False):        # Qwen starts while step 1 still works
+            early = step2_run.Early(pdf, cache)
+            render.saved[str(pdf)] = pictures
+        def scanned(line):
+            if early:
+                status.read = early.count()
+            status.step1(line)
+        step1 = _step1(pdf, numbers, cache, pictures, scanned, early and early.add)
         render.saved[str(pdf)] = pictures
-        progress(f"      Step 1 done: page types, cells, handwriting {took()}")
-        step2 = step2_run.run(pdf, step1, cache, progress=quiet)
+        status.scanned = len(numbers)
+        print(f"      Step 1 done {took()}")
+        if early:
+            while early.count() < len(early.jobs):
+                status.step2(early.count())
+                time.sleep(1)
+            n = early.finish()
+            print(f"      Read by Qwen at the same time: {n} page(s) {took()}" + (f" - stopped: {early.off}" if early.off else ""))
+        step2 = step2_run.run(pdf, step1, cache, progress=quiet, tick=status.step2)
         failed = {p: r["error"] for p, r in step2.items() if r.get("error")}
         if failed:                                                              # connection dropped: these pages once more
             step2.update(step2_run.run(pdf, step1, cache, list(failed), progress=quiet))
@@ -82,7 +128,8 @@ def read(pdf, numbers, cache, progress=print, cfg=None, doc_type="auto", total=N
         asked = [p for p, r in step2.items() if r["mode"] != "skip"]
         if asked and len(failed) == len(asked):
             raise RuntimeError(f"Qwen could not read any page: {next(iter(failed.values()))}")
-        progress(f"      Step 2 done: {len(asked)} page(s) read by Qwen {took()}")
+        print(f"      Step 2 done: {len(asked)} page(s) read by Qwen {took()}")
+        progress("[2/4] Checking page headers, batch number and signature log ...")
 
         def twice(pages, **how):                                                # a page whose question failed is asked once more
             res = second_look.run(pdf, step1, pages, cache, progress=quiet, **how)
@@ -98,7 +145,8 @@ def read(pdf, numbers, cache, progress=print, cfg=None, doc_type="auto", total=N
             numbers_again = pool.submit(read_batch.run, pdf, step1, step2, cache, progress=quiet)
             small, names, logs, known = look.result(), names.result() if names else {}, logs.result(), read_header.add(step1, heads.result())
             known = read_batch.add(known, numbers_again.result())
-        progress(f"      Lines through values, signature log, page headers done {took()}")
+        print(f"      Lines through values, signature log, page headers done {took()}")
+        progress("[2/4] Checking the rules on all pages ...")
         looks, printed, done = dict(small), {}, set()
         store = lambda: step3_run.run(pdf, known, step2, looks, printed, cache, progress=quiet, names=names, logs=logs)
         records = store()
@@ -108,27 +156,31 @@ def read(pdf, numbers, cache, progress=print, cfg=None, doc_type="auto", total=N
             done |= pages
             if not again:
                 break
+            progress(f"[3/4] Checking {len(again)} page{'s' if len(again) > 1 else ''} with possible errors again ...")
             with ThreadPoolExecutor(2) as pool:
                 look, texts = pool.submit(twice, again, small=small), pool.submit(headings.run, pdf, step1, again, cache, progress=quiet)
                 looks.update({p: r for p, r in look.result().items() if not r.get("error")})
                 printed.update(texts.result())
-            progress(f"      Second look at {len(again)} page(s) with an error done {took()}")
+            print(f"      Second look at {len(again)} page(s) with an error done {took()}")
             records = store()
+        progress("[3/4] Confirming the errors ...")
         now = _result(pdf, records, total or len(numbers), cfg, doc_type)
         try:
             gone, values = check_errors.final(pdf, known, step2, looks, now["errors"], now["batch"], cache, progress=quiet)
         except Exception as e:                                                  # Qwen does not answer: all errors stay
             gone, values = {}, {}
-            progress(f"      Errors not checked by Qwen: {type(e).__name__}: {e}"[:200])
+            print(f"      Errors not checked by Qwen: {type(e).__name__}: {e}"[:200])
         if values:
             looks = check_errors.with_values(looks, values)
             records = store()
         for rec in records:
             rec["no_errors"] = gone.get(rec["page_no"], [])
-        progress(f"      Errors checked: {sum(map(len, gone.values()))} removed, {sum(map(len, values.values()))} value(s) read again {took()}")
-        progress(f"      Step 3 done: records for the rules {took()}")
+        print(f"      Errors checked: {sum(map(len, gone.values()))} removed, {sum(map(len, values.values()))} value(s) read again {took()}")
+        print(f"      Step 3 done: records for the rules {took()}")
         return records, failed
     finally:
+        if early:
+            early.stop()
         render.saved.pop(str(pdf), None)
         render.close()
         shutil.rmtree(pictures, ignore_errors=True)                             # only the pictures made above

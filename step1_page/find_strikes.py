@@ -164,5 +164,5 @@ def struck(share, away, lines, above=0):
     """-> (state, sure). away = written_away: a page with entries of its own is never wholly struck off.
     above = written_above. A strike that starts far below the header is not sure: a row above it may be filled in black."""
     if share >= 0.65 and away <= 25 and above < 2:
-        return "full", share >= 0.7 and away <= 8 and min(q[1] for q in lines) <= 290            # not sure: asked once more
+        return "full", bool(share >= 0.7 and away <= 8 and min(q[1] for q in lines) <= 290)            # not sure: asked once more
     return ("part", True) if lines else ("none", True)

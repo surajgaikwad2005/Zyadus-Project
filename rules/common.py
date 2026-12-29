@@ -202,6 +202,13 @@ def misread_explains(expression, written, decimals):
             v = evaluate(expr[:m.start()] + alt + expr[m.end():])
             if v is not None and abs(v - written) <= 10 ** -decimals + 1e-9:
                 return f"{num} is probably {alt} (decimal point not read) - then the result is correct"
+    if decimals:                                            # '405' for '40.5': three digits only when the result then fits exactly
+        for m in re.finditer(r"(?<![\d.])\d{3}(?:\.0)?(?![\d.])", expr):
+            num = m.group()[:3]
+            for alt in (num[:2] + "." + num[2], num[0] + "." + num[1:]):
+                v = evaluate(expr[:m.start()] + alt + expr[m.end():])
+                if v is not None and abs(v - written) < 1e-6:
+                    return f"{num} is probably {alt} (decimal point not read) - then the result is correct"
     found = []
     for m in re.finditer(r"\d+(?:\.\d+)?", expr):
         num = m.group()

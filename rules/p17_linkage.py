@@ -29,17 +29,17 @@ from difflib import SequenceMatcher
 _ANNEX_NO_RX  = re.compile(r"(?i)annexure\s*no\.?\s*[|:]\s*([0-9]+-[A-Z0-9]+(?:-[A-Z0-9]+)+)")
 _ANNEX_HEAD_RX = re.compile(r"(?i)annexure\s*n")
 _SOP_REF_RX   = re.compile(r"(?i)(?:SOP|annexure)\s*[:\(\s]+([0-9]+-SOP-[A-Z0-9-]+[0-9])")
-_AT_REVIEW_RX = re.compile(r"(?i)audit\s+trail\s+review")
+_AT_REVIEW_RX = re.compile(r"(?i)audit\s+trail")
 _LC_TYPES_RX  = re.compile(r"(?i)line\s*clear")
 
 # Fields to extract from annexure page_text (markdown table format)
 _PROD_CODE_RX  = re.compile(r"(?i)product\s+code\s*[:\|]\s*\|?\s*([A-Z0-9]{4,12})")
-_BATCH_SIZE_RX = re.compile(r"(?i)batch\s+size\s*[:\|]\s*\|?\s*([\d.,]+)\s*(kg|g|l|ml)?", re.I)
+_BATCH_SIZE_RX = re.compile(r"(?i)batch\s+size\s*[:\|]\s*\|?\s*(\d{1,3}(?:[ \xa0]\d{3})+(?!\d)|[\d.,]+)\s*(kg|g|l|ml)?", re.I)
 _PROD_NAME_RX  = re.compile(r"(?i)product\s+name\s*[:\|]\s*\|?\s*([^\|\n\[]{4,80})")
 
 # Fields to extract from BMR product info page (page 1)
 _BMR_PROD_CODE_RX  = re.compile(r"(?i)product\s+code\s*[:\|]\s*([A-Z0-9]{4,12})")
-_BMR_BATCH_SIZE_RX = re.compile(r"(?i)batch\s+size\s*[:\|]\s*([\d.,]+)\s*(kg|g|l|ml)?", re.I)
+_BMR_BATCH_SIZE_RX = re.compile(r"(?i)batch\s+size\s*[:\|]\s*(\d{1,3}(?:[ \xa0]\d{3})+(?!\d)|[\d.,]+)\s*(kg|g|l|ml)?", re.I)
 _BMR_PROD_NAME_RX  = re.compile(r"(?i)generic\s+name\s*[:\|]\s*([^\|\n\[]{4,120})")
 
 # Annexure type tags

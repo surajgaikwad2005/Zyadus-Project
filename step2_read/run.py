@@ -146,51 +146,53 @@ class Qwen:
         return r.choices[0].message.content or "", r.choices[0].finish_reason, r.usage
 
 
-def run(pdf, step1, cache_dir, pages=None, again=False, at_once=8, progress=print):
-    """step1 = {page: step 1 result} of the WHOLE pdf -> {page: result} of the asked pages. Saved after every page."""
-    plans, file = planner.plan(step1), Path(cache_dir) / "step2.json"
-    saved = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
-    qwen, lock, drawing = None, threading.Lock(), threading.Lock()
-    todo, out = [], {}
-    for p in pages or step1:
-        pl, text = plans[p], prompt(step1[p], plans[p])
-        cells = planner.written_cells(step1[p]) if pl["mode"] == "full" else []
+class Pages:
+    """Asks Qwen about single pages and saves every answer in step2.json."""
+
+    def __init__(self, pdf, step1, cache_dir, again=False):
+        self.pdf, self.step1, self.again, self.file = pdf, step1, again, Path(cache_dir) / "step2.json"
+        self.saved = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else {}
+        self.qwen, self.lock, self.drawing = None, threading.Lock(), threading.Lock()
+
+    def job(self, p, pl):
+        """-> (answer that is already there or None, what is to be asked or None)."""
+        r = self.step1[p]
+        text = prompt(r, pl)
+        cells = planner.written_cells(r) if pl["mode"] == "full" else []
         key = hashlib.sha1(f"{images.VERSION}|{text}|{cells}".encode()).hexdigest()[:12]
         if pl["mode"] == "skip":
-            out[p] = {"page": p, "mode": "skip", "why": pl["why"], "seconds": 0, "answer": ""}
-            continue
-        old = saved.get(str(p), {}) if not again and saved.get(str(p), {}).get("key") == key else None
+            return {"page": p, "mode": "skip", "why": pl["why"], "seconds": 0, "answer": ""}, None
+        old = self.saved.get(str(p), {}) if not self.again and self.saved.get(str(p), {}).get("key") == key else None
         read = parse(old["answer"], cells, asked(pl)) if old else {}
         if old and (old.get("asked_again") or not repeated(read)):
-            out[p] = {**old, "read": read}
-        else:                                                # an old answer that only repeats the numbers: just the second question is asked
-            todo.append((p, pl, text, cells, key, old))
+            return {**old, "read": read}, None
+        return None, (p, pl, text, cells, key, old)          # an old answer that only repeats the numbers: just the second question is asked
 
-    def one(job):
+    def one(self, job):
         p, pl, text, cells, key, old = job
         if old:
-            return keep(p, second(p, pl, text, cells, {**old, "read": parse(old["answer"], cells, asked(pl))}))
+            return self.keep(p, self.second(p, pl, text, cells, {**old, "read": parse(old["answer"], cells, asked(pl))}))
         t = time.time()
-        with drawing:                                        # PyMuPDF: one page at a time
-            pics = images.pictures(str(pdf), step1[p], pl["mode"])
+        with self.drawing:                                   # PyMuPDF: one page at a time
+            pics = images.pictures(str(self.pdf), self.step1[p], pl["mode"])
         t_draw = time.time() - t
         t = time.time()
         try:
-            answer, end, usage = qwen.ask(pics, text, 6000 if pl["mode"] == "full" else 200)
+            answer, end, usage = self.qwen.ask(pics, text, 6000 if pl["mode"] == "full" else 200)
         except Exception as e:                               # one failed page does not stop the others; it is not saved
             return {"page": p, "mode": pl["mode"], "why": pl["why"], "seconds": round(time.time() - t, 1), "answer": "", "error": f"{type(e).__name__}: {e}"[:200]}
         r = {"page": p, "key": key, "mode": pl["mode"], "why": pl["why"], "draw_seconds": round(t_draw, 1), "seconds": round(time.time() - t, 1),
              "pictures": len(pics), "tokens_in": usage.prompt_tokens, "tokens_out": usage.completion_tokens, "cut_off": end == "length", "asked": asked(pl), "answer": answer}
         r["read"] = parse(answer, cells, asked(pl))
-        return keep(p, second(p, pl, text, cells, r) if repeated(r["read"]) else r)
+        return self.keep(p, self.second(p, pl, text, cells, r) if repeated(r["read"]) else r)
 
-    def second(p, pl, text, cells, r):
+    def second(self, p, pl, text, cells, r):
         """The page once more, with the numbers outside the cells. Numbers really written by hand (1, 2, 3 ...) come back the same and stay."""
         t = time.time()
         try:
-            with drawing:
-                pics = images.pictures(str(pdf), step1[p], pl["mode"], outside=True)
-            answer = with_numbers(r["answer"], qwen.ask(pics, text + OUTSIDE, 2000)[0])
+            with self.drawing:
+                pics = images.pictures(str(self.pdf), self.step1[p], pl["mode"], outside=True)
+            answer = with_numbers(r["answer"], self.qwen.ask(pics, text + OUTSIDE, 2000)[0])
         except Exception:                                    # no answer: the first one stays, the next review asks again
             return r
         read = parse(answer, cells, asked(pl))
@@ -198,24 +200,93 @@ def run(pdf, step1, cache_dir, pages=None, again=False, at_once=8, progress=prin
             return {**r, "asked_again": True}
         return {**r, "first_answer": r["answer"], "answer": answer, "read": read, "asked_again": True, "seconds": round(r["seconds"] + time.time() - t, 1)}
 
-    def keep(p, r):
-        with lock:
-            saved[str(p)] = r
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(json.dumps({k: {n: x for n, x in v.items() if n != "read"} for k, v in saved.items()}, ensure_ascii=False), encoding="utf-8")
+    def keep(self, p, r):
+        with self.lock:
+            self.saved[str(p)] = r
+            self.file.parent.mkdir(parents=True, exist_ok=True)
+            self.file.write_text(json.dumps({k: {n: x for n, x in v.items() if n != "read"} for k, v in self.saved.items()}, ensure_ascii=False), encoding="utf-8")
         return r
 
+
+def run(pdf, step1, cache_dir, pages=None, again=False, at_once=8, progress=print, tick=None):
+    """step1 = {page: step 1 result} of the WHOLE pdf -> {page: result} of the asked pages. Saved after every page.
+    tick(pages read, pages to read) is called after every page (text on the web page)."""
+    plans, reader = planner.plan(step1), Pages(pdf, step1, cache_dir, again)
+    todo, out = [], {}
+    for p in pages or step1:
+        got, job = reader.job(p, plans[p])
+        if job:
+            todo.append(job)
+        else:
+            out[p] = got
+    read = lambda: sum(r["mode"] != "skip" for r in out.values())
+    if tick and not pages:
+        tick(read(), read() + len(todo))
     if todo:
-        qwen, t = Qwen(), time.time()
+        reader.qwen, t = Qwen(), time.time()
         progress(f"Step 2: {len(todo)} Qwen call(s), up to {at_once} at a time ...")
         with ThreadPoolExecutor(at_once) as pool:
-            for r in pool.map(one, todo):
+            of = read() + len(todo)
+            for r in pool.map(reader.one, todo):
                 out[r["page"]] = r
+                if tick and not pages:
+                    tick(read(), of)
         progress(f"Step 2: done in {time.time() - t:.0f}s")
     for p, r in out.items():
         if r.get("read"):
             clean.clean(r["read"], step1[p])
     return {p: out[p] for p in sorted(out)}
+
+
+class Early:
+    """Step 2 starts while step 1 still works: Qwen reads the pages that are ready (config.ini, [run] overlap).
+
+    The prompt of a page depends on the batch number of the PDF, so the first pages wait until 10 BMR pages are there and at least 3 of them
+    show the same number. A page with another number waits for the end. The answers only go to step2.json: run() decides afterwards with all
+    pages, takes the saved answers and asks again where the prompt came out different. A failure here is no error, run() does the page then."""
+    BMR_PAGES, AGREE = 10, 3
+
+    def __init__(self, pdf, cache_dir, at_once=8):
+        self.reader, self.batch, self.jobs, self.off = Pages(pdf, {}, cache_dir), "", [], ""
+        self.pool = ThreadPoolExecutor(at_once)
+
+    def add(self, r):
+        """r = step 1 result of a page that is ready."""
+        if self.off:
+            return
+        try:
+            pages = self.reader.step1
+            pages[r["page"]] = r
+            if self.batch:
+                return self._send(r)
+            bmr = [q for q in pages.values() if q["type"] in ("bmr", "bpr")]
+            number = planner.main_batch({q["page"]: q for q in bmr})
+            if len(bmr) >= self.BMR_PAGES and sum(q["batch_no"] == number for q in bmr) >= self.AGREE and number:
+                self.reader.qwen, self.batch = Qwen(), number
+                for q in list(pages.values()):
+                    self._send(q)
+        except Exception as e:
+            self.off = f"{type(e).__name__}: {e}"[:200]
+
+    def _send(self, r):
+        if r["batch_no"] and r["batch_no"] != self.batch:
+            return
+        job = self.reader.job(r["page"], planner.page_plan(r, self.batch))[1]
+        if job:
+            self.jobs.append(self.pool.submit(self.reader.one, job))
+
+    def count(self):
+        """Pages Qwen has answered so far."""
+        return sum(j.done() for j in self.jobs)
+
+    def finish(self):
+        """Waits for the pages already sent -> number of pages Qwen has read."""
+        self.pool.shutdown(wait=True)
+        return sum(not j.cancelled() and not j.exception() and not j.result().get("error") for j in self.jobs)
+
+    def stop(self):
+        """The review was broken off: nothing more is asked."""
+        self.pool.shutdown(wait=True, cancel_futures=True)
 
 
 def main():

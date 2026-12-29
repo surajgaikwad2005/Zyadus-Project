@@ -101,17 +101,17 @@ def _review(pdf, pages=None, config=None, out_dir=None, progress=print, doc_type
     progress(f"[1/4] Reading {len(numbers)} of {total} pages ...")
     records, failed = read_pdf.read(pdf, numbers, BASE / cfg.get("paths", "output") / "cache" / stem, progress, cfg, doc_type, total)
 
-    progress("[2/4] Checking rules page by page ...")
-    res = apply_rules.apply(pdf, records, total, cfg, doc_type, progress)
+    progress("[4/4] Final check of rules and signatures ...")
+    res = apply_rules.apply(pdf, records, total, cfg, doc_type, print)
     findings, dropped = res["errors"], res["by_hand"]
     if failed:                                  # never silent: these pages were not checked
-        progress(f"      ! NOT READ by the AI, please check by hand: page {', '.join(map(str, sorted(failed)))}")
+        print(f"      ! NOT READ by the AI, please check by hand: page {', '.join(map(str, sorted(failed)))}")
         print("\n".join(f"  ! page {p}: {why}" for p, why in sorted(failed.items())))
 
-    progress("[3/4] Placing the marks ...")
+    progress("[4/4] Marking the errors on the pages ...")
     apply_rules.turn_back(findings + dropped, records)
 
-    progress("[4/4] Writing report ...")
+    progress("[4/4] Creating the report and the highlighted PDF ...")
     meta = {"pages": f"{len(numbers)} of {total}" + (" (partial run)" if len(numbers) < total else ""), "llm": cfg.get("llm", "model"),
             "time": f"{time.time() - t0:.0f}s", "reviewed_at": datetime.now().strftime("%d-%m-%Y %H:%M"), "not_read": sorted(failed),
             "doc_type": res["doc_type"], **batch_info(records, res["batch"])}

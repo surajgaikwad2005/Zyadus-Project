@@ -1,6 +1,7 @@
 """Step 3: places to sign and empty cells, for P2, P3, P5, P8, P12."""
 import re
 
+from step1_page import join_cells
 from step2_read import plan
 from step2_read.clean import DATE, SIGN
 from step3_store import blanks, merge
@@ -185,6 +186,18 @@ def _no_field(pg, c):
     return any(label(k["box"]) and b[3] - b[1] < k["box"][3] - k["box"][1] for k in over) and not label(b)
 
 
+def _framed(pg, c):
+    """Is a line printed on all four sides of this box? Asked only for boxes that ADI alone found: it also makes boxes out of the gap between two lines."""
+    if not pg.get("pdf"):
+        return True                                                    # no picture to look at
+    pg["shades"] = pg.get("shades") or blanks.shades(pg["pdf"], pg["r"])
+    if pg.get("dark") is None:
+        pg["dark"] = join_cells.dark_print(pg["shades"][0])
+    x0, y0, x1, y1 = c["box"]
+    sides = ((x0, y0, y1, True), (x1, y0, y1, True), (y0, x0, x1, False), (y1, x0, x1, False))
+    return all(join_cells.line_share(pg["dark"], at, a, b, upright, 6) >= 0.75 for at, a, b, upright in sides)        # ADI's borders lie a little beside the line
+
+
 REMARK = re.compile(r"(?i)^\W*remarks?\s*(\(?\s*if\s*any\s*\)?)?\s*:\W*\w?\W*$")
 
 
@@ -255,6 +268,8 @@ def places(pg, log_cells=()):
             continue
         if _piece(pg, c) or _no_field(pg, c) or _numbered(pg, c) or _heading_row(pg, c):
             continue
+        if c["only_adi"] and not c["struck"] and not _framed(pg, c):
+            continue                                                   # only ADI has this box, and no lines are printed around it: not a field
         if not c["struck"] and SIGN.search(column) and _not_to_sign(pg, c):
             continue
         if not c["struck"] and not SIGN.search(column) and pg.get("pdf"):          # P8: is it really a field left empty? (places to sign: P2 has its own checks)

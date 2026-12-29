@@ -68,7 +68,10 @@ def _run(job_id, pdf, pages):
                 open_errors = _apply_remembered(Path(res["json"]).parent, data)
         except Exception as e:                      # a help, never a blocker
             print(f"  ! remembered decisions not applied: {e}")
-        _set(job_id, state="done", message=f"Done in {res['time']}s - {open_errors} finding(s)",
+        took = f"{round(res['time'] / 60)} min" if res["time"] >= 90 else f"{res['time']} s"
+        missed = res.get("not_read") or []                # never silent: these pages were not checked
+        missed = f" \u00b7 {len(missed)} page(s) could not be read, please check by hand: page {', '.join(map(str, missed))}" if missed else ""
+        _set(job_id, state="done", message=f"Done in {took} - {open_errors} error{'' if open_errors == 1 else 's'} found{missed}",
              result={"findings": open_errors, "time_s": res["time"], "pdf": str(res["pdf"]),
                      "doc": str(res["docx"]), "json": str(res.get("json") or ""), "src": str(pdf)})
     except Exception as e:                           # shown on the web page instead of a silent failure

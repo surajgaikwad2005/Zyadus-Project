@@ -3,7 +3,7 @@ agree the picture decides: is a line printed there?
 
     a letter taken for a border ("K|g")          the two parts are joined
     a pen line taken for a border                joined, when the row is not cut there in the other columns
-    two rows without a border between them        cut, when a line is printed there
+    a big box beside several rows                 stays one box, as OpenCV found it
     a cell only ADI has                          added, not sure"""
 import cv2
 import numpy as np
@@ -194,12 +194,25 @@ def _grid(cells, tilt):
     return out
 
 
+def opencv_only(cells, azure):
+    """The boxes of OpenCV exactly as they are, as in Tesseract mode -> (cells, info) in the format of join(). ADI adds, joins and cuts no box:
+    it only says which of them it knows too, and which one is a heading."""
+    own, adi = [[round(float(v), 1) for v in q] for q in cells], azure["cells"]
+    info = _grid(own, azure["tilt"]) if own else []
+    for q, k in zip(own, info):
+        c = max(adi, key=lambda c: _same(q, c["box"]), default=None)
+        same = c is not None and _same(q, c["box"]) >= SAME
+        pen = any(q[0] <= (b[0] + b[2]) / 2 <= q[2] and q[1] <= (b[1] + b[3]) / 2 <= q[3] for t, b, _ in azure["hand"])
+        k.update(head=bool(same and c["kind"] != "content" and not pen), sure=same, **{"from": "both" if same else "opencv"})
+    return own, info
+
+
 def join(rgb, cells, azure):
     """cells = find_cells of OpenCV, azure = adi.to_step1 (upright page) -> (cells, info); info[i] says about cells[i]:
     table, row, col, rows, cols (from the borders), head (ADI calls it a heading and nothing is written in it),
     sure (OpenCV and ADI have the same cell), from (both | opencv | adi | joined)."""
     adi, dark = azure["cells"], dark_print(rgb)
-    own = _rows(_pen_lines(_letters(cells, dark, adi, [(t, b) for t, b, *_ in azure["words"]]), rgb, dark, adi), dark, adi)
+    own = _pen_lines(_letters(cells, dark, adi, [(t, b) for t, b, *_ in azure["words"]]), rgb, dark, adi)      # _rows is not used: it cut one big box (one signature for all rows) in two
     before, middle = {tuple(q) for q in cells}, lambda b: ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
     found = [("both" if any(_same(q, c["box"]) >= SAME for c in adi) else "opencv") if tuple(q) in before else "joined" for q in own]
     for c in adi:                                           # cells OpenCV does not have; narrow empty ones at the edge of a table are none

@@ -27,6 +27,12 @@ def page_image(pdf_path, page_no, dpi=DPI):
         return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3).copy()
 
 
+def forget():
+    """Gives back the memory of the pages drawn so far (PyMuPDF keeps their pictures); the PDF itself stays open."""
+    with _lock:
+        pymupdf.TOOLS.store_shrink(100)
+
+
 def close():
     """The review is done: the PDF is not kept open."""
     with _lock:

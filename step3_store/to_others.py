@@ -136,7 +136,7 @@ def clearance(pg):
         return {"value": "blank", "box": rows[0]}, [rows[0]]                # the box itself was not found
     c = answer[-1]
     if any(a["struck"] for a in answer):
-        return {"value": "struck", "box": c["box"]}, []
+        return {"value": "not_used" if pg["r"].get("struck") == "full" else "struck", "box": c["box"]}, []       # the whole form is struck off: P16 has nothing to check
     written = [a for a in answer if a["ink"] or a["n"] is not None and norm(a["value"])]
     return {"value": "blank", "box": c["box"]}, [c["box"]] if written else []       # something is written there, but not readable
 

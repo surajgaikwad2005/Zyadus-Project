@@ -310,7 +310,7 @@ function poll(id) {
       const r = await fetch("/status/" + id);
       const s = await r.json();
       if (!r.ok) throw new Error(s.detail || "Status failed");
-      $("msg").textContent = s.message || "";
+      $("msg").textContent = (s.message || "").replace(/^\[\d\/4\]\s*/, "");      // "[2/4]" only tells the stage
       const step = stepFrom(s.message);
       if (step) setStep(step);
       if (s.state === "done") { clearInterval(timer); setStep(5); showResult(id, s); }

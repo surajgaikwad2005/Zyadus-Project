@@ -82,6 +82,7 @@ def page(pdf, r, read, look, headings=()):
     looked = {int(k): v for k, v in (look.get("cells") or {}).items()}
     years = Counter(d.group(0)[-2:] for n in read.get("N", []) if (d := DATE.search(n["value"])))
     year = years.most_common(1)[0][0] if years else ""
+    info_of = {tuple(c): v for c, v in zip(r["cells"], r.get("cell_info") or [])}         # only with ADI: who found the cell, does a pen line cover it
     table_of = tables(boxes)
     cells = []
     for i, b in enumerate(boxes):
@@ -91,7 +92,7 @@ def page(pdf, r, read, look, headings=()):
         ink, grey, dots = look_of[tuple(b)]
         ocr, print_ = print_, better.get(tuple(b), print_)
         cells.append({"box": b, "table": table_of[i], "n": n and n["cell"], "first": n and n["value"], "print": print_, "ocr": ocr, "ink": ink, "grey": grey, "dots": dots,
-                      "struck": in_struck_area(r, b)})
+                      "struck": in_struck_area(r, b), "covered": info_of.get(tuple(b), {}).get("covered") == "covered", "only_adi": info_of.get(tuple(b), {}).get("from") == "adi"})
     share = lambda a0, a1, b0, b1: (min(a1, b1) - max(a0, b0)) / max(1, a1 - a0)
     text = lines(r["words"])
     sections = [(t, b) for t, b in text if NUMBERED.match(t) and b[1] > plan.HEADER - 10 and len(t) < 160]
@@ -141,6 +142,7 @@ def page(pdf, r, read, look, headings=()):
     _strike_area(cells, r["strikes"])
     _strike_rest(cells, r["strikes"])
     _keep_single(cells, r["strikes"])
+    _strike_covered(cells)
     page_picture = None
     if pdf:
         from step3_store import pen_rows
@@ -398,6 +400,15 @@ def _keep_single(cells, strikes):
             keep.append(c)
     for c in keep:
         c["struck"] = False
+
+
+def _strike_covered(cells):
+    """Step 1 (covered.py) is sure that an NA line covers this cell: without an entry it is struck off. "?" (not sure) changes nothing."""
+    for c in cells:
+        if not c["covered"] or c["struck"] or c["grey"] or c["value"] not in ("", "-", "X") or re.search("[A-Za-z]{3}", c["print"]):
+            continue
+        if not (label_of(c) and _used(cells, c)):                    # an empty place to sign in a filled row stays empty
+            c["struck"] = True
 
 
 def _used(cells, c, dates=True):
