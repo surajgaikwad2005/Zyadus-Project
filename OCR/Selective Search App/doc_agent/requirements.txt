@@ -1,0 +1,19 @@
+# Excel in/out + settings
+openpyxl
+python-dotenv
+# Azure Document Intelligence + PDF splitting
+azure-ai-documentintelligence
+pymupdf
+# search index
+rank_bm25
+rapidfuzz
+# local LLM via vLLM (OpenAI-compatible API)
+openai
+# tracing (optional - the agent runs without it)
+langfuse
+numpy
+httpx
+# optional, only for [embeddings]/[reranker] backend = local:
+# sentence-transformers
+# one-page web UI (app.py)
+streamlit
