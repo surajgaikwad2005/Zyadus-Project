@@ -6,5 +6,4 @@ doc_agent/.env
 # uploads, runs and saved Azure reads (can be large, contain BMR data)
 output/
 doc_agent/output/
-doc_agent/cache/*
 !doc_agent/cache/.gitkeep

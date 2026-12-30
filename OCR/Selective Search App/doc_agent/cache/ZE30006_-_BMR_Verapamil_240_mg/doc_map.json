@@ -1,0 +1,4651 @@
+{
+  "pages": 573,
+  "segments": [
+    {
+      "pages": [
+        1,
+        1
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Batch Size",
+      "id": "S1",
+      "sections": []
+    },
+    {
+      "pages": [
+        2,
+        4
+      ],
+      "source": "counter 'of 3'",
+      "votes": 3,
+      "children": [],
+      "name": "Untitled (p.2)",
+      "id": "S2",
+      "sections": []
+    },
+    {
+      "pages": [
+        5,
+        25
+      ],
+      "source": "counter 'of 21'",
+      "votes": 21,
+      "children": [
+        {
+          "pages": [
+            5,
+            5
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S3.1",
+          "sections": []
+        },
+        {
+          "pages": [
+            6,
+            6
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S3.2",
+          "sections": []
+        },
+        {
+          "pages": [
+            7,
+            7
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S3.3",
+          "sections": []
+        },
+        {
+          "pages": [
+            8,
+            8
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S3.4",
+          "sections": []
+        },
+        {
+          "pages": [
+            9,
+            9
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Material Verification in Next Stage:",
+          "id": "S3.5",
+          "sections": [
+            {
+              "page": 9,
+              "title": "Material Verification in Next Stage:"
+            }
+          ]
+        },
+        {
+          "pages": [
+            10,
+            11
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Root cause:",
+          "id": "S3.6",
+          "sections": [
+            {
+              "page": 10,
+              "title": "Background:"
+            },
+            {
+              "page": 10,
+              "title": "Root cause:"
+            },
+            {
+              "page": 10,
+              "title": "CAPA:"
+            },
+            {
+              "page": 10,
+              "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            12,
+            13
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Root cause:",
+          "id": "S3.7",
+          "sections": [
+            {
+              "page": 12,
+              "title": "Background:"
+            },
+            {
+              "page": 12,
+              "title": "Root cause:"
+            },
+            {
+              "page": 12,
+              "title": "CAPA:"
+            },
+            {
+              "page": 12,
+              "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            14,
+            15
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Root cause:",
+          "id": "S3.8",
+          "sections": [
+            {
+              "page": 14,
+              "title": "Background:"
+            },
+            {
+              "page": 14,
+              "title": "Root cause:"
+            },
+            {
+              "page": 14,
+              "title": "CAPA:"
+            },
+            {
+              "page": 14,
+              "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            16,
+            16
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "LTD. BADDI",
+          "id": "S3.9",
+          "sections": []
+        },
+        {
+          "pages": [
+            17,
+            19
+          ],
+          "source": "counter 'of 3'",
+          "votes": 3,
+          "children": [],
+          "name": "CAPA Recommendations:",
+          "id": "S3.10",
+          "sections": [
+            {
+              "page": 17,
+              "title": "CAPA Recommendations:"
+            }
+          ]
+        },
+        {
+          "pages": [
+            20,
+            22
+          ],
+          "source": "counter 'of 3'",
+          "votes": 3,
+          "children": [],
+          "name": "CAPA Recommendations:",
+          "id": "S3.11",
+          "sections": [
+            {
+              "page": 20,
+              "title": "CAPA Recommendations:"
+            }
+          ]
+        },
+        {
+          "pages": [
+            23,
+            24
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Verification of Material spillage from the Saizoner Mixer Granulator (Equipment ID: ZB/MC/",
+          "id": "S3.12",
+          "sections": [
+            {
+              "page": 23,
+              "title": "Verification of Material spillage from the Saizoner Mixer Granulator (Equipment ID: ZB/MC/TAB/2010/256)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            25,
+            25
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "ZYDUS LIFESCIENCES LIMITED, BADDI",
+          "id": "S3.13",
+          "sections": []
+        }
+      ],
+      "name": "Annexure for Verification of the SS Bunker/ Containers at",
+      "id": "S3",
+      "sections": [
+        {
+          "page": 9,
+          "title": "Material Verification in Next Stage:"
+        },
+        {
+          "page": 10,
+          "title": "Background:"
+        },
+        {
+          "page": 10,
+          "title": "Root cause:"
+        },
+        {
+          "page": 10,
+          "title": "CAPA:"
+        },
+        {
+          "page": 10,
+          "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+        },
+        {
+          "page": 12,
+          "title": "Background:"
+        },
+        {
+          "page": 12,
+          "title": "Root cause:"
+        },
+        {
+          "page": 12,
+          "title": "CAPA:"
+        },
+        {
+          "page": 12,
+          "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+        },
+        {
+          "page": 14,
+          "title": "Background:"
+        },
+        {
+          "page": 14,
+          "title": "Root cause:"
+        },
+        {
+          "page": 14,
+          "title": "CAPA:"
+        },
+        {
+          "page": 14,
+          "title": "Interim Control: - (Proposed control measures till implementation of CAPA)"
+        },
+        {
+          "page": 17,
+          "title": "CAPA Recommendations:"
+        },
+        {
+          "page": 20,
+          "title": "CAPA Recommendations:"
+        },
+        {
+          "page": 23,
+          "title": "Verification of Material spillage from the Saizoner Mixer Granulator (Equipment ID: ZB/MC/TAB/2010/256)"
+        }
+      ]
+    },
+    {
+      "pages": [
+        26,
+        89
+      ],
+      "source": "counter 'of 64'",
+      "votes": 47,
+      "children": [],
+      "name": "MASTER COPY",
+      "id": "S4",
+      "sections": [
+        {
+          "page": 28,
+          "title": "2.0 BILL OF MATERIALS"
+        },
+        {
+          "page": 28,
+          "title": "2.1 BILL OF MATERIAL (SILICAGEL BAG)"
+        },
+        {
+          "page": 28,
+          "title": "2.2 QUANTITY OF SILICA GEL POUCHES USAGES AT RESPECTIVE STAGES"
+        },
+        {
+          "page": 28,
+          "title": "2.3 BILL OF MATERIAL FOR INTRAGRANULAR MATERIAL (LOT-A AND LOT-B)"
+        },
+        {
+          "page": 29,
+          "title": "8"
+        },
+        {
+          "page": 29,
+          "title": "2.4 BILL OF MATERIAL FOR BINDER SOLUTION MATERIAL (LOT-A AND LOT-B)"
+        },
+        {
+          "page": 29,
+          "title": "2.5 BILL OF MATERIAL FOR EXTRAGRANULAR/LUBRICATION MATERIAL"
+        },
+        {
+          "page": 29,
+          "title": "2.6 BILL OF MATERIAL FOR COATING MATERIAL (LOT-A, LOT-B AND LOT-C)"
+        },
+        {
+          "page": 29,
+          "title": "3.0 LIST OF THE EQUIPMENT TO BE USED FOR BATCH PROCESSING"
+        },
+        {
+          "page": 30,
+          "title": "4.0 SIGNATURE LOG (AREA: DISPENSING)"
+        },
+        {
+          "page": 30,
+          "title": "4.1 LINE CLEARANCE FOR DISPENSING AREA (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 30,
+          "title": "INSTRUCTIONS"
+        },
+        {
+          "page": 31,
+          "title": "4.2 CALCULATION:"
+        },
+        {
+          "page": 31,
+          "title": "4.2.1 CALCULATION FOR QUANTITY OF VERAPAMIL HYDROCHLORIDE USP AND MICROCRYSTALLINE CELLULOSE FOR LOT-A:"
+        },
+        {
+          "page": 31,
+          "title": "Multiple Lots (AR's) Addition"
+        },
+        {
+          "page": 32,
+          "title": "4.2.2 CALCULATION FOR QUANTITY OF VERAPAMIL HYDROCHLORIDE USP AND MICROCRYSTALLINE CELLULOSE FOR LOT-B:"
+        },
+        {
+          "page": 32,
+          "title": "Multiple Lots (AR's) Addition"
+        },
+        {
+          "page": 33,
+          "title": "4.3 DISPENSING OF MATERIAL"
+        },
+        {
+          "page": 33,
+          "title": "4.3.1A DISPENSING OF INTRAGRANULAR MATERIAL (LOT-A)"
+        },
+        {
+          "page": 33,
+          "title": "4.3.1B DISPENSING OF INTRAGRANULAR MATERIAL (LOT-B)"
+        },
+        {
+          "page": 33,
+          "title": "4.3.2A DISPENSING OF BINDER MATERIAL (LOT-A)"
+        },
+        {
+          "page": 33,
+          "title": "4.3.2B DISPENSING OF BINDER MATERIAL (LOT-B)"
+        },
+        {
+          "page": 33,
+          "title": "4.3.3 DISPENSING OF EXTRAGRANULAR / LUBRICATION MATERIAL"
+        },
+        {
+          "page": 34,
+          "title": "4.3.4A DISPENSING OF COATING MATERIAL (LOT-A)"
+        },
+        {
+          "page": 34,
+          "title": "4.3.4B DISPENSING OF COATING MATERIAL (LOT-B)"
+        },
+        {
+          "page": 34,
+          "title": "4.3.4C DISPENSING OF COATING MATERIAL (LOT-C)"
+        },
+        {
+          "page": 34,
+          "title": "4.3.5 DISPENSING OF MATERIAL (SILICAGEL BAG)"
+        },
+        {
+          "page": 34,
+          "title": "4.6 Review of BMR"
+        },
+        {
+          "page": 35,
+          "title": "5.0 GRANULATION STAGE"
+        },
+        {
+          "page": 35,
+          "title": "5.1 SIGNATURE LOG"
+        },
+        {
+          "page": 35,
+          "title": "5.2 LIST OF EQUIPMENT\""
+        },
+        {
+          "page": 36,
+          "title": "5.4 LINE CLEARANCE FOR GRANULATION (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 37,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 37,
+          "title": "5.4.1 LINE CLEARANCE FOR BLENDING (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 37,
+          "title": "5.5 DISPENSED MATERIAL VERIFICATION"
+        },
+        {
+          "page": 37,
+          "title": "5.5.1A INTRAGRANULAR DISPENSED MATERIAL VERIFICATION (LOT-A)"
+        },
+        {
+          "page": 37,
+          "title": "5.5.1B INTRAGRANULAR DISPENSED MATERIAL VERIFICATION (LOT-B)"
+        },
+        {
+          "page": 38,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 38,
+          "title": "5.5.2A BINDER DISPENSED MATERIAL VERIFICATION (LOT-A)"
+        },
+        {
+          "page": 38,
+          "title": "5.5.2B BINDER DISPENSED MATERIAL VERIFICATION (LOT-B)"
+        },
+        {
+          "page": 38,
+          "title": "5.5.3 EXTRAGRANULAR AND LUBRICATION DISPENSED MATERIAL VERIFICATION"
+        },
+        {
+          "page": 39,
+          "title": "MASTER BODY"
+        },
+        {
+          "page": 39,
+          "title": "Note:"
+        },
+        {
+          "page": 40,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 40,
+          "title": "5.7.1 PREPARATION OF BINDER SOLUTION:"
+        },
+        {
+          "page": 40,
+          "title": "5.7.1.1 Stirring Detail:"
+        },
+        {
+          "page": 41,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 42,
+          "title": "5.8 DRYING"
+        },
+        {
+          "page": 42,
+          "title": "5.8.1 FBD BAG / BOWL SIEVE INTEGRITY CHECK - BEFORE DRYING"
+        },
+        {
+          "page": 42,
+          "title": "5.8.2 LOADING (TRANSFER) OF GRANULES IN FBD BOWL FROM RMG"
+        },
+        {
+          "page": 42,
+          "title": "5.8.3 AIR DRYING OF GRANULES"
+        },
+        {
+          "page": 42,
+          "title": "5.8.4 FLUID BED DRYING"
+        },
+        {
+          "page": 43,
+          "title": "Process Flow."
+        },
+        {
+          "page": 44,
+          "title": "5.8.5 FBD SIEVE / BAG INTEGRITY CHECK - AFTER DRYING"
+        },
+        {
+          "page": 44,
+          "title": "5.9 SIZING/MILLING: Dried Granules Verification (If Applicable):"
+        },
+        {
+          "page": 45,
+          "title": "5.9 SIZING/MILLING:"
+        },
+        {
+          "page": 45,
+          "title": "5.9.1 SIEVE / SCREEN INTEGRITY CHECK - AFTER SIZING/MILLING"
+        },
+        {
+          "page": 45,
+          "title": "5.9.2 Record weight of Sized/Milled granules (if applicable) Bunker/ Polybag in following table (Lot-A) Balance ID No. 26/ MC/TAB/2004/064"
+        },
+        {
+          "page": 45,
+          "title": "5.9.2 Record weight of Sized/Milled granules (if applicable) Bunker/ Polybag in following table (Lot-B) Balance ID No. 2BIMC/TAB/2004/064"
+        },
+        {
+          "page": 46,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 46,
+          "title": "5.10 SIFTING OF EXTRAGRANULAR MATERIAL:"
+        },
+        {
+          "page": 47,
+          "title": "5.12 BLENDING:"
+        },
+        {
+          "page": 48,
+          "title": "5.15 DESTRUCTION OF REJECTS (GRANULATION STAGE, IF ANY)"
+        },
+        {
+          "page": 48,
+          "title": "· Transfer floor rejection to washing area for destruction (GRANULATION STAGE)"
+        },
+        {
+          "page": 48,
+          "title": "5.16 YIELD CALCULATION (GRANULATION / BLENDING STAGE)"
+        },
+        {
+          "page": 48,
+          "title": "5.18 Batch Record Review and Release for Compression"
+        },
+        {
+          "page": 49,
+          "title": "6.0 COMPRESSION STAGE 6.1 SIGNATURE LOG"
+        },
+        {
+          "page": 49,
+          "title": "6.2 LIST OF EQUIPMENT"
+        },
+        {
+          "page": 50,
+          "title": "6.4 MATERIAL / BLEND VERIFICATION"
+        },
+        {
+          "page": 50,
+          "title": "6.5 LINE CLEARANCE FOR COMPRESSION (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 51,
+          "title": "6.7 MACHINE SET-UP AND VERIFICATION RECORD FOR COMPRESSION MACHINE (Ref. SOP No: 0302-SOP-MFG-00119) 6.7.1 COMPRESSED AIR VERIFICATION AND CHALLENGE TEST RECORD"
+        },
+        {
+          "page": 52,
+          "title": "6.7.2 FUNCTIONING AND VERIFICATION RECORD OF COMPRESSION MACHINE (SINGLE ROTARY)"
+        },
+        {
+          "page": 52,
+          "title": "6.7.3 POWDER LEVEL SENSOR VERIFICATION (Ref. SOP No: 0302-SOP-MFG-00119)"
+        },
+        {
+          "page": 53,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 53,
+          "title": "6.7.4 DUST CAP VERIFICATION"
+        },
+        {
+          "page": 53,
+          "title": "6.8 Set the Tablet Compression Machine With Following Parameters"
+        },
+        {
+          "page": 53,
+          "title": "6.8.1 COMRPESSION PARAMETERS"
+        },
+        {
+          "page": 54,
+          "title": "6.8.3 MACHINE SEUP AND TABLET COMPRESSION (COMPRESSION USING COMPRESSION MACHINE) INITIAL BATCH SET-UP (COMPRESSION)"
+        },
+        {
+          "page": 54,
+          "title": "6.8.3.1 Evaluation of Initial Batch Set up Parameters (Ref. SOP No .: 0302-SOP-MFG-00001)"
+        },
+        {
+          "page": 54,
+          "title": "6.8.3.1.1 Set and record the average weight of 10 tablets."
+        },
+        {
+          "page": 55,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 55,
+          "title": "6.8.3.1.2 Set and Record the Thickness and Individual Weight of the Tablet."
+        },
+        {
+          "page": 55,
+          "title": "6.8.4 REJECTION SYSTEM VERIFICATION (Ref. SOP No .: 0302-SOP-MFG-00119)"
+        },
+        {
+          "page": 57,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 58,
+          "title": "6.9 METAL DETECTOR CHALLENGE TEST (Ref. SOP No .: 0302-SOP-MFG-00027)"
+        },
+        {
+          "page": 58,
+          "title": "6.9 METAL DETECTOR CHALLENGE TEST (Ref. SOP No .: 0302-SOP-MFG-00027)"
+        },
+        {
+          "page": 59,
+          "title": "MASTER CODY"
+        },
+        {
+          "page": 59,
+          "title": "6.10.1 Compression Process Detail:"
+        },
+        {
+          "page": 59,
+          "title": "6.11 IN-PROCESS CHECKS"
+        },
+        {
+          "page": 59,
+          "title": "6.11.1 Punch Inspection Detail:"
+        },
+        {
+          "page": 60,
+          "title": "6.11.2 IN-PROCESS CHECKS: In-Process Checks for Average Weight of Tablets (Weight of 10 Tablets / 10) (Frequency: Every 30 Minutes ± 10 Minutes)"
+        },
+        {
+          "page": 61,
+          "title": "6.11.3 In-Process checks (Frequency: Every 02 Hours ± 30 Minutes)"
+        },
+        {
+          "page": 61,
+          "title": "6.11.3 In-Process checks (Frequency: Every 02 Hours ± 30 Minutes)"
+        },
+        {
+          "page": 62,
+          "title": "6.11.4 Verification for Printing of Print Screen/Interim Batch Reports"
+        },
+        {
+          "page": 63,
+          "title": "6.13 Handling of Metal Detector Rejection"
+        },
+        {
+          "page": 66,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 66,
+          "title": "6.20 Batch Record Review and Release for Coating"
+        },
+        {
+          "page": 67,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 67,
+          "title": "7.0 COATING STAGE"
+        },
+        {
+          "page": 67,
+          "title": "7.1 SIGNATURE LOG"
+        },
+        {
+          "page": 67,
+          "title": "7.1.1 LIST OF EQUIPMENT"
+        },
+        {
+          "page": 68,
+          "title": "7.3 HOLD TIME PERIOD VERIFICATION"
+        },
+        {
+          "page": 68,
+          "title": "7.3.1 HOLD TIME PERIOD VERIFICATION OF COMPRESSED TABLETS"
+        },
+        {
+          "page": 68,
+          "title": "7.3.2 HOLD TIME PERIOD VERIFICATION OF DISPENSED COATING RAW MATERIAL"
+        },
+        {
+          "page": 69,
+          "title": "7.4.1 LINE CLEARANCE FOR COATING SOLUTION PREPARATION"
+        },
+        {
+          "page": 69,
+          "title": "7.4.2 LINE CLEARANCE FOR COATING SOLUTION PREPARATION"
+        },
+        {
+          "page": 69,
+          "title": "(AREA / EQUIPMENT CERTIFICATION OF LOT-B)."
+        },
+        {
+          "page": 69,
+          "title": "7.4.3 LINE CLEARANCE FOR COATING SOLUTION PREPARATION"
+        },
+        {
+          "page": 69,
+          "title": "(AREA / EQUIPMENT CERTIFICATION OF LOT-C)."
+        },
+        {
+          "page": 69,
+          "title": "7.4.4 DISPENSED MATERIAL VERIFICATION"
+        },
+        {
+          "page": 69,
+          "title": "7.4.4.1 COATING DISPENSED MATERIAL VERIFICATION (LOT-A)"
+        },
+        {
+          "page": 69,
+          "title": "7.4.4.2 COATING DISPENSED MATERIAL VERIFICATION (LOT-B)"
+        },
+        {
+          "page": 70,
+          "title": "7.4.4 DISPENSED MATERIAL VERIFICATION"
+        },
+        {
+          "page": 70,
+          "title": "7.4.4.3 COATING DISPENSED MATERIAL VERIFICATION (LOT-C)"
+        },
+        {
+          "page": 70,
+          "title": "7.5 PREPARATION OF COATING DISPERSION"
+        },
+        {
+          "page": 71,
+          "title": "7.6 LINE CLEARANCE FOR COATING (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 71,
+          "title": "AREA / EQUIPMENT CERTIFICATION"
+        },
+        {
+          "page": 71,
+          "title": "7.6.2 VERIFICATION OF COATING SOLUTION"
+        },
+        {
+          "page": 72,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 72,
+          "title": "7.7 SPRAY RATE MEASUREMENT AND VERIFICATION RECORD:"
+        },
+        {
+          "page": 72,
+          "title": "7.8 TABLET LOADING, MACHINE SETTING AND COATING PROCESS"
+        },
+        {
+          "page": 74,
+          "title": "7.8.1 MACHINE SETTING PARAMETER DETAIL"
+        },
+        {
+          "page": 74,
+          "title": "7.8.2 COATING PROCESS PARAMETER"
+        },
+        {
+          "page": 74,
+          "title": "7.8.3 COATING PROCESS DETAIL:"
+        },
+        {
+          "page": 74,
+          "title": "7.8.3.1 LOADING DETAIL:"
+        },
+        {
+          "page": 74,
+          "title": "7.8.3.2 PRE-HEATING / WARMING DETAIL:"
+        },
+        {
+          "page": 76,
+          "title": "7.8.3.3 SPRAYING DETAIL:"
+        },
+        {
+          "page": 76,
+          "title": "7.8.4 RECORDING OF COATING PARAMETERS"
+        },
+        {
+          "page": 77,
+          "title": "Average weight of . 150 Looked Tosan (75%)"
+        },
+        {
+          "page": 80,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 80,
+          "title": "7.8.5 TABLET DRYING (CURING) / COOLING AND UNLOADING:"
+        },
+        {
+          "page": 80,
+          "title": "7.8.5.1 DRYING (CURING) DETAIL:"
+        },
+        {
+          "page": 80,
+          "title": "7.8.5.2 LOSS ON DRYING (LOD) DETAIL:"
+        },
+        {
+          "page": 80,
+          "title": "7.8.5.3 COOLING DETAIL:"
+        },
+        {
+          "page": 82,
+          "title": "7.8.5.4 UNLOADING DETAIL:"
+        },
+        {
+          "page": 82,
+          "title": "7.8.7 Coating Solution Destruction Detail after Achieving Required Weight Gain (If Applicable)"
+        },
+        {
+          "page": 85,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 85,
+          "title": "7.8.8 COATED TABLET ATTRIBUTES VERIFICATION:"
+        },
+        {
+          "page": 85,
+          "title": "LOT-A: Record Observations of Coated Tablets"
+        },
+        {
+          "page": 85,
+          "title": "LOT-B: Record Observations of Coated Tablets"
+        },
+        {
+          "page": 85,
+          "title": "LOT-C: Record Observations of Coated Tablets"
+        },
+        {
+          "page": 86,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 86,
+          "title": "7.8.9.3 LOT-C:"
+        },
+        {
+          "page": 87,
+          "title": "7.8.11 ACTUAL AVERAGE WEIGHT OF COATED TABLETS:"
+        },
+        {
+          "page": 87,
+          "title": "7.8.12 Verification of Rejection Quantity"
+        },
+        {
+          "page": 88,
+          "title": "7.9 YIELD CALCULATION (COATING STAGE)"
+        },
+        {
+          "page": 89,
+          "title": "7.10 PROCESS HISTORY / INTERRUPTIONS (IF APPLICABLE)"
+        },
+        {
+          "page": 89,
+          "title": "7.11 Batch Record Review and Release for Inspection"
+        }
+      ]
+    },
+    {
+      "pages": [
+        90,
+        91
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "MASTER COPY",
+      "id": "S5",
+      "sections": [
+        {
+          "page": 90,
+          "title": "MASTER COPY"
+        },
+        {
+          "page": 90,
+          "title": "8.0 INSPECTION STAGE"
+        },
+        {
+          "page": 90,
+          "title": "8.1 SIGNATURE LOG"
+        },
+        {
+          "page": 90,
+          "title": "8.2 LIST OF EQUIPMENT"
+        },
+        {
+          "page": 91,
+          "title": "8.3 LINE CLEARANCE FOR INSPECTION (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 91,
+          "title": "8.4 INSPECTION OF TABLET"
+        },
+        {
+          "page": 91,
+          "title": "8.4.1 INSPECTION PROCESS DETAIL:"
+        },
+        {
+          "page": 91,
+          "title": "8.5 Rejection Quantity {Quantity at Inspection Stage (in Kg.)}"
+        }
+      ]
+    },
+    {
+      "pages": [
+        92,
+        92
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "REQUISITION FOR ADDITIONAL PAGES FOR BMR/BPR",
+      "id": "S6",
+      "sections": [
+        {
+          "page": 92,
+          "title": "REQUISITION FOR ADDITIONAL PAGES FOR BMR/BPR"
+        }
+      ]
+    },
+    {
+      "pages": [
+        93,
+        98
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "8.4.1 INSPECTION PROCESS DETAIL:",
+      "id": "S7",
+      "sections": [
+        {
+          "page": 93,
+          "title": "8.3 LINE CLEARANCE FOR INSPECTION (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 93,
+          "title": "8.4 INSPECTION OF TABLET"
+        },
+        {
+          "page": 93,
+          "title": "8.4.1 INSPECTION PROCESS DETAIL:"
+        },
+        {
+          "page": 95,
+          "title": "8.9 PROCESS HISTORY / INTERRUPTIONS (IF APPLICABLE)"
+        },
+        {
+          "page": 96,
+          "title": "9.0 CRITICAL PROCESS PARAMETERS DETAILS:"
+        },
+        {
+          "page": 96,
+          "title": "9.1 YIELD DETAILS®:"
+        },
+        {
+          "page": 98,
+          "title": "13.0 LIST OF ABBREVIATIONS:"
+        }
+      ]
+    },
+    {
+      "pages": [
+        99,
+        242
+      ],
+      "source": "counter 'of 144'",
+      "votes": 122,
+      "children": [
+        {
+          "pages": [
+            99,
+            99
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.1",
+          "sections": []
+        },
+        {
+          "pages": [
+            100,
+            100
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.2",
+          "sections": []
+        },
+        {
+          "pages": [
+            104,
+            105
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.3",
+          "sections": []
+        },
+        {
+          "pages": [
+            138,
+            138
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.4",
+          "sections": [
+            {
+              "page": 138,
+              "title": "COMPRESSED AIR PRESSURE VERIFICATION RECORD (For Granulation area)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            139,
+            139
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.5",
+          "sections": [
+            {
+              "page": 139,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            140,
+            140
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.6",
+          "sections": [
+            {
+              "page": 140,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            141,
+            141
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.7",
+          "sections": [
+            {
+              "page": 141,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            142,
+            142
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.8",
+          "sections": [
+            {
+              "page": 142,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            143,
+            143
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.9",
+          "sections": [
+            {
+              "page": 143,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            144,
+            144
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.10",
+          "sections": [
+            {
+              "page": 144,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            145,
+            145
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.11",
+          "sections": [
+            {
+              "page": 145,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            148,
+            149
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "CADILA HEALTHCARE LIMITED",
+          "id": "S8.12",
+          "sections": []
+        },
+        {
+          "pages": [
+            150,
+            151
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "CADILA HEALTHCARE LIMITED",
+          "id": "S8.13",
+          "sections": []
+        },
+        {
+          "pages": [
+            159,
+            159
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.14",
+          "sections": []
+        },
+        {
+          "pages": [
+            160,
+            160
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.15",
+          "sections": [
+            {
+              "page": 160,
+              "title": "POWDER LEVEL SENSOR AND REJECTION SYSTEM VERIFICATION RECORD"
+            },
+            {
+              "page": 160,
+              "title": "(A)POWDER LEVEL SENSOR VERIFICATION:"
+            },
+            {
+              "page": 160,
+              "title": "(B) REJECTION SYSTEM VERIFICATION:"
+            }
+          ]
+        },
+        {
+          "pages": [
+            161,
+            161
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.16",
+          "sections": [
+            {
+              "page": 161,
+              "title": "FUNCTIONING AND VERIFICATION RECORD OF COMPRESSION MACHINE (FOR SINGLE ROTARY COMPRESSION MACHINE)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            162,
+            162
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.17",
+          "sections": []
+        },
+        {
+          "pages": [
+            163,
+            165
+          ],
+          "source": "counter 'of 3'",
+          "votes": 2,
+          "children": [
+            {
+              "pages": [
+                163,
+                163
+              ],
+              "source": "counter 'of 1'",
+              "votes": 1,
+              "children": [],
+              "name": "CADILA HEALTHCARE LIMITED",
+              "id": "S8.18.1",
+              "sections": []
+            }
+          ],
+          "name": "CADILA HEALTHCARE LIMITED",
+          "id": "S8.18",
+          "sections": []
+        },
+        {
+          "pages": [
+            172,
+            172
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.19",
+          "sections": []
+        },
+        {
+          "pages": [
+            173,
+            173
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.20",
+          "sections": []
+        },
+        {
+          "pages": [
+            174,
+            174
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "SPRAY RATE OBSERVATION SHEET",
+          "id": "S8.21",
+          "sections": []
+        },
+        {
+          "pages": [
+            175,
+            175
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "SPRAY RATE OBSERVATION SHEET",
+          "id": "S8.22",
+          "sections": []
+        },
+        {
+          "pages": [
+            176,
+            176
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "SPRAY RATE OBSERVATION SHEET",
+          "id": "S8.23",
+          "sections": []
+        },
+        {
+          "pages": [
+            177,
+            177
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "SPRAY RATE OBSERVATION SHEET",
+          "id": "S8.24",
+          "sections": []
+        },
+        {
+          "pages": [
+            178,
+            179
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.25",
+          "sections": []
+        },
+        {
+          "pages": [
+            184,
+            185
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.26",
+          "sections": []
+        },
+        {
+          "pages": [
+            186,
+            186
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.27",
+          "sections": [
+            {
+              "page": 186,
+              "title": "*WEIGHT GAIN CALCULATION SHEET"
+            },
+            {
+              "page": 186,
+              "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+            },
+            {
+              "page": 186,
+              "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+            },
+            {
+              "page": 186,
+              "title": "3. Average weight calculation after completion of coating. (Production)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            187,
+            187
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.28",
+          "sections": [
+            {
+              "page": 187,
+              "title": "*WEIGHT GAIN CALCULATION SHEET"
+            },
+            {
+              "page": 187,
+              "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+            },
+            {
+              "page": 187,
+              "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+            },
+            {
+              "page": 187,
+              "title": "3. Average weight calculation after completion of coating. (Production)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            188,
+            188
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.29",
+          "sections": [
+            {
+              "page": 188,
+              "title": "*WEIGHT GAIN CALCULATION SHEET"
+            },
+            {
+              "page": 188,
+              "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+            },
+            {
+              "page": 188,
+              "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+            },
+            {
+              "page": 188,
+              "title": "3. Average weight calculation after completion of coating. (Production)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            189,
+            189
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.30",
+          "sections": [
+            {
+              "page": 189,
+              "title": "*WEIGHT GAIN CALCULATION SHEET"
+            },
+            {
+              "page": 189,
+              "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+            },
+            {
+              "page": 189,
+              "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+            },
+            {
+              "page": 189,
+              "title": "3. Average weight calculation after completion of coating. (Production)"
+            }
+          ]
+        },
+        {
+          "pages": [
+            202,
+            202
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.31",
+          "sections": []
+        },
+        {
+          "pages": [
+            203,
+            203
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.32",
+          "sections": []
+        },
+        {
+          "pages": [
+            204,
+            204
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.33",
+          "sections": []
+        },
+        {
+          "pages": [
+            205,
+            205
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.34",
+          "sections": []
+        },
+        {
+          "pages": [
+            215,
+            215
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.35",
+          "sections": []
+        },
+        {
+          "pages": [
+            216,
+            217
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "CADILA HEALTHCARE LIMITED",
+          "id": "S8.36",
+          "sections": []
+        },
+        {
+          "pages": [
+            220,
+            220
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.37",
+          "sections": []
+        },
+        {
+          "pages": [
+            221,
+            221
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.38",
+          "sections": []
+        },
+        {
+          "pages": [
+            222,
+            222
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.39",
+          "sections": []
+        },
+        {
+          "pages": [
+            223,
+            223
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.40",
+          "sections": []
+        },
+        {
+          "pages": [
+            224,
+            224
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.41",
+          "sections": []
+        },
+        {
+          "pages": [
+            225,
+            225
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.42",
+          "sections": []
+        },
+        {
+          "pages": [
+            226,
+            226
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.43",
+          "sections": []
+        },
+        {
+          "pages": [
+            227,
+            227
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.44",
+          "sections": []
+        },
+        {
+          "pages": [
+            228,
+            228
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.45",
+          "sections": []
+        },
+        {
+          "pages": [
+            229,
+            229
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.46",
+          "sections": []
+        },
+        {
+          "pages": [
+            230,
+            230
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.47",
+          "sections": []
+        },
+        {
+          "pages": [
+            231,
+            231
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.48",
+          "sections": []
+        },
+        {
+          "pages": [
+            232,
+            232
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.49",
+          "sections": []
+        },
+        {
+          "pages": [
+            233,
+            233
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.50",
+          "sections": []
+        },
+        {
+          "pages": [
+            234,
+            234
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.51",
+          "sections": []
+        },
+        {
+          "pages": [
+            235,
+            236
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.52",
+          "sections": []
+        },
+        {
+          "pages": [
+            237,
+            238
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.53",
+          "sections": []
+        },
+        {
+          "pages": [
+            239,
+            240
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S8.54",
+          "sections": [
+            {
+              "page": 239,
+              "title": "CADILA HEALTHCARE LIMITED"
+            }
+          ]
+        },
+        {
+          "pages": [
+            241,
+            241
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Issued Print",
+          "id": "S8.55",
+          "sections": []
+        }
+      ],
+      "name": "Issued Print",
+      "id": "S8",
+      "sections": [
+        {
+          "page": 138,
+          "title": "COMPRESSED AIR PRESSURE VERIFICATION RECORD (For Granulation area)"
+        },
+        {
+          "page": 139,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 140,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 141,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 142,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 143,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 144,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 145,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 160,
+          "title": "POWDER LEVEL SENSOR AND REJECTION SYSTEM VERIFICATION RECORD"
+        },
+        {
+          "page": 160,
+          "title": "(A)POWDER LEVEL SENSOR VERIFICATION:"
+        },
+        {
+          "page": 160,
+          "title": "(B) REJECTION SYSTEM VERIFICATION:"
+        },
+        {
+          "page": 161,
+          "title": "FUNCTIONING AND VERIFICATION RECORD OF COMPRESSION MACHINE (FOR SINGLE ROTARY COMPRESSION MACHINE)"
+        },
+        {
+          "page": 186,
+          "title": "*WEIGHT GAIN CALCULATION SHEET"
+        },
+        {
+          "page": 186,
+          "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+        },
+        {
+          "page": 186,
+          "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+        },
+        {
+          "page": 186,
+          "title": "3. Average weight calculation after completion of coating. (Production)"
+        },
+        {
+          "page": 187,
+          "title": "*WEIGHT GAIN CALCULATION SHEET"
+        },
+        {
+          "page": 187,
+          "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+        },
+        {
+          "page": 187,
+          "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+        },
+        {
+          "page": 187,
+          "title": "3. Average weight calculation after completion of coating. (Production)"
+        },
+        {
+          "page": 188,
+          "title": "*WEIGHT GAIN CALCULATION SHEET"
+        },
+        {
+          "page": 188,
+          "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+        },
+        {
+          "page": 188,
+          "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+        },
+        {
+          "page": 188,
+          "title": "3. Average weight calculation after completion of coating. (Production)"
+        },
+        {
+          "page": 189,
+          "title": "*WEIGHT GAIN CALCULATION SHEET"
+        },
+        {
+          "page": 189,
+          "title": "1. Average weight calculation for warmed tablet (Production and QA)"
+        },
+        {
+          "page": 189,
+          "title": "2. Average weight calculation after 75% coating (Production) (If Applicable)"
+        },
+        {
+          "page": 189,
+          "title": "3. Average weight calculation after completion of coating. (Production)"
+        },
+        {
+          "page": 239,
+          "title": "CADILA HEALTHCARE LIMITED"
+        }
+      ]
+    },
+    {
+      "pages": [
+        243,
+        243
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Certificate of Analysis (In-Process)",
+      "id": "S9",
+      "sections": [
+        {
+          "page": 243,
+          "title": "Certificate of Analysis (In-Process)"
+        }
+      ]
+    },
+    {
+      "pages": [
+        244,
+        244
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S10",
+      "sections": [
+        {
+          "page": 244,
+          "title": "Job Summary"
+        },
+        {
+          "page": 244,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 244,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        245,
+        245
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S11",
+      "sections": [
+        {
+          "page": 245,
+          "title": "Assignees"
+        },
+        {
+          "page": 245,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        246,
+        246
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S12",
+      "sections": [
+        {
+          "page": 246,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 246,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        247,
+        247
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S13",
+      "sections": [
+        {
+          "page": 247,
+          "title": "Job Summary"
+        },
+        {
+          "page": 247,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        248,
+        249
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S14",
+      "sections": [
+        {
+          "page": 248,
+          "title": "Assignees"
+        },
+        {
+          "page": 248,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 249,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 249,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        250,
+        250
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "STAGE WISE BARCODE TIE SCANNING REPORT - ISSUENCE",
+      "id": "S15",
+      "sections": []
+    },
+    {
+      "pages": [
+        251,
+        253
+      ],
+      "source": "counter 'of 3'",
+      "votes": 3,
+      "children": [],
+      "name": "Material Dispensing Report",
+      "id": "S16",
+      "sections": []
+    },
+    {
+      "pages": [
+        254,
+        254
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Untitled (p.254)",
+      "id": "S17",
+      "sections": []
+    },
+    {
+      "pages": [
+        255,
+        257
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Cadila Healthcare Limited",
+      "id": "S18",
+      "sections": []
+    },
+    {
+      "pages": [
+        258,
+        258
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED ANCILLARY ITEM",
+      "id": "S19",
+      "sections": []
+    },
+    {
+      "pages": [
+        259,
+        259
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.259)",
+      "id": "S20",
+      "sections": []
+    },
+    {
+      "pages": [
+        260,
+        260
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Ramesh Kumar",
+      "id": "S21",
+      "sections": []
+    },
+    {
+      "pages": [
+        261,
+        261
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.261)",
+      "id": "S22",
+      "sections": []
+    },
+    {
+      "pages": [
+        262,
+        264
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S23",
+      "sections": []
+    },
+    {
+      "pages": [
+        265,
+        265
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S24",
+      "sections": [
+        {
+          "page": 265,
+          "title": "Job Summary"
+        },
+        {
+          "page": 265,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        266,
+        266
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S25",
+      "sections": [
+        {
+          "page": 266,
+          "title": "Assignees"
+        },
+        {
+          "page": 266,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        267,
+        268
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S26",
+      "sections": [
+        {
+          "page": 267,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 267,
+          "title": "Exception Summary"
+        },
+        {
+          "page": 268,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        269,
+        269
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S27",
+      "sections": [
+        {
+          "page": 269,
+          "title": "Assignees"
+        },
+        {
+          "page": 269,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        270,
+        271
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S28",
+      "sections": [
+        {
+          "page": 270,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 271,
+          "title": "Job Summary"
+        },
+        {
+          "page": 271,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 271,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        272,
+        273
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S29",
+      "sections": [
+        {
+          "page": 272,
+          "title": "Assignees"
+        },
+        {
+          "page": 272,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 273,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 273,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        274,
+        274
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S30",
+      "sections": [
+        {
+          "page": 274,
+          "title": "Job Summary"
+        },
+        {
+          "page": 274,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 274,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        275,
+        275
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S31",
+      "sections": [
+        {
+          "page": 275,
+          "title": "Assignees"
+        },
+        {
+          "page": 275,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        276,
+        276
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S32",
+      "sections": [
+        {
+          "page": 276,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 276,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        277,
+        277
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S33",
+      "sections": [
+        {
+          "page": 277,
+          "title": "Job Summary"
+        },
+        {
+          "page": 277,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        278,
+        279
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S34",
+      "sections": [
+        {
+          "page": 278,
+          "title": "Assignees"
+        },
+        {
+          "page": 278,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 279,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 279,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        280,
+        280
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S35",
+      "sections": [
+        {
+          "page": 280,
+          "title": "Job Summary"
+        },
+        {
+          "page": 280,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        281,
+        281
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S36",
+      "sections": [
+        {
+          "page": 281,
+          "title": "Assignees"
+        },
+        {
+          "page": 281,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        282,
+        283
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S37",
+      "sections": [
+        {
+          "page": 282,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 283,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        284,
+        284
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Job Summary",
+      "id": "S38",
+      "sections": [
+        {
+          "page": 284,
+          "title": "Job Summary"
+        },
+        {
+          "page": 284,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        285,
+        285
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S39",
+      "sections": [
+        {
+          "page": 285,
+          "title": "Assignees"
+        },
+        {
+          "page": 285,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        286,
+        286
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S40",
+      "sections": [
+        {
+          "page": 286,
+          "title": "Duration Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        287,
+        287
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S41",
+      "sections": [
+        {
+          "page": 287,
+          "title": "Job Summary"
+        },
+        {
+          "page": 287,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 287,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        288,
+        289
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S42",
+      "sections": [
+        {
+          "page": 288,
+          "title": "Assignees"
+        },
+        {
+          "page": 288,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 289,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 289,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        290,
+        290
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S43",
+      "sections": [
+        {
+          "page": 290,
+          "title": "Job Summary"
+        },
+        {
+          "page": 290,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 290,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        291,
+        293
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S44",
+      "sections": [
+        {
+          "page": 291,
+          "title": "Assignees"
+        },
+        {
+          "page": 291,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 292,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 293,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        294,
+        294
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Job Summary",
+      "id": "S45",
+      "sections": [
+        {
+          "page": 294,
+          "title": "Job Summary"
+        },
+        {
+          "page": 294,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        295,
+        296
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S46",
+      "sections": [
+        {
+          "page": 295,
+          "title": "Assignees"
+        },
+        {
+          "page": 295,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 296,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 296,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        297,
+        297
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S47",
+      "sections": [
+        {
+          "page": 297,
+          "title": "Job Summary"
+        },
+        {
+          "page": 297,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        298,
+        298
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S48",
+      "sections": [
+        {
+          "page": 298,
+          "title": "Assignees"
+        },
+        {
+          "page": 298,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        299,
+        300
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S49",
+      "sections": [
+        {
+          "page": 299,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 299,
+          "title": "Exception Summary"
+        },
+        {
+          "page": 300,
+          "title": "Job Summary"
+        },
+        {
+          "page": 300,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 300,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        301,
+        301
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S50",
+      "sections": [
+        {
+          "page": 301,
+          "title": "Assignees"
+        },
+        {
+          "page": 301,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        302,
+        303
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S51",
+      "sections": [
+        {
+          "page": 302,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 302,
+          "title": "Exception Summary"
+        },
+        {
+          "page": 303,
+          "title": "Job Summary"
+        },
+        {
+          "page": 303,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        304,
+        304
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S52",
+      "sections": [
+        {
+          "page": 304,
+          "title": "Assignees"
+        },
+        {
+          "page": 304,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        305,
+        305
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S53",
+      "sections": [
+        {
+          "page": 305,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 305,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        306,
+        306
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "CADILA HEALTHCARE LIMITED",
+      "id": "S54",
+      "sections": []
+    },
+    {
+      "pages": [
+        307,
+        307
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "COMPRESSED AIR VERIFICATION RECORD (For Granulation Area)",
+      "id": "S55",
+      "sections": [
+        {
+          "page": 307,
+          "title": "COMPRESSED AIR VERIFICATION RECORD (For Granulation Area)"
+        }
+      ]
+    },
+    {
+      "pages": [
+        308,
+        309
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "1.0 RESULTS RECORDING OF LOSS ON DRYING",
+      "id": "S56",
+      "sections": [
+        {
+          "page": 308,
+          "title": "1.0 RESULTS RECORDING OF LOSS ON DRYING"
+        },
+        {
+          "page": 309,
+          "title": "2.0 COATING STAGE IN PROCESS PARAMETERS"
+        }
+      ]
+    },
+    {
+      "pages": [
+        310,
+        311
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "1.0 RESULTS RECORDING OF LOSS ON DRYING",
+      "id": "S57",
+      "sections": [
+        {
+          "page": 310,
+          "title": "1.0 RESULTS RECORDING OF LOSS ON DRYING"
+        },
+        {
+          "page": 311,
+          "title": "2.0 COATING STAGE IN PROCESS PARAMETERS"
+        }
+      ]
+    },
+    {
+      "pages": [
+        312,
+        313
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Untitled (p.312)",
+      "id": "S58",
+      "sections": []
+    },
+    {
+      "pages": [
+        314,
+        314
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Untitled (p.314)",
+      "id": "S59",
+      "sections": []
+    },
+    {
+      "pages": [
+        315,
+        315
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "STAGE WISE BARCODE TIE SCANNING REPORT - ISSUENCE",
+      "id": "S60",
+      "sections": []
+    },
+    {
+      "pages": [
+        316,
+        316
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "COMPRESSED AIR PRESSURE VERIFICATION RECORD (For Coating Area)",
+      "id": "S61",
+      "sections": [
+        {
+          "page": 316,
+          "title": "COMPRESSED AIR PRESSURE VERIFICATION RECORD (For Coating Area)"
+        }
+      ]
+    },
+    {
+      "pages": [
+        317,
+        318
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "CADILA HEALTHCARE LIMITED",
+      "id": "S62",
+      "sections": [
+        {
+          "page": 318,
+          "title": "CADILA HEALTHCARE LIMITED"
+        }
+      ]
+    },
+    {
+      "pages": [
+        319,
+        319
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S63",
+      "sections": [
+        {
+          "page": 319,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        320,
+        320
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S64",
+      "sections": []
+    },
+    {
+      "pages": [
+        321,
+        321
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "CADILA HEALTHCARE LIMITED",
+      "id": "S65",
+      "sections": []
+    },
+    {
+      "pages": [
+        322,
+        322
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S66",
+      "sections": [
+        {
+          "page": 322,
+          "title": "Checklist Details"
+        },
+        {
+          "page": 322,
+          "title": "Job Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        323,
+        323
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S67",
+      "sections": [
+        {
+          "page": 323,
+          "title": "Assignees"
+        },
+        {
+          "page": 323,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        324,
+        324
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S68",
+      "sections": [
+        {
+          "page": 324,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 324,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        325,
+        325
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S69",
+      "sections": [
+        {
+          "page": 325,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        326,
+        326
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S70",
+      "sections": [
+        {
+          "page": 326,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        327,
+        327
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S71",
+      "sections": [
+        {
+          "page": 327,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        328,
+        328
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Audit Trails: Registration: Initial:",
+      "id": "S72",
+      "sections": []
+    },
+    {
+      "pages": [
+        329,
+        329
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "STAGE WISE BARCODE TIE SCANNING REPORT - ISSUENCE",
+      "id": "S73",
+      "sections": []
+    },
+    {
+      "pages": [
+        330,
+        330
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Checklist Details",
+      "id": "S74",
+      "sections": [
+        {
+          "page": 330,
+          "title": "Job Summary"
+        },
+        {
+          "page": 330,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        331,
+        332
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S75",
+      "sections": [
+        {
+          "page": 331,
+          "title": "Assignees"
+        },
+        {
+          "page": 331,
+          "title": "Stage and Task Details"
+        },
+        {
+          "page": 332,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 332,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        333,
+        333
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Job Summary",
+      "id": "S76",
+      "sections": [
+        {
+          "page": 333,
+          "title": "Job Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        334,
+        334
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S77",
+      "sections": [
+        {
+          "page": 334,
+          "title": "Assignees"
+        },
+        {
+          "page": 334,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        335,
+        336
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S78",
+      "sections": [
+        {
+          "page": 335,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 335,
+          "title": "Exception Summary"
+        },
+        {
+          "page": 336,
+          "title": "Job Summary"
+        },
+        {
+          "page": 336,
+          "title": "Checklist Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        337,
+        337
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Stage and Task Details",
+      "id": "S79",
+      "sections": [
+        {
+          "page": 337,
+          "title": "Assignees"
+        },
+        {
+          "page": 337,
+          "title": "Stage and Task Details"
+        }
+      ]
+    },
+    {
+      "pages": [
+        338,
+        338
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Duration Summary",
+      "id": "S80",
+      "sections": [
+        {
+          "page": 338,
+          "title": "Duration Summary"
+        },
+        {
+          "page": 338,
+          "title": "Exception Summary"
+        }
+      ]
+    },
+    {
+      "pages": [
+        339,
+        339
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S81",
+      "sections": []
+    },
+    {
+      "pages": [
+        340,
+        340
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S82",
+      "sections": []
+    },
+    {
+      "pages": [
+        341,
+        341
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S83",
+      "sections": []
+    },
+    {
+      "pages": [
+        342,
+        342
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S84",
+      "sections": []
+    },
+    {
+      "pages": [
+        343,
+        343
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S85",
+      "sections": []
+    },
+    {
+      "pages": [
+        344,
+        344
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S86",
+      "sections": []
+    },
+    {
+      "pages": [
+        345,
+        345
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S87",
+      "sections": []
+    },
+    {
+      "pages": [
+        346,
+        346
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S88",
+      "sections": []
+    },
+    {
+      "pages": [
+        347,
+        347
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S89",
+      "sections": []
+    },
+    {
+      "pages": [
+        348,
+        348
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S90",
+      "sections": []
+    },
+    {
+      "pages": [
+        349,
+        349
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S91",
+      "sections": []
+    },
+    {
+      "pages": [
+        350,
+        350
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S92",
+      "sections": []
+    },
+    {
+      "pages": [
+        351,
+        351
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S93",
+      "sections": []
+    },
+    {
+      "pages": [
+        352,
+        352
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S94",
+      "sections": []
+    },
+    {
+      "pages": [
+        353,
+        353
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Audit Trails: Registration: Initial:",
+      "id": "S95",
+      "sections": []
+    },
+    {
+      "pages": [
+        354,
+        354
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Balance Type MS204TS/A00",
+      "id": "S96",
+      "sections": []
+    },
+    {
+      "pages": [
+        355,
+        355
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.355)",
+      "id": "S97",
+      "sections": []
+    },
+    {
+      "pages": [
+        356,
+        356
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Cadila Health Care Ltd.",
+      "id": "S98",
+      "sections": []
+    },
+    {
+      "pages": [
+        357,
+        357
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Balance Type MS204TS/A00",
+      "id": "S99",
+      "sections": []
+    },
+    {
+      "pages": [
+        358,
+        358
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.358)",
+      "id": "S100",
+      "sections": []
+    },
+    {
+      "pages": [
+        359,
+        359
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S101",
+      "sections": [
+        {
+          "page": 359,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        360,
+        360
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.360)",
+      "id": "S102",
+      "sections": []
+    },
+    {
+      "pages": [
+        361,
+        362
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S103",
+      "sections": []
+    },
+    {
+      "pages": [
+        363,
+        363
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S104",
+      "sections": []
+    },
+    {
+      "pages": [
+        364,
+        364
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S105",
+      "sections": [
+        {
+          "page": 364,
+          "title": "AUDIT REPORT"
+        }
+      ]
+    },
+    {
+      "pages": [
+        365,
+        365
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S106",
+      "sections": []
+    },
+    {
+      "pages": [
+        366,
+        366
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S107",
+      "sections": []
+    },
+    {
+      "pages": [
+        367,
+        367
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S108",
+      "sections": []
+    },
+    {
+      "pages": [
+        368,
+        369
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S109",
+      "sections": []
+    },
+    {
+      "pages": [
+        370,
+        370
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S110",
+      "sections": []
+    },
+    {
+      "pages": [
+        371,
+        371
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S111",
+      "sections": [
+        {
+          "page": 371,
+          "title": "AUDIT REPORT"
+        }
+      ]
+    },
+    {
+      "pages": [
+        372,
+        372
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S112",
+      "sections": []
+    },
+    {
+      "pages": [
+        373,
+        373
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S113",
+      "sections": []
+    },
+    {
+      "pages": [
+        374,
+        374
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S114",
+      "sections": []
+    },
+    {
+      "pages": [
+        375,
+        375
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "adila Healthcare Limited",
+      "id": "S115",
+      "sections": []
+    },
+    {
+      "pages": [
+        376,
+        376
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S116",
+      "sections": []
+    },
+    {
+      "pages": [
+        377,
+        377
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S117",
+      "sections": []
+    },
+    {
+      "pages": [
+        378,
+        378
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S118",
+      "sections": [
+        {
+          "page": 378,
+          "title": "AUDIT REPORT"
+        }
+      ]
+    },
+    {
+      "pages": [
+        379,
+        380
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S119",
+      "sections": []
+    },
+    {
+      "pages": [
+        381,
+        381
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S120",
+      "sections": []
+    },
+    {
+      "pages": [
+        382,
+        385
+      ],
+      "source": "counter 'of 4'",
+      "votes": 4,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S121",
+      "sections": [
+        {
+          "page": 383,
+          "title": "AUDIT REPORT"
+        }
+      ]
+    },
+    {
+      "pages": [
+        386,
+        386
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.386)",
+      "id": "S122",
+      "sections": []
+    },
+    {
+      "pages": [
+        387,
+        388
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S123",
+      "sections": []
+    },
+    {
+      "pages": [
+        389,
+        389
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S124",
+      "sections": []
+    },
+    {
+      "pages": [
+        390,
+        391
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S125",
+      "sections": []
+    },
+    {
+      "pages": [
+        392,
+        397
+      ],
+      "source": "counter 'of 6'",
+      "votes": 6,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S126",
+      "sections": []
+    },
+    {
+      "pages": [
+        398,
+        400
+      ],
+      "source": "counter 'of 3'",
+      "votes": 3,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S127",
+      "sections": []
+    },
+    {
+      "pages": [
+        401,
+        417
+      ],
+      "source": "counter 'of 17'",
+      "votes": 17,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S128",
+      "sections": []
+    },
+    {
+      "pages": [
+        418,
+        418
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Final LOD",
+      "id": "S129",
+      "sections": [
+        {
+          "page": 418,
+          "title": "Final LOD"
+        }
+      ]
+    },
+    {
+      "pages": [
+        419,
+        419
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S130",
+      "sections": []
+    },
+    {
+      "pages": [
+        420,
+        421
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Audit trail",
+      "id": "S131",
+      "sections": []
+    },
+    {
+      "pages": [
+        422,
+        422
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S132",
+      "sections": []
+    },
+    {
+      "pages": [
+        423,
+        424
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "BATCH REPORT",
+      "id": "S133",
+      "sections": []
+    },
+    {
+      "pages": [
+        425,
+        425
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S134",
+      "sections": []
+    },
+    {
+      "pages": [
+        426,
+        426
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S135",
+      "sections": [
+        {
+          "page": 426,
+          "title": "AUDIT REPORT"
+        }
+      ]
+    },
+    {
+      "pages": [
+        427,
+        428
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Audit trail",
+      "id": "S136",
+      "sections": []
+    },
+    {
+      "pages": [
+        429,
+        433
+      ],
+      "source": "counter 'of 5'",
+      "votes": 5,
+      "children": [],
+      "name": "Cadila Health Care Ltd.",
+      "id": "S137",
+      "sections": []
+    },
+    {
+      "pages": [
+        434,
+        434
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Cadila Health Care Ltd.",
+      "id": "S138",
+      "sections": []
+    },
+    {
+      "pages": [
+        435,
+        435
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Cadila Health Care Ltd.",
+      "id": "S139",
+      "sections": []
+    },
+    {
+      "pages": [
+        436,
+        436
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "STAGE WISE BARCODE TIE SCANNING REPORT - ISSUENCE",
+      "id": "S140",
+      "sections": []
+    },
+    {
+      "pages": [
+        437,
+        445
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Cadila Health Care Ltd.",
+      "id": "S141",
+      "sections": []
+    },
+    {
+      "pages": [
+        446,
+        446
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S142",
+      "sections": [
+        {
+          "page": 446,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        447,
+        447
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S143",
+      "sections": [
+        {
+          "page": 447,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        448,
+        448
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S144",
+      "sections": [
+        {
+          "page": 448,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        449,
+        449
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Intimation Slip for Sample Request",
+      "id": "S145",
+      "sections": [
+        {
+          "page": 449,
+          "title": "Intimation Slip for Sample Request"
+        }
+      ]
+    },
+    {
+      "pages": [
+        450,
+        466
+      ],
+      "source": "counter 'of 17'",
+      "votes": 17,
+      "children": [],
+      "name": "Print Date:",
+      "id": "S146",
+      "sections": []
+    },
+    {
+      "pages": [
+        467,
+        467
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S147",
+      "sections": []
+    },
+    {
+      "pages": [
+        468,
+        471
+      ],
+      "source": "counter 'of 4'",
+      "votes": 4,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S148",
+      "sections": []
+    },
+    {
+      "pages": [
+        472,
+        488
+      ],
+      "source": "counter 'of 17'",
+      "votes": 17,
+      "children": [],
+      "name": "Print Date:",
+      "id": "S149",
+      "sections": []
+    },
+    {
+      "pages": [
+        489,
+        489
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S150",
+      "sections": []
+    },
+    {
+      "pages": [
+        490,
+        491
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S151",
+      "sections": []
+    },
+    {
+      "pages": [
+        492,
+        508
+      ],
+      "source": "counter 'of 17'",
+      "votes": 17,
+      "children": [],
+      "name": "Print Date:",
+      "id": "S152",
+      "sections": []
+    },
+    {
+      "pages": [
+        509,
+        509
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S153",
+      "sections": []
+    },
+    {
+      "pages": [
+        510,
+        513
+      ],
+      "source": "counter 'of 4'",
+      "votes": 4,
+      "children": [],
+      "name": "Cadila Healthcare, Baddi",
+      "id": "S154",
+      "sections": []
+    },
+    {
+      "pages": [
+        514,
+        514
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.514)",
+      "id": "S155",
+      "sections": []
+    },
+    {
+      "pages": [
+        515,
+        515
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.515)",
+      "id": "S156",
+      "sections": []
+    },
+    {
+      "pages": [
+        516,
+        516
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.516)",
+      "id": "S157",
+      "sections": []
+    },
+    {
+      "pages": [
+        517,
+        517
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.517)",
+      "id": "S158",
+      "sections": []
+    },
+    {
+      "pages": [
+        518,
+        518
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.518)",
+      "id": "S159",
+      "sections": []
+    },
+    {
+      "pages": [
+        519,
+        519
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.519)",
+      "id": "S160",
+      "sections": []
+    },
+    {
+      "pages": [
+        520,
+        532
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Balance Type MS204TS/A00",
+      "id": "S161",
+      "sections": []
+    },
+    {
+      "pages": [
+        533,
+        533
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ELECTROLAB FRIABILITY TESTER TEST REPORT",
+      "id": "S162",
+      "sections": []
+    },
+    {
+      "pages": [
+        534,
+        534
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.534)",
+      "id": "S163",
+      "sections": []
+    },
+    {
+      "pages": [
+        535,
+        535
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Meas. Values",
+      "id": "S164",
+      "sections": []
+    },
+    {
+      "pages": [
+        536,
+        537
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ELECTROLAB FRIABILITY TESTER TEST REPORT",
+      "id": "S165",
+      "sections": []
+    },
+    {
+      "pages": [
+        538,
+        538
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.538)",
+      "id": "S166",
+      "sections": []
+    },
+    {
+      "pages": [
+        539,
+        539
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Meas, Values",
+      "id": "S167",
+      "sections": []
+    },
+    {
+      "pages": [
+        540,
+        540
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ELECTROLAB FRIABILITY TESTER",
+      "id": "S168",
+      "sections": []
+    },
+    {
+      "pages": [
+        541,
+        541
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.541)",
+      "id": "S169",
+      "sections": []
+    },
+    {
+      "pages": [
+        542,
+        542
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Meas. Values",
+      "id": "S170",
+      "sections": []
+    },
+    {
+      "pages": [
+        543,
+        544
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.543)",
+      "id": "S171",
+      "sections": []
+    },
+    {
+      "pages": [
+        545,
+        549
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED ANCILLARY ITEM",
+      "id": "S172",
+      "sections": []
+    },
+    {
+      "pages": [
+        550,
+        552
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED LABEL",
+      "id": "S173",
+      "sections": []
+    },
+    {
+      "pages": [
+        553,
+        558
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CBU 321353 ZYDUS - CENTRAL PHARMACY",
+      "id": "S174",
+      "sections": []
+    },
+    {
+      "pages": [
+        559,
+        559
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED LABEL",
+      "id": "S175",
+      "sections": []
+    },
+    {
+      "pages": [
+        560,
+        570
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CONTAINER LABEL",
+      "id": "S176",
+      "sections": []
+    },
+    {
+      "pages": [
+        571,
+        571
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CADILA HEALTHCARE, BADDI",
+      "id": "S177",
+      "sections": []
+    },
+    {
+      "pages": [
+        572,
+        572
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ZYDUS - CENTRAL PHARMACY C/30321359",
+      "id": "S178",
+      "sections": []
+    },
+    {
+      "pages": [
+        573,
+        573
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED LABEL",
+      "id": "S179",
+      "sections": []
+    }
+  ],
+  "source": "ZE30006 - BMR Verapamil 240 mg.pdf"
+}

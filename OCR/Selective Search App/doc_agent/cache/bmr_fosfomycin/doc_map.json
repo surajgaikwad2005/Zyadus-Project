@@ -1,0 +1,777 @@
+{
+  "pages": 132,
+  "segments": [
+    {
+      "pages": [
+        1,
+        16
+      ],
+      "source": "counter 'of 16'",
+      "votes": 16,
+      "children": [],
+      "name": "MASTER COPY",
+      "id": "S1",
+      "sections": [
+        {
+          "page": 3,
+          "title": "2.0 BILL OF MATERIALS"
+        },
+        {
+          "page": 3,
+          "title": "2.1 BILL OF MATERIAL (SILICAGEL BAG AND PLAIN TRIPLE LAMINATED POUCH)"
+        },
+        {
+          "page": 3,
+          "title": "2.2 QUANTITY OF SILICA GEL POUCHES USAGES AT RESPECTIVE STAGES"
+        },
+        {
+          "page": 4,
+          "title": "3.0 LIST OF THE EQUIPMENT TO BE USED FOR BATCH PROCESSING"
+        },
+        {
+          "page": 4,
+          "title": "4.0 SIGNATURE LOG (AREA: DISPENSING)"
+        },
+        {
+          "page": 5,
+          "title": "4.1 LINE CLEARANCE FOR DISPENSING AREA (AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 5,
+          "title": "INSTRUCTIONS"
+        },
+        {
+          "page": 6,
+          "title": "4.2 POTENCY ADJUSTMENT:"
+        },
+        {
+          "page": 7,
+          "title": "4.3 DISPENSING OF MATERIAL"
+        },
+        {
+          "page": 7,
+          "title": "4.3.2 DISPENSING OF MATERIAL"
+        },
+        {
+          "page": 8,
+          "title": "4.7 Review of BMR"
+        },
+        {
+          "page": 9,
+          "title": "5.0 GRANULATION STAGE"
+        },
+        {
+          "page": 9,
+          "title": "5.1 SIGNATURE LOG"
+        },
+        {
+          "page": 9,
+          "title": "5.2 LIST OF EQUIPMENT#"
+        },
+        {
+          "page": 10,
+          "title": "5.4 INTACTNESS CHECKS OF SILICA GEL POUCHES (SIFTING/BLENDING STAGE):"
+        },
+        {
+          "page": 10,
+          "title": "5.5 LINE CLEARANCE FOR SIFTING / BLENDING"
+        },
+        {
+          "page": 10,
+          "title": "(AREA / EQUIPMENT CERTIFICATION)"
+        },
+        {
+          "page": 11,
+          "title": "5.6 DISPENSED MATERIAL VERIFICATION"
+        },
+        {
+          "page": 11,
+          "title": "5.7.1 CO-SIFTING-I:"
+        },
+        {
+          "page": 12,
+          "title": "5.7.2 CO-SIFTING-II:"
+        },
+        {
+          "page": 13,
+          "title": "5.8 BLENDING:"
+        },
+        {
+          "page": 14,
+          "title": "5.10 Record Weight of HDPE Containers in Following Table"
+        },
+        {
+          "page": 14,
+          "title": "5.12 YIELD CALCULATION (SIFTING/BLENDING STAGE)"
+        },
+        {
+          "page": 15,
+          "title": "5.13 RECONCILIATION OF SILICA GEL POUCHES OF SIFTING/BLENDING STAGE:"
+        },
+        {
+          "page": 15,
+          "title": "6.0 CRITICAL PROCESS PARAMETERS DETAILS:"
+        },
+        {
+          "page": 15,
+          "title": "6.1 YIELD DETAILS:"
+        },
+        {
+          "page": 16,
+          "title": "7.0 Details of Process Print Outs and Other Documents Attached with Batch Manufacturing Record"
+        },
+        {
+          "page": 16,
+          "title": "8.0 Batch Record Review and Release for Packing"
+        }
+      ]
+    },
+    {
+      "pages": [
+        17,
+        18
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Untitled (p.17)",
+      "id": "S2",
+      "sections": []
+    },
+    {
+      "pages": [
+        19,
+        95
+      ],
+      "source": "counter 'of 77'",
+      "votes": 70,
+      "children": [
+        {
+          "pages": [
+            19,
+            19
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.19)",
+          "id": "S3.1",
+          "sections": []
+        },
+        {
+          "pages": [
+            20,
+            20
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.2",
+          "sections": []
+        },
+        {
+          "pages": [
+            25,
+            26
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.3",
+          "sections": []
+        },
+        {
+          "pages": [
+            60,
+            60
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.4",
+          "sections": [
+            {
+              "page": 60,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            61,
+            61
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.5",
+          "sections": [
+            {
+              "page": 61,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            62,
+            62
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.6",
+          "sections": [
+            {
+              "page": 62,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            64,
+            64
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.7",
+          "sections": [
+            {
+              "page": 64,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            66,
+            66
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Controlled Print",
+          "id": "S3.8",
+          "sections": [
+            {
+              "page": 66,
+              "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+            }
+          ]
+        },
+        {
+          "pages": [
+            71,
+            72
+          ],
+          "source": "counter 'of 2'",
+          "votes": 2,
+          "children": [],
+          "name": "Untitled (p.71)",
+          "id": "S3.9",
+          "sections": []
+        },
+        {
+          "pages": [
+            75,
+            75
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.75)",
+          "id": "S3.10",
+          "sections": []
+        },
+        {
+          "pages": [
+            76,
+            76
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.76)",
+          "id": "S3.11",
+          "sections": []
+        },
+        {
+          "pages": [
+            77,
+            77
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.77)",
+          "id": "S3.12",
+          "sections": []
+        },
+        {
+          "pages": [
+            78,
+            78
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.78)",
+          "id": "S3.13",
+          "sections": []
+        },
+        {
+          "pages": [
+            79,
+            79
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.79)",
+          "id": "S3.14",
+          "sections": []
+        },
+        {
+          "pages": [
+            81,
+            81
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.81)",
+          "id": "S3.15",
+          "sections": []
+        },
+        {
+          "pages": [
+            82,
+            82
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.82)",
+          "id": "S3.16",
+          "sections": []
+        },
+        {
+          "pages": [
+            83,
+            83
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.83)",
+          "id": "S3.17",
+          "sections": []
+        },
+        {
+          "pages": [
+            84,
+            84
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.84)",
+          "id": "S3.18",
+          "sections": []
+        }
+      ],
+      "name": "ZYDUS LIFESCIENCES LIMITED",
+      "id": "S3",
+      "sections": [
+        {
+          "page": 29,
+          "title": "Intimation Slip for Sample Request"
+        },
+        {
+          "page": 30,
+          "title": "Intimation Slip for Sample Request"
+        },
+        {
+          "page": 44,
+          "title": "Fosfomycin Tromethamine granules for oral solution"
+        },
+        {
+          "page": 60,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 61,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 62,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 63,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE."
+        },
+        {
+          "page": 64,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 65,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 66,
+          "title": "VISUAL INSPECTION RECORD OF MAGNETIC SEPARATOR/BARREL GRATE"
+        },
+        {
+          "page": 74,
+          "title": "Fosfomycin Tromethamine granules"
+        }
+      ]
+    },
+    {
+      "pages": [
+        96,
+        104
+      ],
+      "source": "counter 'of 9'",
+      "votes": 9,
+      "children": [
+        {
+          "pages": [
+            96,
+            96
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S4.1",
+          "sections": []
+        },
+        {
+          "pages": [
+            97,
+            97
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S4.2",
+          "sections": []
+        },
+        {
+          "pages": [
+            98,
+            98
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S4.3",
+          "sections": []
+        },
+        {
+          "pages": [
+            99,
+            99
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S4.4",
+          "sections": []
+        },
+        {
+          "pages": [
+            100,
+            100
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Annexure for Verification of the SS Bunker/ Containers at",
+          "id": "S4.5",
+          "sections": []
+        },
+        {
+          "pages": [
+            102,
+            102
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.102)",
+          "id": "S4.6",
+          "sections": []
+        },
+        {
+          "pages": [
+            103,
+            103
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "ZYDUS LIFESCIENCES LIMITED, BADDI",
+          "id": "S4.7",
+          "sections": []
+        },
+        {
+          "pages": [
+            104,
+            104
+          ],
+          "source": "counter 'of 1'",
+          "votes": 1,
+          "children": [],
+          "name": "Untitled (p.104)",
+          "id": "S4.8",
+          "sections": []
+        }
+      ],
+      "name": "Annexure for Verification of the SS Bunker/ Containers at",
+      "id": "S4",
+      "sections": []
+    },
+    {
+      "pages": [
+        105,
+        105
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Batch Size",
+      "id": "S5",
+      "sections": []
+    },
+    {
+      "pages": [
+        106,
+        106
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "STAGE WISE BARCODE TIE SCANNING REPORT - ISSUENCE",
+      "id": "S6",
+      "sections": []
+    },
+    {
+      "pages": [
+        107,
+        109
+      ],
+      "source": "counter 'of 3'",
+      "votes": 3,
+      "children": [],
+      "name": "Material Dispensing Report",
+      "id": "S7",
+      "sections": []
+    },
+    {
+      "pages": [
+        110,
+        110
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "Untitled (p.110)",
+      "id": "S8",
+      "sections": []
+    },
+    {
+      "pages": [
+        111,
+        111
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "CADILA HEALTHCARE LIMITED",
+      "id": "S9",
+      "sections": []
+    },
+    {
+      "pages": [
+        112,
+        112
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "CADILA HEALTHCARE LIMITED",
+      "id": "S10",
+      "sections": []
+    },
+    {
+      "pages": [
+        113,
+        113
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.113)",
+      "id": "S11",
+      "sections": []
+    },
+    {
+      "pages": [
+        114,
+        117
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Certificate of Analysis",
+      "id": "S12",
+      "sections": []
+    },
+    {
+      "pages": [
+        118,
+        118
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "SET PERAMETER",
+      "id": "S13",
+      "sections": [
+        {
+          "page": 118,
+          "title": "SET PERAMETER"
+        },
+        {
+          "page": 118,
+          "title": "SET SPEED"
+        }
+      ]
+    },
+    {
+      "pages": [
+        119,
+        120
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "SET PERAMETER",
+      "id": "S14",
+      "sections": [
+        {
+          "page": 119,
+          "title": "SET PERAMETER"
+        },
+        {
+          "page": 119,
+          "title": "SET TIME"
+        },
+        {
+          "page": 119,
+          "title": "SET SPEED"
+        }
+      ]
+    },
+    {
+      "pages": [
+        121,
+        121
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "ALARM REPORT",
+      "id": "S15",
+      "sections": []
+    },
+    {
+      "pages": [
+        122,
+        122
+      ],
+      "source": "counter 'of 1'",
+      "votes": 1,
+      "children": [],
+      "name": "AUDIT REPORT",
+      "id": "S16",
+      "sections": []
+    },
+    {
+      "pages": [
+        123,
+        124
+      ],
+      "source": "counter 'of 2'",
+      "votes": 2,
+      "children": [],
+      "name": "Untitled (p.123)",
+      "id": "S17",
+      "sections": []
+    },
+    {
+      "pages": [
+        125,
+        126
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "Untitled (p.125)",
+      "id": "S18",
+      "sections": []
+    },
+    {
+      "pages": [
+        127,
+        128
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "ZYDUS - CENTRAL PHARMACY",
+      "id": "S19",
+      "sections": []
+    },
+    {
+      "pages": [
+        129,
+        130
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED LABEL",
+      "id": "S20",
+      "sections": []
+    },
+    {
+      "pages": [
+        131,
+        132
+      ],
+      "source": "header similarity",
+      "votes": 0,
+      "children": [],
+      "name": "CLEANED ANCILLARY ITEM",
+      "id": "S21",
+      "sections": []
+    }
+  ],
+  "source": "bmr_fosfomycin.pdf"
+}

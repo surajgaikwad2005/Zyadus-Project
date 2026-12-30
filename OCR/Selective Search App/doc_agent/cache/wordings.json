@@ -1,0 +1,474 @@
+{
+ "Qwen/Qwen3.6-35B-A3B-FP8|fosfomycin tromethamine net weight": {
+  "wordings": [
+   "Fosfomycin tromethamine net wt",
+   "Fosfomycin tromethamine net weight",
+   "Fosfomycin tromethamine qty dispensed",
+   "Fosfomycin tromethamine actual wt",
+   "Fosfomycin tromethamine dispensed qty"
+  ],
+  "item": "Fosfomycin tromethamine"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|sucrose net weight": {
+  "wordings": [
+   "Sucrose net wt",
+   "Sucrose net weight",
+   "Sucrose qty dispensed",
+   "Sucrose actual wt",
+   "Sucrose dispensed qty"
+  ],
+  "item": "Sucrose"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|saccharin sodium net weight": {
+  "wordings": [
+   "Saccharin sodium net wt",
+   "Saccharin sodium net weight",
+   "Saccharin sodium qty dispensed",
+   "Saccharin sodium actual wt",
+   "Saccharin sodium dispensed qty"
+  ],
+  "item": "Saccharin sodium"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|calcium hydroxide net weight": {
+  "wordings": [
+   "Calcium hydroxide net wt",
+   "Calcium hydroxide net weight",
+   "Calcium hydroxide qty dispensed",
+   "Calcium hydroxide actual wt",
+   "Calcium hydroxide dispensed qty"
+  ],
+  "item": "Calcium hydroxide"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|orange flavour net weight": {
+  "wordings": [
+   "Orange flavour net wt",
+   "Orange flavour net weight",
+   "Orange flavour qty dispensed",
+   "Orange flavour actual wt",
+   "Orange flavour dispensed qty"
+  ],
+  "item": "Orange flavour"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|bags packed": {
+  "wordings": [
+   "Bags packed",
+   "No. of bags packed",
+   "Total bags packed",
+   "Bags filled",
+   "Pack count",
+   "Units packed"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|api material lot": {
+  "wordings": [
+   "API material lot",
+   "API lot number",
+   "API lot no.",
+   "API batch no.",
+   "API batch number",
+   "API lot ID"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|assay entered for potency adjustment": {
+  "wordings": [
+   "Assay entered for potency adjustment",
+   "Assay value for adj.",
+   "Assay used for pot. adj.",
+   "Potency adjustment assay",
+   "Assay input for adj.",
+   "Assay % for adj."
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|water entered for potency adjustment": {
+  "wordings": [
+   "Water entered for potency adjustment",
+   "Water value for adj.",
+   "Water used for pot. adj.",
+   "Potency adjustment water",
+   "Water input for adj.",
+   "Water % for adj."
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|calculated api quantity to dispense": {
+  "wordings": [
+   "Calculated API quantity to dispense",
+   "Calc. API qty dispense",
+   "API qty to dispense",
+   "Target API dispense qty",
+   "Calculated API dispense amount",
+   "API dispense target"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|calculated adjusted sucrose portion to dispense": {
+  "wordings": [
+   "adjusted sucrose dispense qty",
+   "calc sucrose portion",
+   "target sucrose amount",
+   "adjusted sucrose weight",
+   "sucrose dispense calc",
+   "net sucrose to add"
+  ],
+  "item": "sucrose"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|handwritten total after api calculation": {
+  "wordings": [
+   "handwritten total post API",
+   "total after API calc",
+   "final handwritten total",
+   "API adjusted total",
+   "handwritten sum post-API",
+   "total incl API"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|bags received": {
+  "wordings": [
+   "bags received",
+   "qty bags received",
+   "received bag count",
+   "bags in",
+   "total bags received",
+   "bag receipt qty"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|mesh": {
+  "wordings": [
+   "mesh",
+   "mesh size",
+   "screen mesh",
+   "mesh gauge",
+   "particle mesh",
+   "mesh specification"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|start time": {
+  "wordings": [
+   "start time",
+   "process start",
+   "begin time",
+   "start of batch",
+   "initiation time",
+   "time started"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|finish time": {
+  "wordings": [
+   "finish time",
+   "end time",
+   "completion time",
+   "stop time",
+   "batch end",
+   "time finished"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|duration": {
+  "wordings": [
+   "duration",
+   "process duration",
+   "total time",
+   "elapsed time",
+   "batch duration",
+   "time taken"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|weight added": {
+  "wordings": [
+   "weight added",
+   "total weight added",
+   "added weight",
+   "weight dispensed",
+   "mass added",
+   "quantity added"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|sucrose added": {
+  "wordings": [
+   "sucrose added",
+   "qty sucrose added",
+   "sucrose weight added",
+   "sucrose dispensed",
+   "sucrose input",
+   "sucrose mass added"
+  ],
+  "item": "sucrose"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|api added": {
+  "wordings": [
+   "API added",
+   "qty API added",
+   "API weight added",
+   "API dispensed",
+   "API input",
+   "API mass added"
+  ],
+  "item": "API"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|material loaded": {
+  "wordings": [
+   "Material loaded",
+   "Loaded material",
+   "Material charge",
+   "Charge loaded",
+   "Input material",
+   "Batch material"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|speed": {
+  "wordings": [
+   "Speed",
+   "RPM",
+   "Rotational speed",
+   "Rotation speed",
+   "Agitator speed",
+   "Stirrer speed"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|time": {
+  "wordings": [
+   "Time",
+   "Duration",
+   "Process time",
+   "Run time",
+   "Elapsed time",
+   "Cycle time"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|end time": {
+  "wordings": [
+   "End time",
+   "Finish time",
+   "Completion time",
+   "Stop time",
+   "Time end",
+   "Process end"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|a2283 net weight": {
+  "wordings": [
+   "A2283 net weight",
+   "A2283 net wt",
+   "A2283 nett wt",
+   "A2283 weight",
+   "A2283 qty",
+   "A2283 dispensed"
+  ],
+  "item": "A2283"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|a2301 net weight": {
+  "wordings": [
+   "A2301 net weight",
+   "A2301 net wt",
+   "A2301 nett wt",
+   "A2301 weight",
+   "A2301 qty",
+   "A2301 dispensed"
+  ],
+  "item": "A2301"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|a2307 net weight": {
+  "wordings": [
+   "A2307 net weight",
+   "A2307 net wt",
+   "A2307 nett wt",
+   "A2307 weight",
+   "A2307 qty",
+   "A2307 dispensed"
+  ],
+  "item": "A2307"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|a2313 net weight": {
+  "wordings": [
+   "A2313 net weight",
+   "A2313 net wt",
+   "A2313 nett wt",
+   "A2313 weight",
+   "A2313 qty",
+   "A2313 dispensed"
+  ],
+  "item": "A2313"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|a2316 net weight": {
+  "wordings": [
+   "A2316 net weight",
+   "A2316 net wt",
+   "A2316 nett wt",
+   "A2316 weight",
+   "A2316 qty",
+   "A2316 dispensed"
+  ],
+  "item": "A2316"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|total net weight": {
+  "wordings": [
+   "Total net weight",
+   "Total net wt",
+   "Total nett wt",
+   "Total weight",
+   "Grand total wt",
+   "Sum net weight"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|standard batch size": {
+  "wordings": [
+   "standard batch size",
+   "batch size",
+   "target batch size",
+   "planned batch size",
+   "nominal batch size",
+   "batch weight"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|total sample weight": {
+  "wordings": [
+   "total sample weight",
+   "sample wt",
+   "total sample wt",
+   "sample weight",
+   "gross sample weight",
+   "total sample mass"
+  ],
+  "item": "sample"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|reject weight": {
+  "wordings": [
+   "reject weight",
+   "reject wt",
+   "rejected material wt",
+   "reject mass",
+   "weight of rejects",
+   "total reject weight"
+  ],
+  "item": "reject"
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|actual yield": {
+  "wordings": [
+   "actual yield",
+   "yield",
+   "realized yield",
+   "obtained yield",
+   "actual yield %",
+   "final yield"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|actual yield limits": {
+  "wordings": [
+   "actual yield limits",
+   "yield limits",
+   "yield range",
+   "acceptable yield range",
+   "yield specification limits",
+   "yield acceptance criteria"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|reconciled yield": {
+  "wordings": [
+   "reconciled yield",
+   "reconciled yield %",
+   "material balance yield",
+   "reconciled yield value",
+   "calculated yield",
+   "reconciled yield result"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|reconciled yield limits": {
+  "wordings": [
+   "reconciled yield limits",
+   "reconciled yield range",
+   "reconciliation limits",
+   "yield reconciliation limits",
+   "reconciled yield specification",
+   "reconciled yield acceptance"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|qa release date": {
+  "wordings": [
+   "QA release date",
+   "release date",
+   "QA release",
+   "date of release",
+   "release date QA",
+   "approved release date"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|yield limits": {
+  "wordings": [
+   "yield limits",
+   "yield specification",
+   "yield range",
+   "yield criteria",
+   "yield acceptance limits",
+   "yield standards"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|total ingredient weight": {
+  "wordings": [
+   "total ingredient weight",
+   "total ingredients wt",
+   "sum of ingredients",
+   "total weight ingredients",
+   "aggregate ingredient mass",
+   "total material weight",
+   "combined ingredient weight"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|batch number": {
+  "wordings": [
+   "batch number",
+   "batch no.",
+   "batch #",
+   "lot number",
+   "lot no.",
+   "lot #",
+   "b/n",
+   "l/n"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|signature": {
+  "wordings": [
+   "signature",
+   "signed by",
+   "sign here",
+   "signature of",
+   "authorized signature",
+   "sign"
+  ],
+  "item": null
+ },
+ "Qwen/Qwen3.6-35B-A3B-FP8|signature log": {
+  "wordings": [
+   "signature log",
+   "sign-off log",
+   "signatures recorded",
+   "sign-off sheet",
+   "signature register",
+   "signatures on file",
+   "signed log"
+  ],
+  "item": null
+ }
+}
